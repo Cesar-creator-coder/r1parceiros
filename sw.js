@@ -1,4 +1,4 @@
-const CACHE_NAME = "r1-shop-delivery-v5";
+const CACHE_NAME = "r1-shop-delivery-v6";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
