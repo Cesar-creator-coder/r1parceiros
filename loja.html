@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; font-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#d9233e">
   <title>R1 Gestor - Painel do Lojista</title>
 
@@ -274,6 +276,13 @@
       padding: 18px;
       -webkit-overflow-scrolling: touch;
     }
+  
+    /* R1 refinamento responsivo */
+    html{-webkit-text-size-adjust:100%} body{overflow-x:hidden} img,video,canvas{max-width:100%}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid rgba(217,35,62,.45);outline-offset:2px}
+    @media (min-width:900px){.app{max-width:980px}}
+    @media (max-width:520px){.top{padding:12px 13px}}
+
   </style>
 </head>
 <body>
@@ -314,7 +323,6 @@
             <input type="password" id="loginPass" placeholder="Sua senha">
           </div>
           <button type="button" class="btn red" onclick="doStoreLogin()">Entrar no Painel</button>
-          <p class="hint" style="text-align:center;margin-top:8px;">Credencial padrão inicial: <b>1234</b></p>
         </div>
       </div>
     </div>
@@ -482,7 +490,11 @@
     function saveDb() {
       try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
       if (fsDb) {
-        fsDb.collection("marketplace").doc("main_data").set(db).catch(() => {});
+        const pub = JSON.parse(JSON.stringify(db));
+        if (pub.config) delete pub.config.aiApiKey;
+        (pub.partners || []).forEach(x => { delete x.pass; delete x.username; });
+        (pub.motoboys || []).forEach(x => { delete x.pass; delete x.username; });
+        fsDb.collection("marketplace").doc("main_data").set(pub).catch(() => {});
       }
     }
 
@@ -493,9 +505,8 @@
             db = doc.data();
             try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
 
-            const savedPartnerId = localStorage.getItem("r1_active_partner_id");
-            if (savedPartnerId && db.partners) {
-              const found = db.partners.find(p => p.id.toString() === savedPartnerId.toString());
+            if (loggedPartner && db.partners) {
+              const found = db.partners.find(p => p.id.toString() === loggedPartner.id.toString());
               if (found) {
                 loggedPartner = found;
                 const myOrders = (db.orders || []).filter(o => o.storeId === loggedPartner.id);
@@ -511,14 +522,7 @@
         });
       }
 
-      const savedPartnerId = localStorage.getItem("r1_active_partner_id");
-      if (savedPartnerId && db.partners) {
-        const found = db.partners.find(p => p.id.toString() === savedPartnerId.toString());
-        if (found) {
-          loggedPartner = found;
-          enterDashboard();
-        }
-      }
+      localStorage.removeItem("r1_active_partner_id");
     }
 
     function doStoreLogin() {
@@ -533,7 +537,7 @@
         (x.whatsapp && x.whatsapp.replace(/\D/g,"") === u.replace(/\D/g,""))
       );
 
-      if (found && (found.pass || "1234").toString() === p) {
+      if (found && found.pass && found.pass.toString() === p) {
         loggedPartner = found;
         localStorage.setItem("r1_active_partner_id", found.id.toString());
         enterDashboard();
@@ -862,7 +866,7 @@
               </div>
               <div class="field">
                 <label>Senha de Acesso ao Painel</label>
-                <input type="text" id="stPass" value="${p.pass || '1234'}" placeholder="Defina sua senha">
+                <input type="text" id="stPass" value="" placeholder="Deixe vazio para manter a atual" placeholder="Defina sua senha">
               </div>
               <div class="field">
                 <label>WhatsApp de Pedidos (DDD + Número)</label>
@@ -1195,7 +1199,7 @@
       p.name = document.getElementById("stName").value.trim();
       p.document = document.getElementById("stDoc").value.trim();
       p.username = (document.getElementById("stUser").value.trim() || p.username || "").toLowerCase();
-      p.pass = document.getElementById("stPass").value.trim() || "1234";
+      const _sp=document.getElementById("stPass").value.trim(); if(_sp){ if(_sp.length<6) return toast("A senha precisa ter no mínimo 6 caracteres."); p.pass=_sp; }
       p.whatsapp = document.getElementById("stWhats").value.trim().replace(/\D/g, "");
       p.address = document.getElementById("stAddr").value.trim();
       p.delivery = document.getElementById("stFee").value.trim();
