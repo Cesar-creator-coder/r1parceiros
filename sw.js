@@ -1,5 +1,19 @@
-const CACHE_NAME = "r1-shop-delivery-v3";
-const FILES_TO_CACHE = ["./", "./index.html", "./manifest.webmanifest"];
+const CACHE_NAME = "r1-shop-delivery-v5";
+const FILES_TO_CACHE = [
+  "./",
+  "./index.html",
+  "./loja.html",
+  "./motoboy.html",
+  "./manifest.json",
+  "./manifest-loja.json",
+  "./manifest-motoboy.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./r1-logo.png",
+  "./r1-motoboy.png",
+  "./r1-splash-cidade.jpg",
+  "./banner-r1.jpg"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
