@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; font-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me https://api.whatsapp.com">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#d9233e">
   <title>R1 SHOP - Marketplace & Gestão</title>
+  <meta name="description" content="R1 SHOP DELIVERY: peça de lojas, serviços e parceiros locais e receba rápido na sua cidade.">
   
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -1136,7 +1139,7 @@
       .modal { align-items: center; }
       .sheet { border-radius: 20px; max-height: 88vh; }
     }
-  /* R1 Splash v2 - teste visual */
+  /* R1 Splash */
 #r1Splash{position:fixed;inset:0;z-index:9999;background:#08090c;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .45s ease,visibility .45s ease}
 #r1Splash.r1SplashOut{opacity:0;visibility:hidden;pointer-events:none}
 #r1Splash .r1SplashInner{position:relative;width:min(720px,100vw);height:100%;display:flex;align-items:center;justify-content:center}
@@ -1316,7 +1319,7 @@
     .catalog-cover .cover-media.logo-only { height: 130px; }
     .catalog-cover .cover-media.logo-only img { object-fit: contain; }
 
-    /* ASSISTENTE R1 (TESTE) */
+    /* ASSISTENTE R1 */
     #aiFab { position: fixed; right: 14px; bottom: 175px; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; font-size: 24px; box-shadow: 0 6px 18px #0005; z-index: 60; cursor: pointer; }
     .ai-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; padding: 6px 2px; }
     .ai-msg { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
@@ -1339,16 +1342,83 @@
     .status-story-modal.mini .story-progress-bar-container { top: 5px; left: 5px; right: 5px; }
     .status-story-modal.mini .story-mini-ctrl { display: flex; position: absolute; top: 12px; right: 6px; gap: 4px; z-index: 40; }
     .story-mini-ctrl button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: #000b; color: #fff; font-size: 13px; cursor: pointer; padding: 0; }
-</style>
+
+    /* ===== R1 refinamento v8: responsivo, leitura e acabamento ===== */
+    body{padding-bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+    .app{width:100%}
+    .stores{padding-bottom:16px}
+    .promo-off{left:8px;top:8px;bottom:auto;z-index:2;box-shadow:0 3px 8px rgba(0,0,0,.22)}
+    .promo-plus{z-index:2}
+    .status-item{min-width:78px}
+    .status-name{max-width:78px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;min-height:25px}
+    .sheet-head{position:sticky;top:-1px;z-index:9;background:#fff;padding:8px 0 10px}
+    .sheet-head .close{flex:0 0 auto}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid rgba(217,35,62,.45);outline-offset:2px}
+    .r1-footer{margin:26px 18px 8px;padding:20px 18px 18px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(135deg,#15181d,#242932);color:#fff;text-align:center}
+    .r1-footer-brand{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
+    .r1-footer-brand img{width:52px;height:52px;object-fit:contain;border-radius:12px;background:#fff;padding:3px}
+    .r1-footer-brand b{display:block;font-size:16px;letter-spacing:.3px}
+    .r1-footer-brand small{display:block;color:#cbd0d6;margin-top:2px}
+    .r1-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 12px}
+    .r1-footer-links button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:800;min-height:40px}
+    .r1-footer-links button:hover{background:rgba(255,255,255,.16)}
+    .r1-footer-copy{display:block;color:#aeb6c2;font-size:11px;line-height:1.4}
+    /* Splash simples aprovado: cidade acesa, moto entra, pausa e sai; sem video e sem voz */
+    #r1Splash .r1SplashInner{width:100vw}
+    #r1Splash .r1SplashCity{height:100%;object-position:center;opacity:1;z-index:0}
+    #r1Splash .r1SplashInner::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,6,12,.55),transparent 38%,transparent 62%,rgba(4,6,12,.72));pointer-events:none}
+    #r1Splash .r1Speed{z-index:2;top:68%}
+    #r1Splash .r1SplashBike{z-index:3;bottom:15%;width:min(96vw,720px);filter:brightness(1.35) contrast(1.08) saturate(1.15) drop-shadow(0 0 18px rgba(255,60,80,.55)) drop-shadow(0 24px 28px rgba(0,0,0,.8));animation:r1BikeIn .9s cubic-bezier(.16,1,.3,1) .1s forwards,r1BikeOut .45s ease 2.35s forwards}
+    #r1Splash .r1SplashLogo{z-index:4;top:6%;width:min(150px,34vw);animation-delay:.95s;filter:drop-shadow(0 0 18px rgba(217,35,62,.65))}
+    #r1Splash .r1SplashTitle{z-index:4;top:calc(6% + 128px);text-shadow:0 3px 14px rgba(0,0,0,.85);animation-delay:1.18s}
+    #r1Splash .r1SplashHint{z-index:4;bottom:6%;animation-delay:1.45s;min-height:48px}
+    .r1SplashWelcome{display:block;width:max-content;max-width:92vw;margin:12px auto 0;padding:9px 16px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(5,8,14,.62);font-size:15px;font-weight:800;letter-spacing:0;color:#fff;text-transform:none}
+    @media (prefers-reduced-motion:reduce){#r1Splash *{animation-delay:0s!important}#r1Splash .r1SplashLogo,#r1Splash .r1SplashTitle,#r1Splash .r1SplashHint{opacity:1}}
+    @media (max-width:520px){
+      .top{padding:12px 13px}.brand h1{font-size:17px}.brand small{font-size:11px}
+      .search,.r1-citybar{margin-left:12px;margin-right:12px}
+      .r1-promo-carousel{margin-left:12px;margin-right:12px}
+      .r1-categories,.r1-filterbar{padding-left:12px;padding-right:12px}
+      .section{padding:0 12px}.status-container{padding-left:12px;padding-right:12px}
+      .store-card{grid-template-columns:62px minmax(0,1fr) auto;padding:10px;gap:10px}
+      .store-img{width:62px;height:62px}.store-card h3{font-size:15px;overflow-wrap:anywhere}
+      .promo{min-width:148px;width:148px}
+      #serviceDirectorySection{margin-left:0!important;margin-right:0!important}
+      #serviceDirectoryCards .service-card{min-height:0}
+      .r1-footer{margin-left:12px;margin-right:12px}
+      .bottom-install-btn{right:12px;bottom:calc(112px + env(safe-area-inset-bottom,0px));padding:9px 13px}
+      #aiFab{right:12px}
+    }
+    @media (min-width:900px){
+      .app{max-width:1180px}
+      .bottom-nav,.partner-ticker-bar{width:min(1180px,100%)}
+      .top{padding:16px 28px}
+      .search,.r1-citybar{margin-left:28px;margin-right:28px}
+      .r1-central-slides{width:calc(100% - 56px);max-width:980px}
+      .r1-promo-carousel{margin-left:28px;margin-right:28px;height:190px}
+      .r1-categories,.r1-filterbar{flex-wrap:wrap;justify-content:center;overflow:visible;padding-left:28px;padding-right:28px}
+      .section{padding:0 28px}.status-container{padding-left:28px;padding-right:28px}
+      .status-list{justify-content:center;flex-wrap:wrap;overflow:visible}
+      .promos{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));overflow:visible}
+      .promo{min-width:0;width:auto}
+      .stores{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .bottom-install-btn{right:max(18px,calc(50vw - 572px))}
+      #aiFab{right:max(18px,calc(50vw - 572px))!important}
+      .r1-footer{margin-left:28px;margin-right:28px}
+      .modal .sheet{width:min(720px,calc(100% - 36px))}
+    }
+    @media (min-width:1120px){.stores{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+  </style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
     <div class="r1SplashInner">
-      <img class="r1SplashCity" src="./r1-splash-cidade.png" alt="Cidade R1">
+      <img class="r1SplashCity" src="./r1-splash-cidade.jpg" alt="Cidade R1">
             <div class="r1Speed"></div>
       <img class="r1SplashBike" src="./r1-motoboy.png" alt="Motoboy R1 SHOP DELIVERY">
       <img class="r1SplashLogo" src="./r1-logo.png" alt="R1">
-      <div class="r1SplashTitle"><span>R1</span> SHOP DELIVERY</div>
+      <div class="r1SplashTitle"><span>R1</span> SHOP DELIVERY<small class="r1SplashWelcome">Olá, seja bem-vindo! Peça das lojas da sua cidade.</small></div>
       <button class="r1SplashHint" type="button">TOQUE PARA ENTRAR</button>
     </div>
   </div>
@@ -1496,6 +1566,17 @@
         <div id="serviceDirectoryCards" class="promos"></div>
       </section>
     </section>
+
+    <footer class="r1-footer">
+      <div class="r1-footer-brand"><img src="./r1-logo.png" alt="R1" loading="lazy"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
+      <div class="r1-footer-links">
+        <button type="button" onclick="openModal('partnerModal')">Quero ser Parceiro</button>
+        <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
+        <button type="button" onclick="openModal('privacyModal')">Privacidade</button>
+        <button type="button" onclick="sharePlatform()">Compartilhar</button>
+      </div>
+      <small class="r1-footer-copy">© <span id="r1FooterYear">2026</span> R1 SHOP DELIVERY · Marketplace local da Equipe R1</small>
+    </footer>
 
     <button id="fab" class="fab hidden" onclick="openCart()">
       <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
@@ -1974,7 +2055,7 @@
   <div id="aiModal" class="modal">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>🤖 Assistente R1 <small style="font-size:11px;color:var(--muted);">(teste)</small></h2>
+        <h2>🤖 Assistente R1</h2>
         <button class="close" onclick="closeModal('aiModal')">✕</button>
       </div>
       <div id="aiMsgs" class="ai-msgs"></div>
@@ -2072,8 +2153,8 @@
         </div>
         <div class="field">
           <label>Cidade do estabelecimento</label>
-          <select id="pCityId">${(db.config.cities||[]).filter(c=>c.status==='active').map(c=>`<option value="${c.id}">${c.name} - ${c.uf}</option>`).join('') || '<option value="assis-sp">Assis - SP</option>'}</select>
-          <small class="hint">O cadastro será encaminhado para a Central da cidade escolhida.</small>
+          <select id="pCityId"><option value="assis-sp">Assis - SP</option></select>
+          <small class="hint">Só aparecem cidades liberadas pela Central. O cadastro será encaminhado para a Central da cidade escolhida.</small>
         </div>
         <div class="field">
           <label><input type="checkbox" id="pOpen24h" style="width:auto;margin-right:6px;"> Este estabelecimento funciona 24 horas</label>
@@ -2297,7 +2378,6 @@
           owner: "Claudinha",
           document: "00.000.000/0001-00",
           username: "claudinha",
-          pass: "1234",
           whatsapp: "5518991111111",
           pixType: "Celular",
           pixKey: "18991111111",
@@ -2344,7 +2424,6 @@
           name: "César Silvério",
           nick: "Césinha Fz",
           username: "motoboy1",
-          pass: "1234",
           phone: "18997734471",
           vehicle: "Honda CG 160 / Yamaha FZ25",
           pix: "18997734471",
@@ -2411,8 +2490,9 @@
     function v2Str(x) { try { return JSON.stringify(x); } catch (e) { return ""; } }
 
     function v2PublicDb() {
+      const publicConfig = Object.assign({}, db.config); delete publicConfig.aiApiKey;
       return {
-        config: db.config,
+        config: publicConfig,
         partners: (db.partners || []).map(p => { const c = Object.assign({}, p); delete c.pass; delete c.username; return c; })
       };
     }
@@ -2658,7 +2738,7 @@
       }
     }
     /* ===== ASSISTENTE R1 (TESTE) - AI Horde ===== */
-    const R1_AI = { key: "X8g94wcFu2BECqqMpyROjg", base: "https://aihorde.net/api/v2", agent: "R1Shop:0.1:r1shop", busy: false };
+    const R1_AI = { key: "0000000000", base: "https://aihorde.net/api/v2", agent: "R1Shop:0.1:r1shop", busy: false };
 
     function aiNorm(t) {
       return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ");
@@ -2840,14 +2920,22 @@
       window.tt = setTimeout(() => x.style.display = "none", 2500);
     }
 
-    function openModal(id) { 
+    function escHtml(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    function safeHttpsUrl(v){ try{ const u=new URL(String(v||"")); return u.protocol==="https:"?u.href:""; }catch(e){ return ""; } }
+    function openModal(id) {
+      if (id === 'partnerModal' && typeof renderR1CitySelector === 'function') { try { renderR1CitySelector(); } catch(e) {} }
       const el = document.getElementById(id);
-      if (el) el.classList.add("show"); 
+      if (el) el.classList.add("show");
     }
-    function closeModal(id) { 
+    function closeModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove("show"); 
+      if (el) el.classList.remove("show");
     }
+    document.addEventListener('keydown', function(ev){
+      if (ev.key !== 'Escape') return;
+      const open = document.querySelectorAll('.modal.show');
+      if (open.length) open[open.length-1].classList.remove('show');
+    });
 
     function togglePasswordVisibility(inputId) {
       const input = document.getElementById(inputId);
@@ -2893,7 +2981,7 @@
     function requestPasswordResetWhatsApp() {
       const whatsCentral = "5518997734471";
       const msg = `Olá, Central R1! Preciso de suporte para redefinir a minha senha de acesso na plataforma ${db.config.appName || 'R1 SHOP'}.`;
-      window.open(`https://wa.me/${whatsCentral}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/${whatsCentral}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     function updateAppHeaderVisuals() {
@@ -2909,8 +2997,9 @@
     }
 
     function renderMedia(src, fallbackText) {
-      if (src && (src.startsWith("http") || src.startsWith("data:image") || src.startsWith("blob:"))) {
-        return `<img src="${src}" alt="media" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=200';">`;
+      const safeSrc = (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:"))) ? src : "";
+      if (safeSrc) {
+        return `<img src="${escHtml(safeSrc)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=200';">`;
       }
       return `<svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:#888;"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`;
     }
@@ -3066,9 +3155,9 @@
       const groupLink = db.config.whatsappGroupLink;
 
       if (groupLink && groupLink.startsWith("http")) {
-        window.open(`${groupLink}`, "_blank");
+        window.open(`${groupLink}`, "_blank", "noopener,noreferrer");
       } else {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, "_blank");
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, "_blank", "noopener,noreferrer");
       }
     }
 
@@ -3091,7 +3180,7 @@
           <div class="status-ring ${hasStory(p) ? '' : 'plain'}">
             <div class="status-avatar">${renderMedia(p.logo, "")}</div>
           </div>
-          <span class="status-name">${p.name}</span>
+          <span class="status-name">${escHtml(p.name)}</span>
         </div>
       `).join("");
     }
@@ -3169,7 +3258,7 @@
       if (cleanPhone.length === 10 || cleanPhone.length === 11) cleanPhone = "55" + cleanPhone;
 
       const msg = `Olá! Vi o destaque/vídeo de *"${targetName}"* no App ${db.config.appName || 'R1 SHOP'} e gostaria de pedir!`;
-      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       closeStatusStories();
     }
 
@@ -3349,7 +3438,7 @@
         const img=document.createElement('img'); img.alt=b.title||'Banner R1'; img.src=(typeof b.image==='string'&&b.image.trim())?b.image.trim():'./banner-r1.jpg';
         img.onerror=function(){if(this.dataset.fallback)return;this.dataset.fallback='1';this.src='./banner-r1.jpg';};
         slide.appendChild(img);
-        if(b.link) slide.onclick=()=>window.open(b.link,'_blank');
+        if(b.link) slide.onclick=()=>window.open(b.link,'_blank','noopener,noreferrer');
         slides.appendChild(slide);
         const dot=document.createElement('button'); dot.className='r1-central-dot'+(i===0?' active':''); dot.type='button'; dot.onclick=(ev)=>{ev.stopPropagation();showCentralBanner(i);}; dots.appendChild(dot);
       });
@@ -3389,7 +3478,7 @@
       const itemsHtml = activePartners.map(p => `
         <div class="ticker-item" onclick="openCatalog(${p.id})">
           <div class="ticker-logo">${renderMedia(p.logo, "")}</div>
-          <span>${p.name}</span>
+          <span>${escHtml(p.name)}</span>
           <span class="ticker-sep">|</span>
         </div>
       `).join("");
@@ -3404,10 +3493,20 @@
       return cities.find(c=>c.id===saved && c.status==='active') || cities.find(c=>c.status==='active') || null;
     }
     function renderR1CitySelector(){
-      const select=document.getElementById('r1CitySelect'); if(!select) return;
       const cities=(db.config&&db.config.cities||[]).filter(c=>c.status==='active');
       const active=getR1ActiveCity();
-      select.innerHTML=cities.map(c=>`<option value="${c.id}" ${active&&c.id===active.id?'selected':''}>${c.name} - ${c.uf}</option>`).join('') || '<option>Nenhuma cidade ativa</option>';
+      const select=document.getElementById('r1CitySelect');
+      if(select) select.innerHTML=cities.map(c=>`<option value="${escHtml(c.id)}" ${active&&c.id===active.id?'selected':''}>${escHtml(c.name)} - ${escHtml(c.uf)}</option>`).join('') || '<option value="assis-sp">Assis - SP</option>';
+      renderPartnerCityOptions(cities, active);
+      const status=document.getElementById('r1CityStatus');
+      if(status) status.textContent = cities.length>1 ? cities.length+' cidades ativas' : 'Cidade ativa';
+    }
+    function renderPartnerCityOptions(cities, active){
+      const sel=document.getElementById('pCityId'); if(!sel) return;
+      const list=(cities&&cities.length)?cities:[{id:'assis-sp',name:'Assis',uf:'SP'}];
+      const current=sel.value;
+      sel.innerHTML=list.map(c=>`<option value="${escHtml(c.id)}">${escHtml(c.name)} - ${escHtml(c.uf)}</option>`).join('');
+      sel.value=list.some(c=>c.id===current)?current:((active&&list.some(c=>c.id===active.id))?active.id:list[0].id);
     }
     function setR1City(id){
       localStorage.setItem('r1_active_city',id); const box=document.getElementById('appBannersBox'); if(box) box.innerHTML=''; renderR1CitySelector(); renderHome();
@@ -3438,7 +3537,7 @@
         .filter(p => {
           if (window.r1ActiveFilter === "aberto") return !!p.open;
           if (window.r1ActiveFilter === "entrega") return !!p.delivery && !String(p.delivery).toLowerCase().includes("não");
-          if (window.r1ActiveFilter === "gratis") return String(p.delivery||"").toLowerCase().includes("grátis") || String(p.delivery||"").toLowerCase().includes("gratis") || Number(p.deliveryFee||0)===0;
+          if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return d.includes("grátis")||d.includes("gratis")||fee===0; }
           if (window.r1ActiveFilter === "r1entrega") return String(p.delivery||"").toLowerCase().includes("r1") || p.usesR1Delivery === true;
           if (window.r1ActiveFilter === "ofertas") return (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
           return true;
@@ -3460,13 +3559,13 @@
         <article class="store-card" onclick="openCatalog(${p.id})">
           <div class="store-img">${renderMedia(p.logo, "")}</div>
           <div>
-            <h3>${p.name}</h3>
-            <div class="address">📍 ${p.address}</div>
+            <h3>${escHtml(p.name)}</h3>
+            <div class="address">📍 ${escHtml(p.address)}</div>
             <span class="status ${p.open ? '' : 'closed'}">${p.open ? '● Aberto' : '● Fechado'}</span>
             <div class="store-meta">
-              <span>◷ ${p.time}</span>
+              <span>◷ ${escHtml(p.time)}</span>
               <span>Min: ${money(p.minOrder || 0)}</span>
-              <b>🏍️ ${p.delivery}</b>
+              <b>🏍️ ${escHtml(p.delivery)}</b>
             </div>
           </div>
           <div class="store-arrow">
@@ -3496,9 +3595,9 @@
             ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">🔥 OFERTA</span>`}
             <span class="promo-plus">+</span>
           </div>
-          <h3>${x.name}</h3>
+          <h3>${escHtml(x.name)}</h3>
           <div class="price">${money(x.price)}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
-          <small style="color:var(--muted)">${x.store}</small>
+          <small style="color:var(--muted)">${escHtml(x.store)}</small>
         </div>
       `).join("") || '<p style="color:var(--muted);padding:10px;">Nenhum produto em promoção no momento.</p>';
     }
@@ -3520,7 +3619,7 @@
       section.classList.remove('hidden');
       const expanded=!!window.r1ShowAllServices;
       const list=expanded?all:all.slice(0,6);
-      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(p.logo,'')}</div><span class="tag">DIVULGAÇÃO</span><h3>${p.name}</h3><div class="service-meta">${p.category||'Serviço'}${p.address?' · '+p.address:''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
+      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(p.logo,'')}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
       const button=document.getElementById('serviceSeeAllBtn');
       if(button){button.hidden=all.length<=6;button.innerHTML=expanded?'Mostrar menos <span aria-hidden="true">⌃</span>':'Ver todos <span aria-hidden="true">›</span>'; }
     }
@@ -3531,9 +3630,8 @@
       if(p.profileType !== 'perfil'){ toast('O WhatsApp público está disponível somente para Perfis de Divulgação.'); return; }
       const phone=String(p.whatsapp||'').replace(/\D/g,'');
       const msg=encodeURIComponent(`Olá! Vi o perfil de ${p.name} na R1 SHOP DELIVERY e gostaria de mais informações.`);
-      if(phone) window.open(`https://wa.me/${phone}?text=${msg}`,'_blank'); else toast('Este perfil ainda não cadastrou WhatsApp.');
+      if(phone) window.open(`https://wa.me/${phone}?text=${msg}`,'_blank','noopener,noreferrer'); else toast('Este perfil ainda não cadastrou WhatsApp.');
     }
-    function showServiceCategories(){toast('Categorias de Negócios e Serviços serão exibidas aqui.');}
 
     function searchAll() { renderHome(); }
 
@@ -3610,22 +3708,22 @@
         <div class="catalog-cover">
           <div class="cover-media ${currentPartner.banner ? 'has-banner' : 'logo-only'}">${renderMedia(currentPartner.banner || currentPartner.logo, "")}</div>
           <h2>${currentPartner.name}</h2>
-          <p>${currentPartner.category} · ${currentPartner.address}</p>
+          <p>${escHtml(currentPartner.category)} · ${escHtml(currentPartner.address)}</p>
           
           <div class="catalog-badges">
             <span class="catalog-badge" style="background:${currentPartner.open ? 'var(--green)' : 'var(--primary)'}">
               ${currentPartner.open ? '● Aberta Agora' : '● Fechada'}
             </span>
-            <span class="catalog-badge">◷ ${currentPartner.time}</span>
+            <span class="catalog-badge">◷ ${escHtml(currentPartner.time)}</span>
             <span class="catalog-badge">Pedido mínimo ${money(currentPartner.minOrder || 0)}</span>
-            <span class="catalog-badge">Entrega: ${currentPartner.delivery}</span>
+            <span class="catalog-badge">Entrega: ${escHtml(currentPartner.delivery)}</span>
           </div>
 
           ${(soc.instagram || soc.facebook || soc.youtube) ? `
             <div class="social-links">
-              ${soc.instagram ? `<a href="https://instagram.com/${soc.instagram.replace('@','')}" target="_blank" class="social-btn">📷 Instagram</a>` : ''}
-              ${soc.facebook ? `<a href="${soc.facebook}" target="_blank" class="social-btn">📘 Facebook</a>` : ''}
-              ${soc.youtube ? `<a href="${soc.youtube}" target="_blank" class="social-btn">📺 YouTube</a>` : ''}
+              ${soc.instagram ? `<a href="https://instagram.com/${encodeURIComponent(String(soc.instagram).replace('@',''))}" target="_blank" rel="noopener noreferrer" class="social-btn">📷 Instagram</a>` : ''}
+              ${soc.facebook ? `<a href="${escHtml(safeHttpsUrl(soc.facebook))}" target="_blank" rel="noopener noreferrer" class="social-btn">📘 Facebook</a>` : ''}
+              ${soc.youtube ? `<a href="${escHtml(safeHttpsUrl(soc.youtube))}" target="_blank" rel="noopener noreferrer" class="social-btn">📺 YouTube</a>` : ''}
             </div>
           ` : ''}
 
@@ -3654,22 +3752,22 @@
             const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-mini" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
               <div class="img">${renderMedia(x.image || "", "")}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
-              <h4>${x.name}</h4>
+              <h4>${escHtml(x.name)}</h4>
               <div class="price">${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
             </div>`;
           };
           const chips = [promos.length ? `<button class="store-chip" onclick="scrollStoreTo('storeOffers')">🔥 Ofertas</button>` : "", top.length ? `<button class="store-chip" onclick="scrollStoreTo('storeTop')">⭐ Mais pedidos</button>` : ""]
-            .concat(cats.map((c, i) => `<button class="store-chip" onclick="scrollStoreCat(${i})">${c.name}</button>`)).join("");
+            .concat(cats.map((c, i) => (c.products||[]).some(x=>!x.paused) ? `<button class="store-chip" onclick="scrollStoreCat(${i})">${escHtml(c.name)}</button>` : "")).join("");
           return `
             <div class="store-chips">${chips}</div>
             ${promos.length ? `<section id="storeOffers" class="store-block"><h3>🔥 Ofertas</h3><div class="store-hscroll">${promos.map(x => card(x, 0)).join("")}</div></section>` : ""}
             ${top.length ? `<section id="storeTop" class="store-block"><h3>⭐ Mais pedidos</h3><div class="store-hscroll">${top.map((x, i) => card(x, i + 1)).join("")}</div></section>` : ""}`;
         })()}
         <div class="catalog-cats">
-          ${(currentPartner.categories || []).map((c, ci) => `
+          ${(currentPartner.categories || []).map((c, ci) => !(c.products||[]).some(x=>!x.paused) ? "" : `
             <section class="cat" id="storeCat${ci}">
               <button class="cat-head" onclick="this.parentElement.classList.toggle('open')">
-                <span>${c.name} (${(c.products || []).filter(x => !x.paused).length})</span>
+                <span>${escHtml(c.name)} (${(c.products || []).filter(x => !x.paused).length})</span>
                 <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
               </button>
               <div class="products">
@@ -3677,8 +3775,8 @@
                   <article class="product ${x.paused ? 'paused' : ''}">
                     <div>
                       ${x.isPromo ? `<span class="tag-highlight">🔥 PROMOÇÃO</span><br>` : ''}
-                      <h3>${x.name} ${x.paused ? '<small style="color:red">(Pausado)</small>' : ''}</h3>
-                      <p>${x.desc || ""}</p>
+                      <h3>${escHtml(x.name)} ${x.paused ? '<small style="color:red">(Pausado)</small>' : ''}</h3>
+                      <p>${escHtml(x.desc || "")}</p>
                       <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}</div>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:center;">
@@ -4024,7 +4122,7 @@
       const city = document.getElementById("cCity").value.trim() || "Assis - SP";
       const fullAddress = `${street}, ${num}, ${city}`;
       if (!street) return toast("Informe seu endereço primeiro.");
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddress)}`, "_blank");
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddress)}`, "_blank", "noopener,noreferrer");
     }
 
     function sendOrder() {
@@ -4190,7 +4288,7 @@
         return;
       }
       const whatsappUrl = `https://wa.me/${storePhoneClean}?text=${encodeURIComponent(fullMessageText)}`;
-      const whatsappWindow = window.open(whatsappUrl, "_blank");
+      const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       if (!whatsappWindow) {
         toast("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");
         return;
@@ -4247,7 +4345,7 @@
         const whatsBtn = document.getElementById("trackMotoWhatsBtn");
         whatsBtn.onclick = () => {
           const p = (order.motoboyPhone || "").replace(/\D/g, "");
-          window.open(`https://wa.me/55${p}?text=${encodeURIComponent(`Olá! Sou o cliente do pedido ${order.id}`)}`, "_blank");
+          window.open(`https://wa.me/55${p}?text=${encodeURIComponent(`Olá! Sou o cliente do pedido ${order.id}`)}`, "_blank", "noopener,noreferrer");
         };
       } else {
         motoCard.classList.add("hidden");
@@ -4439,7 +4537,7 @@
           (x.whatsapp && x.whatsapp.replace(/\D/g, "") === u.replace(/\D/g, ""))
         );
         if (V2.on) return toast("Use o e-mail e a senha do seu cadastro.");
-        if (partner && !partner.authUid && (partner.pass || "1234").toString() === p) {
+        if (partner && !partner.authUid && partner.pass && partner.pass.toString() === p) {
           adminMode = "store";
           loggedPartnerId = partner.id;
           loggedMotoboyId = null;
@@ -4477,7 +4575,7 @@
           x.id.toString() === u
         );
         if (V2.on) return toast("Use o e-mail e a senha do seu cadastro.");
-        if (moto && !moto.authUid && (moto.pass || "1234").toString() === p) {
+        if (moto && !moto.authUid && moto.pass && moto.pass.toString() === p) {
           if (moto.status !== "approved") return toast("Cadastro de motoboy em análise pela Central.");
           adminMode = "motoboy";
           loggedMotoboyId = moto.id;
@@ -4746,7 +4844,7 @@
             ${db.motoboys.map((m, idx) => `
               <div class="row" style="flex-wrap:wrap;">
                 <span>
-                  <b>${m.name} (${m.nick})</b> ${m.authUid ? `- Acesso: <code>${m.email}</code> ✅` : `- Usuário: <code>${m.username || 'motoboy' + m.id}</code> | Senha: <b>${m.pass || '1234'}</b> <button type="button" class="btn green" style="width:auto;padding:4px 8px;font-size:11px;" onclick="createAccessForMotoboy(${m.id})">🔑 Criar acesso por e-mail</button>`}<br>
+                  <b>${m.name} (${m.nick})</b> ${m.authUid ? `- Acesso: <code>${m.email}</code> ✅` : `- Usuário: <code>${m.username || 'motoboy' + m.id}</code> | Senha antiga: <b>${m.pass ? 'definida' : 'não definida'}</b> <button type="button" class="btn green" style="width:auto;padding:4px 8px;font-size:11px;" onclick="createAccessForMotoboy(${m.id})">🔑 Criar acesso por e-mail</button>`}<br>
                   <small style="color:var(--muted)">
                     Veículo: ${m.vehicle} · Whats: ${m.phone} · Pix: ${m.pix}<br>
                     Status: <b>${m.online ? '<span style="color:green">● ONLINE</span>' : '<span style="color:gray">● OFFLINE</span>'}</b>
@@ -5068,7 +5166,7 @@
       lines.push(`_Gerado pelo App R1 SHOP_`);
 
       const cleanPhone = (moto.phone || "").replace(/\D/g, "");
-      window.open(`https://api.whatsapp.com/send?phone=55${cleanPhone}&text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+      window.open(`https://api.whatsapp.com/send?phone=55${cleanPhone}&text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
     }
 
     function motoboySetDispatched(orderId) {
@@ -5137,7 +5235,7 @@
     function sendClientPromo(phone, name) {
       const clean = phone.replace(/\D/g, "");
       const msg = `Olá ${name}! Confira as ofertas e novidades de hoje no ${db.config.appName || 'R1 SHOP'}: ${window.location.origin}${window.location.pathname}`;
-      window.open(`https://wa.me/55${clean}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/55${clean}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     function removeClient(i) {
@@ -5260,7 +5358,7 @@
             </div>
             <div class="field">
               <label>Token / Chave de API do Mapa</label>
-              <input id="apiMapKey" value="${c.mapApiKey || ''}" placeholder="pk.eyJ... ou AIzaSy...">
+              <input id="apiMapKey" type="password" autocomplete="off" value="${escHtml(c.mapApiKey || '')}" placeholder="pk.eyJ... ou AIzaSy...">
             </div>
             <div style="display:grid;grid-template-columns: 1fr 1fr 1fr;gap:8px;">
               <div class="field">
@@ -5292,8 +5390,8 @@
               </select>
             </div>
             <div class="field">
-              <label>Chave de API da Inteligência Artificial</label>
-              <input id="apiAiKey" value="${c.aiApiKey || ''}" placeholder="Cole sua chave de API aqui">
+              <label>Chave de API da Inteligência Artificial</label><small class="hint">Segurança: esta chave não é gravada no documento público da nuvem. Use chave com restrição de site (HTTP referrer) e nunca uma chave paga sem restrição.</small>
+              <input id="apiAiKey" type="password" autocomplete="off" value="${escHtml(c.aiApiKey || '')}" placeholder="Cole sua chave de API aqui">
             </div>
             <button class="btn red" onclick="saveApiSettings()">Salvar Configurações de APIs & Links</button>
           </div>
@@ -5422,7 +5520,7 @@
       p.owner = document.getElementById("adminEditStoreOwner").value.trim();
       p.document = document.getElementById("adminEditStoreDoc").value.trim();
       p.username = document.getElementById("adminEditStoreUser").value.trim().toLowerCase();
-      p.pass = document.getElementById("adminEditStorePass").value.trim() || "1234";
+      const _ap=document.getElementById("adminEditStorePass").value.trim(); if(_ap){ if(_ap.length<6) return toast("A senha da loja precisa ter no mínimo 6 caracteres."); p.pass=_ap; }
       p.whatsapp = document.getElementById("adminEditStoreWhats").value.trim().replace(/\D/g, "");
       p.address = document.getElementById("adminEditStoreAddr").value.trim();
       p.category = document.getElementById("adminEditStoreCat").value.trim();
@@ -5553,7 +5651,7 @@
         delete p.pass;
       } else {
         p.username = "loja" + p.id.toString().slice(-4);
-        p.pass = "1234";
+        delete p.pass;
       }
       p.plan = p.plan || "flex";
       p.deliveryType = "fixed";
@@ -6493,7 +6591,7 @@ Cheddar | 3,00"></textarea>
         <div class="sep"></div><div class="r" style="text-align:center">R1 SHOP DELIVERY</div>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
       </body></html>`;
-      const w = window.open("", "_blank");
+      const w = window.open("", "_blank", "noopener,noreferrer");
       if (!w) return toast("Permita a abertura da janela de impressão.");
       w.document.write(html);
       w.document.close();
@@ -6582,7 +6680,7 @@ Cheddar | 3,00"></textarea>
             <div class="field">
               <label>Senha da Loja</label>
               <div class="password-wrapper">
-                <input type="password" id="editStorePass" value="${p.pass || '1234'}">
+                <input type="password" id="editStorePass" value="" placeholder="Deixe vazio para manter a atual">
                 <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('editStorePass')">
                   <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
                 </button>
@@ -6961,6 +7059,7 @@ window.addEventListener('DOMContentLoaded', () => {
   </script>
   <script>
   (() => {
+    const _fy=document.getElementById('r1FooterYear'); if(_fy) _fy.textContent=new Date().getFullYear();
     const splash = document.getElementById('r1Splash');
     const sound = new Audio('./alerta.mp3');
     sound.preload = 'auto';
@@ -6973,6 +7072,7 @@ window.addEventListener('DOMContentLoaded', () => {
       setTimeout(()=>splash.remove(), 550);
     }
     splash.addEventListener('click', openR1Splash);
+    setTimeout(()=>{ if(!opened){ opened=true; splash.classList.add('r1SplashOut'); setTimeout(()=>splash.remove(),550); } }, 4200);
     setTimeout(()=>{ if(!opened) sound.load(); }, 100);
   })();
   </script>
