@@ -1314,8 +1314,8 @@
     .store-mini .promo-off { width: auto !important; height: auto !important; }
     .cat { scroll-margin-top: 60px; }
 
-    /* CAPA DA LOJA: respeita a proporção recomendada (1450 x 350) */
-    .catalog-cover .cover-media.has-banner { height: auto; aspect-ratio: 1450 / 350; }
+    /* CAPA DA LOJA: proporção 1200 x 500 (12:5), mesma do card grande */
+    .catalog-cover .cover-media.has-banner { height: auto; aspect-ratio: 12 / 5; }
     .catalog-cover .cover-media.has-banner img, .catalog-cover .cover-media.has-banner video { width: 100%; height: 100%; object-fit: cover; }
     .catalog-cover .cover-media.logo-only { height: 130px; }
     .catalog-cover .cover-media.logo-only img { object-fit: contain; }
@@ -1436,6 +1436,20 @@
 #r1PrintOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;overflow:auto;padding:14px}
 #r1PrintOverlay .box{background:#fff;max-width:520px;margin:0 auto;border-radius:14px;padding:16px}
 @media print{body>*{display:none!important}#r1PrintOverlay{display:block!important;position:static;background:#fff;padding:0}#r1PrintOverlay .no-print{display:none!important}}
+/* v12: imagens sem cortar logo; capa horizontal preenche, logo quadrada inteira com fundo desfocado */
+.store-card.opa .opa-img{height:auto;aspect-ratio:12/5;overflow:hidden;background:#14161a}
+.store-card.opa .opa-img .opa-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.72);transform:scale(1.18);display:block}
+.store-card.opa .opa-img .opa-main{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.store-card.opa .opa-img.fill-mode .opa-main{object-fit:cover}
+.store-card.opa .opa-live,.store-card.opa .opa-off{z-index:2}
+.store-img img,.status-avatar img,.ticker-logo img,.story-header-avatar img,.logo img,.floating-story-avatar img{object-fit:contain!important;background:#fff;padding:2px;box-sizing:border-box}
+.prod-media img,.store-mini .img>img,.r1-pinned img{object-fit:contain!important;background:#f7f7f8}
+.catalog-cover .cover-media.has-banner{height:auto;aspect-ratio:12/5}
+.catalog-cover .cover-media.logo-only{background:#f1f2f4}
+.catalog-cover .cover-media.logo-only img{object-fit:contain!important;padding:8px;box-sizing:border-box}
+.app-banner-card img{object-fit:contain!important;background:#11151a}
+.r1-sizes{margin-top:12px}.r1-sizes summary{cursor:pointer;font-weight:900;color:var(--primary)}
+.r1-sizes ul{margin:10px 0 2px;padding-left:18px;line-height:1.65;font-size:13px}
 </style>
 </head>
 <body>
@@ -2042,11 +2056,12 @@
           <textarea id="editProdDesc"></textarea>
         </div>
         <div class="field">
-          <label>Link da Foto (URL)</label>
+          <label>Link da Foto do Produto (URL) — 800 × 800 px, quadrada 1:1</label>
+          <small class="hint">Aparece no cardápio/catálogo, nas ofertas e na live. O sistema otimiza sozinho.</small>
           <input id="editProdImg" oninput="previewDirect('editProdImg', 'editProdPreview')">
         </div>
         <div class="field">
-          <label>Ou Upload da Foto (quadrada 1:1, recomendado 400 × 400 px)</label>
+          <label>Ou Upload da Foto do Produto (800 × 800 px, quadrada 1:1)</label>
           <input type="file" accept="image/*" onchange="previewUpload(this, 'editProdPreview', 'editProdImg', 400)">
           <div id="editProdPreview" class="file-preview" style="height:110px;">Prévia</div>
         </div>
@@ -2209,7 +2224,8 @@
           <label for="pTerms">Li e aceito os <a href="#" onclick="openModal('termsModal');return false;">Termos de Uso</a> e a <a href="#" onclick="openModal('privacyModal');return false;">Política de Privacidade</a>.</label>
         </div>
         <div class="field">
-          <label>Logo / Foto da Loja — recomendado 512 × 512 px, proporção 1:1</label>
+          <label>Logo / Foto da Loja — 512 × 512 px, quadrada 1:1</label>
+          <small class="hint">Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar. Depois, no painel, você envia a capa horizontal (1200 × 500 px) que vira a foto grande do card.</small>
           <input id="pLogoUrl" placeholder="Cole o link da imagem (https://...)" oninput="previewDirect('pLogoUrl', 'partnerPreview')">
           <input type="file" accept="image/*" onchange="previewUpload(this, 'partnerPreview', 'pLogoUrl', 400)">
           <div id="partnerPreview" class="file-preview">Prévia da Logo</div>
@@ -3041,6 +3057,35 @@
       return `<svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:#888;"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`;
     }
 
+    // v12: foto horizontal de verdade preenche o card; logo/quadrada aparece inteira (fundo desfocado atras)
+    function r1FitOpa(img){
+      try{
+        const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth/img.naturalHeight : 0;
+        const box = img.closest(".opa-img");
+        if(box) box.classList.toggle("fill-mode", r >= 1.9 && r <= 2.9);
+      }catch(e){}
+    }
+    function r1OpaImg(p){
+      const src = (p && (p.banner || p.logo)) || "";
+      const safe = (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:"))) ? src : "";
+      if(!safe) return renderMedia("", "");
+      const esc = escHtml(safe);
+      return `<img class="opa-bg" src="${esc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()"><img class="opa-main" src="${esc}" alt="" loading="lazy" decoding="async" onload="r1FitOpa(this)" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=200';">`;
+    }
+    function r1ImageSizesHtml(){
+      return `<details class="panel r1-sizes"><summary>🖼️ Tamanhos das imagens (referência rápida)</summary>
+        <ul>
+          <li><b>Logo / foto da loja:</b> 512 × 512 px, quadrada 1:1. Aparece na vitrine, nos status e no topo da loja. Sem capa, a logo aparece <b>inteira, sem cortar</b>, no card grande.</li>
+          <li><b>Capa da loja (foto grande do card):</b> 1200 × 500 px, horizontal 12:5. É a foto larga do card na vitrine e do topo do cardápio/catálogo. Para preencher o card sem cortar, use foto horizontal nesse tamanho.</li>
+          <li><b>Foto do produto:</b> 800 × 800 px, quadrada 1:1. Aparece no cardápio/catálogo, nas ofertas e na live.</li>
+          <li><b>Banner da Central:</b> 1200 × 450 px, horizontal 8:3. Carrossel no topo da tela inicial.</li>
+          <li><b>Logomarca da plataforma (Central):</b> 512 × 512 px, quadrada 1:1.</li>
+          <li><b>Status / vídeo:</b> 1080 × 1920 px, vertical 9:16 (celular em pé); vídeo até 700 KB.</li>
+        </ul>
+        <p class="hint">Pode enviar maior: o sistema reduz e otimiza sozinho para o app ficar leve. O importante é a proporção certa, para nada cortar nem deformar.</p>
+      </details>`;
+    }
+
     function previewDirect(inputId, previewId) {
       const val = document.getElementById(inputId).value.trim();
       const el = document.getElementById(previewId);
@@ -3601,7 +3646,7 @@
         const bp = r1BestPromo(p);
         return `
         <article class="store-card opa" onclick="openCatalog(${p.id})">
-          <div class="opa-img">${renderMedia(p.banner || p.logo, "")}
+          <div class="opa-img ${p.banner ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
             ${r1IsLive(p) ? '<span class="opa-live">🔴 AO VIVO</span>' : ''}
             ${bp && bp.off ? `<span class="opa-off">-${bp.off}%</span>` : ''}
           </div>
@@ -4759,8 +4804,9 @@
             <button class="btn outline" style="margin-top:10px;" onclick="downloadBackup()">💾 Baixar backup dos dados</button>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: 12/11 · aceite do pedido e impressão</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v12 · imagens sem cortar + tamanhos de referência</p>
           </div>
+          ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
               <h3 style="margin:0;">📊 Cliques e acessos</h3>
@@ -5303,7 +5349,7 @@
         <div class="panel">
           <h3>🖼️ Banners de Divulgação da Central R1</h3>
           <div class="spec-card">
-            <b>Exibição:</b> Carrossel no topo da tela inicial. Formato recomendado: 1200 × 450 px (proporção 8:3).
+            <b>Exibição:</b> Carrossel no topo da tela inicial. Tamanho exato: <b>1200 × 450 px, horizontal 8:3</b>. O sistema otimiza o upload sozinho.
           </div>
           <div class="form">
             <div class="field">
@@ -5316,12 +5362,12 @@
               <small class="hint">Escolha a cidade onde este banner será exibido.</small>
             </div>
             <div class="field">
-              <label>Link da Imagem (URL)</label>
+              <label>Link da Imagem do Banner (URL) — 1200 × 450 px, horizontal 8:3</label>
               <input id="newBannerImg" placeholder="https://exemplo.com/banner.jpg" oninput="previewDirect('newBannerImg', 'bannerCentralPreview')">
             </div>
             <div class="field">
-              <label>Ou Upload da Imagem (1200 × 450 px)</label>
-              <input type="file" accept="image/*" onchange="previewUpload(this, 'bannerCentralPreview', 'newBannerImg', 900, 0.72)">
+              <label>Ou Upload da Imagem do Banner (1200 × 450 px, horizontal 8:3)</label>
+              <input type="file" accept="image/*" onchange="previewUpload(this, 'bannerCentralPreview', 'newBannerImg', 1200, 0.72)">
               <div id="bannerCentralPreview" class="file-preview" style="height:100px;">Prévia</div>
             </div>
             <div class="field">
@@ -5663,11 +5709,12 @@
               <input id="editAppSubtitle" value="${c.appSubtitle || 'Marketplace Oficial'}" placeholder="Ex: Marketplace Oficial">
             </div>
             <div class="field">
-              <label>Logomarca Principal (Link direto URL)</label>
+              <label>Logomarca Principal (Link direto URL) — 512 × 512 px, quadrada 1:1</label>
+              <small class="hint">Aparece no topo do app, inteira e sem cortar.</small>
               <input id="editAppLogo" value="${c.appLogo || ''}" placeholder="https://exemplo.com/logo-r1.png" oninput="previewDirect('editAppLogo', 'appLogoPreview')">
             </div>
             <div class="field">
-              <label>Ou faça Upload da Logomarca (1:1 - 400x400 px)</label>
+              <label>Ou faça Upload da Logomarca (512 × 512 px, quadrada 1:1)</label>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'appLogoPreview', 'editAppLogo', 400)">
               <div id="appLogoPreview" class="file-preview" style="height:120px;">${c.appLogo ? `<img src="${c.appLogo}">` : 'Sem logomarca customizada'}</div>
             </div>
@@ -5770,6 +5817,7 @@
             <p class="hint"><b>${activeProducts} produtos ativos</b> · Plano Parceiro Fundador: 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão e sem limite de produtos. Entrega e motoboy ficam separados.</p>
           </div>
 ${r1LivePanelHtml(p)}
+${r1ImageSizesHtml()}
 <div class="panel" style="margin-top:12px;">
             <h3>Seu Link de Compartilhamento Direto</h3>
             <p class="hint">Envie este link para seus clientes abrirem direto o seu catálogo:</p>
@@ -5952,13 +6000,13 @@ ${r1LivePanelHtml(p)}
               <textarea id="newDesc" placeholder="Descreva o produto para o cliente..."></textarea>
             </div>
             <div class="field">
-              <label>5. Foto do Produto (Link direto URL)</label>
-              <small class="hint">Recomendado: 800 × 800 px, formato quadrado 1:1.</small>
+              <label>5. Foto do Produto (Link direto URL) — 800 × 800 px, quadrada 1:1</label>
+              <small class="hint">Aparece no cardápio/catálogo, nas ofertas e na live. O sistema otimiza sozinho.</small>
               <input id="newImgUrl" placeholder="Cole o link da foto (https://...)" oninput="previewDirect('newImgUrl', 'productImgPreview')">
             </div>
             <div class="field">
-              <label>Ou faça Upload da Foto (quadrada 1:1, recomendado 400 × 400 px)</label>
-              <small class="hint">Use uma imagem nítida, sem cortar o produto. A prévia aparece antes de salvar.</small>
+              <label>Ou faça Upload da Foto do Produto (800 × 800 px, quadrada 1:1)</label>
+              <small class="hint">Use uma imagem nítida, com o produto inteiro no centro. A prévia aparece antes de salvar.</small>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'productImgPreview', 'newImgUrl', 400)">
               <div id="productImgPreview" class="file-preview">Prévia da Foto</div>
             </div>
@@ -6241,7 +6289,7 @@ Cheddar | 3,00"></textarea>
           </div>
         ` : ''}
 
-        <details class="panel help-fold" style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:900;color:var(--primary);">ℹ️ Como escolher a imagem ou vídeo? <span style="float:right;">▼</span></summary><div class="hint" style="padding-top:10px;"><b>Status e AO VIVO:</b> grave com o celular em pé, formato vertical 9:16. Use a câmera frontal para selfie ou a traseira para mostrar produtos e o local. <br><b>Vídeo recomendado:</b> MP4, boa iluminação e poucos segundos. <br><b>Onde aparece:</b> na área de Status/AO VIVO da loja.</div></details>
+        <details class="panel help-fold" style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:900;color:var(--primary);">ℹ️ Como escolher a imagem ou vídeo? <span style="float:right;">▼</span></summary><div class="hint" style="padding-top:10px;"><b>Status e AO VIVO:</b> grave com o celular em pé. <br><b>Tamanho exato:</b> 1080 × 1920 px, vertical 9:16; vídeo MP4 até 700 KB, boa iluminação e poucos segundos. <br><b>Onde aparece:</b> nos círculos de Status no topo da tela inicial e na loja.</div></details>
         <div class="panel">
           <h3>📱 1. Status / Stories de ${p.name}</h3>
           <div class="form">
@@ -6270,11 +6318,11 @@ Cheddar | 3,00"></textarea>
               <input id="newStatusTarget" placeholder="Produto ou link (opcional)">
             </div>
             <div class="field">
-              <label>Link Direto URL da Mídia</label>
+              <label>Link Direto URL da Mídia — 1080 × 1920 px, vertical 9:16 (vídeo até 700 KB)</label>
               <input id="newStatusUrl" placeholder="https://exemplo.com/video.mp4 ou https://exemplo.com/foto.jpg" oninput="previewDirect('newStatusUrl', 'statusPreviewBox')">
             </div>
             <div class="field">
-              <label>Ou faça Upload do Arquivo (vertical 9:16, recomendado 1080 × 1920 px; vídeo até 700 KB)</label>
+              <label>Ou faça Upload do Arquivo (1080 × 1920 px, vertical 9:16; vídeo até 700 KB)</label>
               <input type="file" accept="video/mp4,video/*,image/*" onchange="previewUpload(this, 'statusPreviewBox', 'newStatusUrl', 400)">
               <div style="margin-top:8px;padding:10px;border:1px dashed #d9233e;border-radius:10px;background:#fff8f9;">
                 <b style="display:block;margin-bottom:6px;">🔴 Criar vídeo AO VIVO pelo celular</b>
@@ -6311,17 +6359,18 @@ Cheddar | 3,00"></textarea>
           </div>
         </div>
 
-        <details class="panel help-fold" style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:900;color:var(--primary);">ℹ️ Qual é a imagem da capa? <span style="float:right;">▼</span></summary><div class="hint" style="padding-top:10px;"><b>Capa do catálogo:</b> imagem horizontal da própria loja, não é promoção e não é o banner da Central. <br><b>Tamanho recomendado:</b> 1450 × 350 px, proporção 4:1, JPG ou PNG. <br><b>Onde aparece:</b> no topo do cardápio ou catálogo da loja.</div></details>
+        <details class="panel help-fold" style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:900;color:var(--primary);">ℹ️ Qual é a imagem da capa? <span style="float:right;">▼</span></summary><div class="hint" style="padding-top:10px;"><b>Capa da loja:</b> foto horizontal da própria loja (fachada, balcão, prato bonito), não é promoção e não é o banner da Central. <br><b>Tamanho exato:</b> 1200 × 500 px, proporção 12:5, JPG ou PNG. <br><b>Onde aparece:</b> é a <b>foto grande do card na vitrine</b> e o topo do cardápio/catálogo. Nesse tamanho ela preenche o card sem cortar. Sem capa, a logo quadrada aparece inteira no card, sem cortar.</div></details>
         <div class="panel">
-          <h3>🖼️ 2. Capa do Catálogo da Loja — imagem horizontal</h3>
+          <h3>🖼️ 2. Capa da Loja — foto grande do card (1200 × 500 px)</h3>
           <div class="form">
             <div class="field">
-              <label>Link da Imagem da Capa</label>
+              <label>Link da Imagem da Capa — 1200 × 500 px, horizontal 12:5</label>
+              <small class="hint">Vira a foto grande do card na vitrine e o topo do cardápio/catálogo.</small>
               <input id="editBannerUrl" value="${p.banner || ''}" placeholder="https://exemplo.com/banner.jpg" oninput="previewDirect('editBannerUrl', 'bannerPreview')">
             </div>
             <div class="field">
-              <label>Ou Upload da Imagem da Capa (1450 × 350 px)</label>
-              <input type="file" accept="image/*" onchange="previewUpload(this, 'bannerPreview', 'editBannerUrl', 900, 0.72)">
+              <label>Ou Upload da Imagem da Capa (1200 × 500 px, horizontal 12:5)</label>
+              <input type="file" accept="image/*" onchange="previewUpload(this, 'bannerPreview', 'editBannerUrl', 1200, 0.72)">
               <div id="bannerPreview" class="file-preview">${p.banner ? `<img src="${p.banner}">` : 'Sem banner de capa'}</div>
             </div>
             <button class="btn dark" onclick="saveBannerOnly(${isCentral})">Salvar Banner de Capa</button>
@@ -7101,14 +7150,15 @@ Cheddar | 3,00"></textarea>
             </div>
             <div class="field">
               <button type="button" class="btn outline" onclick="storeTab('Vídeos & Capa')">🖼️ Enviar a capa (banner) da loja</button>
-              <small class="hint">A logo é enviada logo abaixo. A capa é a imagem larga que aparece no topo do cardápio ou catálogo.</small>
+              <small class="hint">A logo (512 × 512 px) é enviada logo abaixo. A capa (1200 × 500 px, horizontal) é a foto grande do card na vitrine e do topo do cardápio/catálogo.</small>
             </div>
             <div class="field">
-              <label>Logomarca da Loja (Link direto URL)</label>
+              <label>Logomarca da Loja (Link direto URL) — 512 × 512 px, quadrada 1:1</label>
+              <small class="hint">Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar.</small>
               <input value="${p.logo || ''}" id="editStoreLogo" placeholder="https://exemplo.com/minha-logo.jpg" oninput="previewDirect('editStoreLogo', 'storeLogoPreview')">
             </div>
             <div class="field">
-              <label>Ou faça Upload da Foto/Logo (quadrada 1:1, recomendado 512 × 512 px)</label>
+              <label>Ou faça Upload da Foto/Logo (512 × 512 px, quadrada 1:1)</label>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'storeLogoPreview', 'editStoreLogo', 400)">
               <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(p.logo, "")}</div>
             </div>
