@@ -16,6 +16,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-messaging-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Leaflet Maps -->
@@ -1410,6 +1411,32 @@
     @media (min-width:1120px){.stores{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
   </style>
+
+<style>
+/* v11: cards OPA, avaliações, live, rotas, rota motoboy, impressão */
+.store-card.opa{display:block;padding:0;overflow:hidden}
+.store-card.opa .opa-img{position:relative;height:150px;background:#f1f2f4}
+.store-card.opa .opa-img img{width:100%;height:100%;object-fit:cover;display:block}
+.store-card.opa .opa-body{padding:12px 14px 14px}
+.opa-live{position:absolute;top:10px;left:10px;background:#d9233e;color:#fff;font-weight:900;font-size:11px;padding:4px 9px;border-radius:999px;animation:pulse 1.2s infinite}
+.opa-off{position:absolute;top:10px;right:10px;background:#1fb35a;color:#fff;font-weight:900;font-size:12px;padding:4px 9px;border-radius:8px}
+.r1-rating{color:#b7791f;font-weight:900;font-size:13px}
+.r1-rating small{color:var(--muted);font-weight:700}
+.opa-promo{margin-top:6px;font-size:13px}.opa-promo s{color:#999}.opa-promo b{color:var(--green);font-size:16px}
+.r1-route-box{background:#f7f9ff;border:1px solid #d7e3ff;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
+.r1-route-box a{display:inline-block;margin:4px 6px 0 0;background:#fff;border:1px solid #b9cdf5;border-radius:999px;padding:5px 10px;font-weight:800;text-decoration:none;color:#1450b4}
+.r1-live-box{margin:12px 0;border:2px solid #d9233e;border-radius:16px;overflow:hidden;background:#111}
+.r1-live-box iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.r1-live-head{background:#d9233e;color:#fff;font-weight:900;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.r1-pinned{display:flex;gap:10px;align-items:center;background:#fff;padding:10px}
+.r1-pinned img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.r1-review{border-top:1px solid #eee;padding:8px 0;font-size:13px}
+.r1-stars button{background:none;border:0;font-size:26px;cursor:pointer;color:#ccc;padding:2px}
+.r1-stars button.on{color:#f5a623}
+#r1PrintOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;overflow:auto;padding:14px}
+#r1PrintOverlay .box{background:#fff;max-width:520px;margin:0 auto;border-radius:14px;padding:16px}
+@media print{body>*{display:none!important}#r1PrintOverlay{display:block!important;position:static;background:#fff;padding:0}#r1PrintOverlay .no-print{display:none!important}}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -1567,6 +1594,10 @@
       </section>
     </section>
 
+    <section class="section" id="r1RoutesSection">
+      <div class="section-title"><h2>🛵 Quanto custa a entrega?</h2><span>Rotas por bairro</span></div>
+      <div class="panel" id="r1RoutesBox"></div>
+    </section>
     <footer class="r1-footer">
       <div class="r1-footer-brand"><img src="./r1-logo.png" alt="R1" loading="lazy"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
       <div class="r1-footer-links">
@@ -1574,6 +1605,7 @@
         <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
         <button type="button" onclick="openModal('privacyModal')">Privacidade</button>
         <button type="button" onclick="sharePlatform()">Compartilhar</button>
+        <button type="button" onclick="document.getElementById('r1RoutesSection').scrollIntoView({behavior:'smooth'})">Quanto custa a entrega</button>
       </div>
       <small class="r1-footer-copy">© <span id="r1FooterYear">2026</span> R1 SHOP DELIVERY · Marketplace local da Equipe R1</small>
     </footer>
@@ -2460,6 +2492,7 @@
       if (!Array.isArray(db.clients)) db.clients = [];
       if (!Array.isArray(db.pending)) db.pending = [];
       if (!Array.isArray(db.pendingMotoboys)) db.pendingMotoboys = [];
+      if (!Array.isArray(db.config.deliveryRoutes)) db.config.deliveryRoutes = [];
     }
     ensureDbIntegrity();
 
@@ -3147,6 +3180,10 @@
       msg.push(`📦 *Pedido:* ${order.id}`);
       msg.push(`🏪 *Retirada:* ${order.storeName} (${order.storeAddress || 'Endereço da Loja'})`);
       msg.push(`🏠 *Entrega:* ${order.customerName} - ${order.customerAddress}`);
+      const _rl = r1MapsLinks(order);
+      msg.push(`📍 *Retirada no Maps:* ${_rl.pickup}`);
+      msg.push(`📍 *Entrega no Maps:* ${_rl.drop}`);
+      msg.push(`🗺️ *Rota completa (retirar → entregar):* ${_rl.route}`);
       msg.push(`💰 *Taxa do Frete:* ${storeFee}`);
       if (order.payment === "Cartão na entrega") {
         msg.push(`💳 *Retorno Maquininha:* Sim (+50% adicional)`);
@@ -3560,24 +3597,29 @@
       if (window.r1ActiveFilter === "distancia") partners.sort((a,b)=>(Number(a.distanceKm||999)-Number(b.distanceKm||999)));
 
       document.getElementById("storeCount").textContent = `${partners.length} lojas`;
-      document.getElementById("stores").innerHTML = partners.map(p => `
-        <article class="store-card" onclick="openCatalog(${p.id})">
-          <div class="store-img">${renderMedia(p.logo, "")}</div>
-          <div>
+      document.getElementById("stores").innerHTML = partners.map(p => {
+        const bp = r1BestPromo(p);
+        return `
+        <article class="store-card opa" onclick="openCatalog(${p.id})">
+          <div class="opa-img">${renderMedia(p.banner || p.logo, "")}
+            ${r1IsLive(p) ? '<span class="opa-live">🔴 AO VIVO</span>' : ''}
+            ${bp && bp.off ? `<span class="opa-off">-${bp.off}%</span>` : ''}
+          </div>
+          <div class="opa-body">
             <h3>${escHtml(p.name)}</h3>
+            <div>${r1StarsHtml(p)}</div>
             <div class="address">📍 ${escHtml(p.address)}</div>
             <span class="status ${p.open ? '' : 'closed'}">${p.open ? '● Aberto' : '● Fechado'}</span>
+            ${bp ? `<div class="opa-promo">🔥 ${escHtml(bp.name)} ${bp.off ? `<s>${money(bp.oldPrice)}</s> ` : ''}<b>${money(bp.price)}</b></div>` : ''}
             <div class="store-meta">
               <span>◷ ${escHtml(p.time)}</span>
               <span>Min: ${money(p.minOrder || 0)}</span>
               <b>🏍️ ${escHtml(p.delivery)}</b>
             </div>
           </div>
-          <div class="store-arrow">
-            <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
-          </div>
-        </article>
-      `).join("") || '<div class="panel">Nenhum resultado encontrado para a busca.</div>';
+        </article>`;
+      }).join("") || '<div class="panel">Nenhum resultado encontrado para a busca.</div>';
+      r1RenderRoutes();
 
       renderServiceDirectory();
       let promo = [];
@@ -3722,6 +3764,7 @@
             <span class="catalog-badge">◷ ${escHtml(currentPartner.time)}</span>
             <span class="catalog-badge">Pedido mínimo ${money(currentPartner.minOrder || 0)}</span>
             <span class="catalog-badge">Entrega: ${escHtml(currentPartner.delivery)}</span>
+            <span class="catalog-badge">${r1StarsHtml(currentPartner)}</span>
           </div>
 
           ${(soc.instagram || soc.facebook || soc.youtube) ? `
@@ -3738,6 +3781,7 @@
           </div>
         </div>
 
+        ${r1LiveHtml(currentPartner)}
         ${(() => {
           const cp = currentPartner;
           const cats = cp.categories || [];
@@ -3782,7 +3826,7 @@
                       ${x.isPromo ? `<span class="tag-highlight">🔥 PROMOÇÃO</span><br>` : ''}
                       <h3>${escHtml(x.name)} ${x.paused ? '<small style="color:red">(Pausado)</small>' : ''}</h3>
                       <p>${escHtml(x.desc || "")}</p>
-                      <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}</div>
+                      <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:center;">
                       <div class="prod-media">${renderMedia(x.image, "")}</div>
@@ -3794,6 +3838,7 @@
             </section>
           `).join("") || '<div class="panel">Nenhuma categoria cadastrada ainda.</div>'}
         </div>
+        ${r1ReviewsHtml(currentPartner)}
       `;
 
       openModal("catalogModal");
@@ -4415,6 +4460,7 @@
             <b>🏠 Entrega no Cliente:</b> ${order.customerName}<br>
             <small style="color:#666;">📍 ${order.customerAddress}</small>
           </div>
+          ${r1RouteBox(order)}
           <div style="background:#f0fdf4;border:1px dashed var(--green);padding:10px;border-radius:10px;margin:10px 0;">
             <b style="color:var(--green);font-size:15px;">💰 Valor do Frete: ${order.deliveryFeeText || 'R$ 8,00'}</b><br>
             <small style="color:#444;">Forma de Pagamento do Cliente: <b>${order.payment}</b></small>
@@ -4636,7 +4682,7 @@
       if (adminMode === "central") {
         document.getElementById("adminTitle").textContent = db.config.appName || "Central R1";
         document.getElementById("adminSubtitle").textContent = "Gestão total, mapa de frota, parceiros e finanças";
-        tabs = ["Visão geral", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
+        tabs = ["Visão geral", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades", "Rotas de Entrega"];
       } else if (adminMode === "store") {
         document.getElementById("adminTitle").textContent = "Painel do Lojista";
         document.getElementById("adminSubtitle").textContent = "Produtos, pedidos, mapa e dados da loja";
@@ -4649,7 +4695,7 @@
         tabs = ["Corridas Abertas", "Minhas Entregas", "Extrato Pix & PDF", "Meu Perfil"];
       }
         
-      const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Módulos & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
+      const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Módulos & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Rotas de Entrega":"🛵","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
       document.getElementById("adminTabs").innerHTML = tabs.map((t, i) => `
         <button class="tab ${i === 0 ? 'active' : ''}" data-tab="${t}" onclick="adminTab('${t}', this, true)">${tabIcons[t]||'•'} ${t}</button>
       `).join("");
@@ -4756,6 +4802,8 @@
         renderCentralApprovals(body);
       } else if (tab === "Cidades") {
         renderCitiesManager(body);
+      } else if (tab === "Rotas de Entrega") {
+        renderRoutesManager(body);
       }
     }
 
@@ -4958,6 +5006,7 @@
                   <div style="margin-top:4px;color:var(--primary);font-weight:800;">
                     🏍️ Taxa da Corrida: ${o.deliveryFeeText || 'R$ 8,00'}
                   </div>
+                  ${r1RouteBox(o)}
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
                     <button class="btn green" onclick="motoboyAcceptOrder('${o.id}', ${moto.id})">
                       ✓ Aceitar Corrida
@@ -4987,6 +5036,7 @@
                   <div><b>Endereço:</b> ${o.customerAddress}</div>
                   <div><b>Pagamento:</b> ${o.payment}</div>
                   <div style="color:var(--green);font-weight:800;margin-top:2px;">💰 Valor do Frete: ${o.deliveryFeeText || 'R$ 8,00'}</div>
+                  ${r1RouteBox(o)}
                   
                   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
                     <button class="btn dark" style="font-size:12px;padding:8px;" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.customerAddress)}', '_blank')">
@@ -5395,6 +5445,15 @@
             <button class="btn red" onclick="saveApiSettings()">Salvar Configurações de APIs & Links</button>
           </div>
         </div>
+        <div class="panel">
+          <h3>🔔 4. Notificação no celular (Firebase Cloud Messaging)</h3>
+          <p class="hint">Para a corrida tocar igual WhatsApp, mesmo com o aplicativo fechado, cole aqui a <b>chave pública VAPID</b> gerada na sua conta do Firebase (Configurações do projeto → Cloud Messaging → Certificados Web Push → Gerar par de chaves). Sem essa chave, vale a notificação atual (painel aberto/minimizado). Passo a passo completo no LEIA-ME.</p>
+          <div class="form"><div class="field">
+            <label>Chave pública VAPID (Web Push)</label>
+            <input id="apiFcmVapid" autocomplete="off" value="${escHtml(c.fcmVapidKey || '')}" placeholder="Cole a chave pública VAPID aqui">
+          </div></div>
+          </div>
+        </div>
       `;
     }
 
@@ -5408,6 +5467,7 @@
 
       db.config.aiProvider = document.getElementById("apiAiProvider").value;
       db.config.aiApiKey = document.getElementById("apiAiKey").value.trim();
+      const _vap = document.getElementById("apiFcmVapid"); if (_vap) db.config.fcmVapidKey = _vap.value.trim();
 
       save();
       toast("Configurações salvas!");
@@ -5709,6 +5769,7 @@
             <h3>Regra comercial</h3>
             <p class="hint"><b>${activeProducts} produtos ativos</b> · Plano Parceiro Fundador: 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão e sem limite de produtos. Entrega e motoboy ficam separados.</p>
           </div>
+${r1LivePanelHtml(p)}
 <div class="panel" style="margin-top:12px;">
             <h3>Seu Link de Compartilhamento Direto</h3>
             <p class="hint">Envie este link para seus clientes abrirem direto o seu catálogo:</p>
@@ -6362,15 +6423,15 @@ Cheddar | 3,00"></textarea>
       toast("Banner gravado com sucesso!");
     }
 
-    function calculateR1Commission(order){ return 0; }
+    function calculateR1Commission(order){ return 0; } // plano Parceiro Fundador: sem comissão (mantido só por compatibilidade)
 
     function renderSettlementManager(container,p){
       const now=new Date(); const day=now.getDay(); const monday=new Date(now); monday.setDate(now.getDate()-((day+6)%7)); monday.setHours(0,0,0,0);
       const orders=(db.orders||[]).filter(o=>o.storeId===p.id && o.status!=='Cancelado' && new Date(o.date)>=monday);
       const active=(p.categories||[]).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0);
       const productValue=orders.reduce((n,o)=>n+(o.items||[]).reduce((a,i)=>a+(Number(i.price)||0)*(Number(i.qty)||1),0),0);
-      const commission=active>15?productValue*.03:0;
-      container.innerHTML=`<div class="panel"><h3>💰 Acertos internos</h3><p class="hint">Plano Parceiro Fundador: 3 meses grátis, depois mensalidade fixa de R$ 49,90/mês, sem comissão sobre vendas. Entrega e motoboy ficam separados.</p><div class="admin-grid"><div class="metric"><small>Pedidos no período</small><strong>${orders.length}</strong></div><div class="metric"><small>Produtos vendidos</small><strong>${money(productValue)}</strong></div><div class="metric"><small>Comissão R1</small><strong style="color:var(--warning);">${money(commission)}</strong></div><div class="metric"><small>Status</small><strong style="color:var(--primary);">Pendente</strong></div></div><div class="panel" style="margin-top:12px;background:#fff8f9;border-color:#f0c9cf;"><b>Regra:</b> Plano Parceiro Fundador — 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão e sem limite de produtos. A taxa de entrega fica separada.</div><button class="btn dark" onclick="printReport()">🧾 Imprimir / salvar recibo em PDF</button></div>`;
+      const commission=0;
+      container.innerHTML=`<div class="panel"><h3>💰 Acertos internos</h3><p class="hint">Plano Parceiro Fundador: 3 meses grátis, depois mensalidade fixa de R$ 49,90/mês, sem comissão sobre vendas. Entrega e motoboy ficam separados.</p><div class="admin-grid"><div class="metric"><small>Pedidos no período</small><strong>${orders.length}</strong></div><div class="metric"><small>Produtos vendidos</small><strong>${money(productValue)}</strong></div><div class="metric"><small>Plano R1</small><strong style="color:var(--green);font-size:14px;">Parceiro Fundador</strong></div><div class="metric"><small>Mensalidade</small><strong style="color:var(--primary);">R$ 49,90/mês após 3 meses grátis</strong></div></div><div class="panel" style="margin-top:12px;background:#fff8f9;border-color:#f0c9cf;"><b>Regra:</b> Plano Parceiro Fundador — 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão e sem limite de produtos. A taxa de entrega fica separada.</div><button class="btn dark" onclick="printReport()">🧾 Imprimir / salvar recibo em PDF</button></div>`;
     }
 
     function renderReportsManager(container, isCentral) {
@@ -6401,7 +6462,7 @@ Cheddar | 3,00"></textarea>
       }
 
       const totalVal = orders.reduce((acc, o) => acc + (o.total || 0), 0);
-      const totalCommission = orders.reduce((acc, o) => acc + calculateR1Commission(o), 0);
+      
       const avgTicket = orders.length ? totalVal / orders.length : 0;
 
       container.innerHTML = `
@@ -6437,7 +6498,7 @@ Cheddar | 3,00"></textarea>
           <div class="admin-grid" style="margin-bottom:14px;">
             <div class="metric"><small>Pedidos</small><strong>${orders.length}</strong></div>
             <div class="metric"><small>Faturamento Bruto</small><strong class="success">${money(totalVal)}</strong></div>
-            <div class="metric"><small>Comissão R1 (plano antigo)</small><strong style="color:var(--warning);">${money(totalCommission)}</strong></div>
+            <div class="metric"><small>Plano R1</small><strong style="color:var(--green);font-size:14px;">Parceiro Fundador · sem comissão</strong></div>
             <div class="metric"><small>Ticket Médio</small><strong>${money(avgTicket)}</strong></div>
           </div>
 
@@ -6460,7 +6521,7 @@ Cheddar | 3,00"></textarea>
                 ${o.customerAddress ? `<div><b>Endereço:</b> ${o.customerAddress}</div>` : ''}
                 <div><b>Pagamento:</b> ${o.payment} · <b>Entrega:</b> ${o.delivery === 'R1' ? 'Motoboy R1' : (o.delivery === 'Balcão' ? 'Balcão' : 'Entrega da Loja')}</div>
                 <div style="background:#fff7f8;padding:4px 8px;border-radius:6px;margin:4px 0;font-size:12px;color:var(--primary);font-weight:700;">
-                  📊 Comissão R1: ${money(calculateR1Commission(o))}
+                  🤝 Plano Parceiro Fundador — sem comissão sobre vendas
                 </div>
                 <div style="margin-top:4px;color:#555;"><b>Itens:</b> ${(o.items || []).map(it => `${it.qty}x ${it.name}`).join(", ")}</div>
                 
@@ -6501,12 +6562,285 @@ Cheddar | 3,00"></textarea>
       renderReportsManager(body, isCentral);
     }
 
+
+    /* ===== v11: rota, avaliações, promo, rotas por bairro, live, impressão, FCM ===== */
+    function r1MapsLinks(o) {
+      const pickupAddr = [o.storeName, o.storeAddress].filter(Boolean).join(" - ");
+      const dropAddr = o.customerAddress || "";
+      const q = encodeURIComponent;
+      return {
+        pickup: "https://www.google.com/maps/search/?api=1&query=" + q(pickupAddr),
+        drop: "https://www.google.com/maps/search/?api=1&query=" + q(dropAddr),
+        route: "https://www.google.com/maps/dir/?api=1&origin=" + q(pickupAddr) + "&destination=" + q(dropAddr)
+      };
+    }
+    function r1RouteBox(o) {
+      const l = r1MapsLinks(o);
+      return `<div class="r1-route-box">
+        <div>🏪 <b>Retirar:</b> ${escHtml(o.storeName || "")} — ${escHtml(o.storeAddress || "endereço da loja")}</div>
+        <div>🏠 <b>Entregar:</b> ${escHtml(o.customerName || "")} — ${escHtml(o.customerAddress || "")}</div>
+        <a href="${l.pickup}" target="_blank" rel="noopener noreferrer">📍 Retirada</a>
+        <a href="${l.drop}" target="_blank" rel="noopener noreferrer">📍 Entrega</a>
+        <a href="${l.route}" target="_blank" rel="noopener noreferrer">🗺️ Rota completa</a>
+      </div>`;
+    }
+    function r1ReviewSummary(p) {
+      const r = Array.isArray(p.reviews) ? p.reviews : [];
+      if (!r.length) return { avg: 0, count: 0 };
+      return { avg: r.reduce((a, x) => a + (Number(x.stars) || 0), 0) / r.length, count: r.length };
+    }
+    function r1StarsHtml(p) {
+      const s = r1ReviewSummary(p);
+      if (!s.count) return `<span class="r1-rating">☆ <small>Sem avaliações ainda</small></span>`;
+      return `<span class="r1-rating">⭐ ${s.avg.toFixed(1).replace(".", ",")} <small>(${s.count} ${s.count === 1 ? "avaliação" : "avaliações"})</small></span>`;
+    }
+    let r1ReviewStars = 5;
+    function r1SetReviewStars(n) {
+      r1ReviewStars = n;
+      document.querySelectorAll("#r1ReviewStars button").forEach((b, i) => b.classList.toggle("on", i < n));
+    }
+    function r1SubmitReview(partnerId) {
+      const p = (db.partners || []).find(x => String(x.id) === String(partnerId));
+      if (!p) return;
+      const name = (document.getElementById("r1ReviewName").value || "").trim().slice(0, 40);
+      const comment = (document.getElementById("r1ReviewComment").value || "").trim().slice(0, 300);
+      const key = "r1_reviewed_" + partnerId;
+      if (localStorage.getItem(key) === new Date().toDateString()) return toast("Você já avaliou esta loja hoje. Obrigado!");
+      if (!Array.isArray(p.reviews)) p.reviews = [];
+      p.reviews.unshift({ stars: r1ReviewStars, name: name || "Cliente R1", comment, date: new Date().toISOString() });
+      p.reviews = p.reviews.slice(0, 200);
+      localStorage.setItem(key, new Date().toDateString());
+      save(); renderHome(); openCatalog(p.id);
+      toast("⭐ Avaliação enviada. Obrigado!");
+    }
+    function r1ReviewsHtml(p) {
+      const s = r1ReviewSummary(p);
+      const list = (Array.isArray(p.reviews) ? p.reviews : []).slice(0, 10);
+      return `<div class="panel" style="margin-top:14px;">
+        <h3>⭐ Avaliações da loja ${s.count ? `— ${s.avg.toFixed(1).replace(".", ",")} de 5 (${s.count})` : ""}</h3>
+        ${list.map(r => `<div class="r1-review"><b>${"⭐".repeat(Math.max(1, Math.min(5, Number(r.stars) || 5)))}</b> ${escHtml(r.name || "Cliente R1")}${r.comment ? `<br>${escHtml(r.comment)}` : ""}</div>`).join("") || '<p class="hint">Ainda não há avaliações. Seja o primeiro!</p>'}
+        <div class="form" style="margin-top:10px;">
+          <label><b>Avalie esta loja</b></label>
+          <div class="r1-stars" id="r1ReviewStars">${[1,2,3,4,5].map(n => `<button type="button" class="${n <= 5 ? "on" : ""}" onclick="r1SetReviewStars(${n})" aria-label="${n} estrelas">★</button>`).join("")}</div>
+          <div class="field"><input id="r1ReviewName" maxlength="40" placeholder="Seu nome (opcional)"></div>
+          <div class="field"><input id="r1ReviewComment" maxlength="300" placeholder="Comentário (opcional)"></div>
+          <button class="btn green" onclick="r1SubmitReview(${p.id})">Enviar avaliação</button>
+        </div>
+      </div>`;
+    }
+    function r1BestPromo(p) {
+      let best = null;
+      (p.categories || []).forEach(c => (c.products || []).forEach(x => {
+        if (x.paused || !x.isPromo) return;
+        const price = Number(x.price) || 0, oldPrice = Number(x.oldPrice) || 0;
+        const off = oldPrice > price && price > 0 ? Math.round((1 - price / oldPrice) * 100) : 0;
+        if (!best || off > best.off) best = { name: x.name, price, oldPrice, off };
+      }));
+      return best;
+    }
+    /* Tabela de rotas por bairro */
+    function r1Routes() { return (db.config && Array.isArray(db.config.deliveryRoutes)) ? db.config.deliveryRoutes : []; }
+    function r1RenderRoutes() {
+      const box = document.getElementById("r1RoutesBox");
+      if (!box) return;
+      const routes = r1Routes();
+      if (!routes.length) {
+        box.innerHTML = `<p class="hint" style="margin:0;">🛵 A tabela de entrega por bairro está sendo montada. Por enquanto, a taxa aparece na loja ao fazer o pedido — ou chame a Equipe R1 no WhatsApp para consultar.</p>`;
+        return;
+      }
+      const froms = [...new Set(routes.map(r => r.from))], tos = [...new Set(routes.map(r => r.to))];
+      box.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field"><label>Retirar no bairro</label><select id="r1RouteFrom">${froms.map(f => `<option>${escHtml(f)}</option>`).join("")}</select></div>
+          <div class="field"><label>Entregar no bairro</label><select id="r1RouteTo">${tos.map(t => `<option>${escHtml(t)}</option>`).join("")}</select></div>
+        </div>
+        <button class="btn green" style="margin-top:8px;" onclick="r1CalcRoute()">Ver preço da entrega</button>
+        <div id="r1RouteResult" style="margin-top:8px;font-weight:900;"></div>
+        <div style="margin-top:10px;">${routes.map(r => `<div class="r1-review">🛵 ${escHtml(r.from)} → ${escHtml(r.to)}: <b>${Number(r.price) > 0 ? money(r.price) : "a definir"}</b>${r.example ? ' <small style="color:#b7791f;">(exemplo — editar na Central)</small>' : ""}</div>`).join("")}</div>`;
+    }
+    function r1CalcRoute() {
+      const f = document.getElementById("r1RouteFrom").value, t = document.getElementById("r1RouteTo").value;
+      const r = r1Routes().find(x => x.from === f && x.to === t) || r1Routes().find(x => x.from === t && x.to === f);
+      document.getElementById("r1RouteResult").textContent = r
+        ? (Number(r.price) > 0 ? `Entrega ${f} → ${t}: ${money(r.price)}` : `Entrega ${f} → ${t}: valor a definir — consulte a Equipe R1.`)
+        : `Ainda não temos preço tabelado de ${f} para ${t}. Consulte a Equipe R1 no WhatsApp.`;
+    }
+    function renderRoutesManager(container) {
+      const routes = r1Routes();
+      container.innerHTML = `<div class="panel">
+        <h3>🛵 Tabela de rotas por bairro</h3>
+        <p class="hint">Cadastre bairro de retirada → bairro de entrega e o preço. Aparece na página inicial em "Quanto custa a entrega?". Valores são seus: edite à vontade.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 110px auto;gap:6px;margin:10px 0;">
+          <input id="routeFrom" placeholder="Bairro retirada">
+          <input id="routeTo" placeholder="Bairro entrega">
+          <input id="routePrice" type="number" step="0.5" min="0" placeholder="R$">
+          <button class="btn red" style="width:auto;" onclick="r1AddRoute()">Adicionar</button>
+        </div>
+        ${routes.length ? "" : '<button class="btn outline" onclick="r1SeedRouteExamples()">Carregar exemplos para editar</button>'}
+        <div class="list" style="margin-top:10px;">
+        ${routes.map((r, i) => `<div class="order-card-history" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span>🛵 <b>${escHtml(r.from)} → ${escHtml(r.to)}</b>${r.example ? ' <small style="color:#b7791f;">exemplo</small>' : ""}</span>
+          <span style="display:flex;gap:6px;align-items:center;">R$ <input type="number" step="0.5" min="0" value="${Number(r.price) || 0}" style="width:80px;" onchange="r1EditRoutePrice(${i}, this.value)">
+          <button class="btn red" style="width:auto;padding:6px 10px;" onclick="r1RemoveRoute(${i})">✕</button></span>
+        </div>`).join("") || '<p class="hint">Nenhuma rota cadastrada ainda.</p>'}
+        </div></div>`;
+    }
+    function r1AddRoute() {
+      const from = document.getElementById("routeFrom").value.trim().slice(0, 60);
+      const to = document.getElementById("routeTo").value.trim().slice(0, 60);
+      const price = Number(document.getElementById("routePrice").value) || 0;
+      if (!from || !to) return toast("Preencha os dois bairros.");
+      if (!Array.isArray(db.config.deliveryRoutes)) db.config.deliveryRoutes = [];
+      db.config.deliveryRoutes.push({ from, to, price });
+      save(); renderHome(); centralTab("Rotas de Entrega"); toast("Rota adicionada!");
+    }
+    function r1EditRoutePrice(i, v) { const r = r1Routes()[i]; if (!r) return; r.price = Number(v) || 0; delete r.example; save(); renderHome(); toast("Preço atualizado."); }
+    function r1RemoveRoute(i) { r1Routes().splice(i, 1); save(); renderHome(); centralTab("Rotas de Entrega"); }
+    function r1SeedRouteExamples() {
+      db.config.deliveryRoutes = [
+        { from: "Centro", to: "Centro", price: 0, example: true },
+        { from: "Centro", to: "Bairro exemplo", price: 0, example: true }
+      ];
+      save(); renderHome(); centralTab("Rotas de Entrega");
+      toast("Exemplos carregados. Edite os bairros e preços — são só exemplos.");
+    }
+    /* Live Shop (teste) */
+    function r1IsLive(p) { return !!(p && p.live && p.live.url); }
+    function r1ParseLive(url) {
+      const u = String(url || "").trim();
+      let m = u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|live\/|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (m) return { platform: "youtube", videoId: m[1], url: u };
+      if (/^https:\/\/(www\.)?instagram\.com\//i.test(u)) return { platform: "instagram", videoId: "", url: u };
+      return null;
+    }
+    function r1LiveProducts(p) {
+      const out = [];
+      (p.categories || []).forEach(c => (c.products || []).forEach(x => { if (!x.paused) out.push(x); }));
+      return out;
+    }
+    function r1LivePanelHtml(p) {
+      const live = p.live || {};
+      const prods = r1LiveProducts(p);
+      return `<div class="panel" style="margin-top:12px;border:2px solid #d9233e;">
+        <h3>🔴 Live Shop (teste) ${r1IsLive(p) ? "— você está AO VIVO" : ""}</h3>
+        <p class="hint">Faça a live no YouTube ou Instagram, cole o link aqui e o cliente assiste <b>dentro do R1</b>, com o produto que você fixar embaixo do vídeo para comprar sem sair. YouTube funciona embutido; Instagram pode abrir no aplicativo dele.</p>
+        <div class="form">
+          <div class="field"><label>Link da live (YouTube ou Instagram)</label>
+          <input id="liveUrlInput" placeholder="https://www.youtube.com/live/... ou https://www.instagram.com/..." value="${escHtml(live.url || "")}"></div>
+          <div class="field"><label>Produto que você está apresentando (fixado)</label>
+          <select id="livePinnedSelect"><option value="">— nenhum —</option>
+          ${prods.map(x => `<option value="${escHtml(x.name)}" ${live.pinnedProductName === x.name ? "selected" : ""}>${escHtml(x.name)} — ${money(Number(x.price))}</option>`).join("")}
+          </select></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn red" style="width:auto;" onclick="r1StartLive()">🔴 Entrar ao vivo / atualizar</button>
+            ${r1IsLive(p) ? '<button class="btn outline" style="width:auto;" onclick="r1StopLive()">Encerrar live</button>' : ""}
+          </div>
+        </div>
+      </div>`;
+    }
+    function r1StartLive() {
+      const p = getTargetPartner(); if (!p) return;
+      const parsed = r1ParseLive(document.getElementById("liveUrlInput").value);
+      if (!parsed) return toast("Link não reconhecido. Cole um link de live do YouTube ou do Instagram.");
+      p.live = { ...parsed, pinnedProductName: document.getElementById("livePinnedSelect").value || "", startedAt: new Date().toISOString() };
+      save(); renderHome(); storeTab("Início");
+      toast("🔴 Live no ar dentro do R1! O selo AO VIVO já aparece na vitrine.");
+    }
+    function r1StopLive() {
+      const p = getTargetPartner(); if (!p) return;
+      delete p.live; save(); renderHome(); storeTab("Início");
+      toast("Live encerrada. O selo AO VIVO saiu da vitrine.");
+    }
+    function r1BuyPinned(partnerId) {
+      const p = (db.partners || []).find(x => String(x.id) === String(partnerId));
+      if (!p || !p.live) return;
+      const prod = r1LiveProducts(p).find(x => x.name === p.live.pinnedProductName);
+      if (!prod) return toast("Produto fixado não encontrado.");
+      if ((prod.addons || []).length || (prod.sizes || []).length) {
+        openProductOptions(prod.name, Number(prod.price), prod.image || "", prod.addons || [], prod.sizes || [], !!prod.isPromo);
+      } else {
+        addCart(prod.name, Number(prod.price), prod.image || "");
+      }
+    }
+    function r1LiveHtml(p) {
+      if (!r1IsLive(p)) return "";
+      const live = p.live;
+      const prod = r1LiveProducts(p).find(x => x.name === live.pinnedProductName);
+      const video = live.platform === "youtube" && live.videoId
+        ? `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(live.videoId)}?autoplay=0&rel=0" title="Live da loja" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+        : `<div style="background:#fff;padding:16px;text-align:center;"><p style="margin:0 0 10px;">📷 A live está no Instagram da loja.</p><a class="btn red" style="display:inline-block;width:auto;padding:10px 18px;text-decoration:none;" href="${escHtml(live.url)}" target="_blank" rel="noopener noreferrer">▶ Assistir à live</a><p class="hint">Os produtos continuam aqui embaixo para comprar no R1.</p></div>`;
+      return `<div class="r1-live-box">
+        <div class="r1-live-head"><span>🔴 AO VIVO — ${escHtml(p.name)}</span><span>Compre sem sair da live</span></div>
+        ${video}
+        ${prod ? `<div class="r1-pinned">
+          ${prod.image ? `<img src="${escHtml(prod.image)}" alt="">` : ""}
+          <div style="flex:1;min-width:0;"><b>${escHtml(prod.name)}</b><br>
+          ${(Number(prod.oldPrice) > Number(prod.price)) ? `<s style="color:#999;">${money(Number(prod.oldPrice))}</s> ` : ""}<b style="color:var(--green);font-size:17px;">${money(Number(prod.price))}</b></div>
+          <button class="btn green" style="width:auto;padding:11px 16px;" onclick="r1BuyPinned(${p.id})">🛒 Comprar</button>
+        </div>` : ""}
+      </div>`;
+    }
+    /* Impressão sem tela branca (PWA e navegador) */
+    function r1PrintHtml(html, title) {
+      document.getElementById("r1PrintOverlay")?.remove();
+      const bodyHtml = ((html.match(/<style>([\s\S]*?)<\/style>/i) ? "<style>" + html.match(/<style>([\s\S]*?)<\/style>/i)[1] + "</style>" : "") + ((html.match(/<body[^>]*>([\s\S]*)<\/body>/i) || [])[1] || html)).replace(/<script>[\s\S]*?<\/script>/gi, "");
+      const ov = document.createElement("div");
+      ov.id = "r1PrintOverlay";
+      ov.innerHTML = `<div class="box">
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn green" style="flex:1;" onclick="r1DoPrint()">🖨️ Imprimir / Salvar em PDF</button>
+          <button class="btn outline" style="width:auto;" onclick="document.getElementById('r1PrintOverlay').remove()">Fechar</button>
+        </div>
+        <div id="r1PrintContent">${bodyHtml}</div>
+        <p class="no-print hint">Na tela de impressão você pode escolher a impressora térmica (58/80 mm), folha A4 ou "Salvar como PDF".</p>
+      </div>`;
+      document.body.appendChild(ov);
+      window._r1PrintFullHtml = html;
+    }
+    function r1DoPrint() {
+      const html = window._r1PrintFullHtml || "";
+      try {
+        const fr = document.createElement("iframe");
+        fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+        document.body.appendChild(fr);
+        const d = fr.contentWindow.document;
+        d.open(); d.write(html); d.close();
+        setTimeout(() => {
+          try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+          catch (e) { window.print(); }
+          setTimeout(() => fr.remove(), 1500);
+        }, 350);
+      } catch (e) { window.print(); }
+    }
+    /* FCM: registro do token (chave VAPID colada na Central) */
+    async function r1RegisterFcmToken() {
+      const vapid = db.config && db.config.fcmVapidKey;
+      if (!vapid || !window.firebase || !firebase.messaging) return null;
+      try {
+        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./firebase-cloud-messaging-push-scope" });
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({ vapidKey: vapid, serviceWorkerRegistration: reg });
+        if (token) {
+          if (typeof loggedMotoboyId !== "undefined" && loggedMotoboyId) {
+            const m = (db.motoboys || []).find(x => x.id === loggedMotoboyId);
+            if (m) { m.fcmToken = token; save(); }
+          }
+          if (typeof loggedPartnerId !== "undefined" && loggedPartnerId) {
+            const p = (db.partners || []).find(x => x.id === loggedPartnerId);
+            if (p) { p.fcmToken = token; save(); }
+          }
+          try { localStorage.setItem("r1_fcm_token", token); } catch (e) {}
+        }
+        return token;
+      } catch (e) { console.warn("FCM:", e); return null; }
+    }
+
     function r1CallButtons(o, isCentral) {
       if (o.motoboyId) return `<div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn outline" disabled>✅ Motoboy a caminho</button></div>`;
       if (o.motoboyCalledAt) return `<div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn green" onclick="shareOrderToMotoboysGroup('${o.id}')">📢 Reforçar no grupo WhatsApp</button></div><p class="hint">🔔 Motoboys chamados ${o.calledEarly ? '(adiantado pelo lojista) ' : ''}— aguardando um aceitar.</p>`;
       const callAt = o.callMotoboyAt ? new Date(o.callMotoboyAt).getTime() : 0;
       const mins = Math.ceil((callAt - Date.now())/60000);
-      if (callAt && mins > 0) return `<div class="ord-row"><button class="btn outline" disabled>🔒 Chamar motoboy em <span data-call-countdown="${o.id}">${mins}</span> min</button></div><div class="ord-row"><button class="btn outline" onclick="r1CallMotoboy('${o.id}', true, ${isCentral})">✅ Pedido já ficou pronto</button></div>`;
+      if (callAt && mins > 0) return `<p class="hint" style="background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:8px;">👨‍🍳 Pedido em preparo (${o.prepMinutes || ''} min). O botão de chamar o motoboy fica <b>travado de propósito</b> e destrava sozinho <b>10 min antes de ficar pronto</b>, pra ele não chegar e ficar esperando na porta. Se ficar pronto antes, use o botão verde abaixo.</p><div class="ord-row"><button class="btn outline" disabled>🔒 Chamar motoboy em <span data-call-countdown="${o.id}">${mins}</span> min</button></div><div class="ord-row"><button class="btn green" onclick="r1CallMotoboy('${o.id}', true, ${isCentral})">✅ Pedido já ficou pronto — chamar agora</button></div>`;
       return `<div class="ord-row"><button class="btn green" style="animation:pulse 1s infinite;" onclick="r1CallMotoboy('${o.id}', false, ${isCentral})">🔔 Chamar motoboy agora</button></div>`;
     }
     function r1CallMotoboy(orderId, early, isCentral) {
@@ -6522,7 +6856,7 @@ Cheddar | 3,00"></textarea>
     function r1EnableNotifications() {
       if (!("Notification" in window)) return toast("Este celular/navegador não suporta notificação.");
       Notification.requestPermission().then(p => {
-        if (p === "granted") { r1Notify("🔔 Notificações R1 ativadas!", "Você vai ser avisado quando houver corrida/pedido novo."); }
+        if (p === "granted") { r1Notify("🔔 Notificações R1 ativadas!", "Você vai ser avisado quando houver corrida/pedido novo."); r1RegisterFcmToken().then(t => { if (t) toast("🔔 Notificação de verdade ativada neste celular."); }); }
         else toast("Notificação não autorizada. Ative nas configurações do celular.");
       });
     }
@@ -6583,7 +6917,7 @@ Cheddar | 3,00"></textarea>
       delete o.motoboyCalledAt;
       save();
       renderReportsManager(document.getElementById("adminBody"), isCentral);
-      toast("✅ Pedido aceito! O cliente vê a previsão de " + o.eta + ".");
+      toast("✅ Pedido aceito! Previsão: " + o.eta + ". O botão 🔒 Chamar motoboy aparece aqui embaixo, travado com a contagem, e destrava 10 min antes de ficar pronto.");
     }
 
     function storeRejectOrder(orderId, isCentral) {
@@ -6626,7 +6960,7 @@ Cheddar | 3,00"></textarea>
       const target=document.getElementById('r1QrCanvas'); if(window.QRCode && target){ new QRCode(target,{text:link,width:180,height:180,colorDark:'#121417',colorLight:'#ffffff'}); trackMetric('qr_open'); }
     }
     function downloadQr(){ const img=document.querySelector('#r1QrCanvas img'); if(!img) return toast('QR Code ainda não foi gerado.'); const a=document.createElement('a'); a.href=img.src; a.download='r1-shop-qr-code.png'; a.click(); trackMetric('qr_download'); }
-    function printQr(){ const box=document.getElementById('r1QrCanvas'); if(!box) return; const w=window.open('','_blank','width=500,height=650'); w.document.write('<html><head><title>QR Code R1 SHOP</title></head><body style="text-align:center;font-family:Arial;padding:30px"><h2>R1 SHOP DELIVERY</h2>'+box.outerHTML+'<p>Escaneie para acessar</p><script>window.onload=function(){window.print()}<\/script></body></html>'); w.document.close(); trackMetric('qr_print'); }
+    function printQr(){ const box=document.getElementById('r1QrCanvas'); if(!box) return; r1PrintHtml('<html><head><title>QR Code R1 SHOP</title></head><body style="text-align:center;font-family:Arial;padding:30px"><h2>R1 SHOP DELIVERY</h2>'+box.outerHTML+'<p>Escaneie para acessar</p></body></html>', 'QR Code'); trackMetric('qr_print'); }
     function copyTextValue(v){ navigator.clipboard?.writeText(v).then(()=>toast('Link copiado!')).catch(()=>prompt('Copie o link:',v)); }
     function printSingleOrder(id, mode) {
       mode = mode || "completo";
@@ -6672,10 +7006,7 @@ Cheddar | 3,00"></textarea>
         <div class="sep"></div><div class="r" style="text-align:center">R1 SHOP DELIVERY</div>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
       </body></html>`;
-      const w = window.open("", "_blank", "noopener,noreferrer");
-      if (!w) return toast("Permita a abertura da janela de impressão.");
-      w.document.write(html);
-      w.document.close();
+      r1PrintHtml(html, kitchen ? "Comanda" : "Pedido");
       trackMetric("order_print");
     }
 
