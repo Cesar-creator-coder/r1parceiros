@@ -1,4 +1,4 @@
-const CACHE_NAME = "r1-shop-delivery-v10";
+const CACHE_NAME = "r1-shop-delivery-v11";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
@@ -12,7 +12,8 @@ const FILES_TO_CACHE = [
   "./r1-logo.png",
   "./r1-motoboy.png",
   "./r1-splash-cidade.jpg",
-  "./banner-r1.jpg"
+  "./banner-r1.jpg",
+  "./firebase-messaging-sw.js"
 ];
 
 self.addEventListener("install", (event) => {
