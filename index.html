@@ -2149,7 +2149,7 @@
             <option value="catalogo">Catálogo — loja e produtos</option>
             <option value="perfil">Perfil simples / Divulgação — serviço ou negócio</option>
           </select>
-          <input type="hidden" id="pPlan" value="flex">
+          <input type="hidden" id="pPlan" value="fundador">
         </div>
         <div class="field">
           <label>Cidade do estabelecimento</label>
@@ -2160,6 +2160,10 @@
           <label><input type="checkbox" id="pOpen24h" style="width:auto;margin-right:6px;"> Este estabelecimento funciona 24 horas</label>
         </div>
 
+        <div class="panel" style="background:#f1fff5;border-color:#b7e7c5;margin:4px 0 10px;">
+          <b>🤝 Plano Parceiro Fundador</b>
+          <p class="hint" style="margin:6px 0 0;">Quem entra agora tem <b>3 meses grátis</b>, sem mensalidade e sem comissão. Depois desse período, a mensalidade é de <b>R$ 49,90/mês</b>, fixa, sem comissão sobre vendas e sem limite de produtos. A taxa de entrega fica separada.</p>
+        </div>
         <div class="panel" style="background:#fff8f9;border-color:#f0c9cf;margin:4px 0 10px;">
           <b>Documentos do cadastro</b>
           <p class="hint" style="margin:6px 0 8px;">Leia os documentos antes de enviar o cadastro.</p>
@@ -3522,6 +3526,7 @@
     }
     function toggleR1City(id){ const c=(db.config.cities||[]).find(x=>x.id===id); if(!c)return; c.status=c.status==='active'?'paused':'active'; save(); renderR1CitySelector(); centralTab('Cidades'); toast(c.status==='active'?'Cidade ativada.':'Cidade pausada.'); }
     function renderHome() {
+      r1CleanStatuses();
       updateAppHeaderVisuals();
       renderR1CitySelector();
       renderStatusList();
@@ -4174,13 +4179,7 @@
       const trackingUrl = `${window.location.origin}${window.location.pathname}?rastreio=${id}`;
 
       let commissionVal = 0;
-      let commissionText = "Sem comissão até 15 produtos ativos";
-      const activeProducts = (currentPartner.categories || []).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0);
-      // Regra atual: 3% sobre o subtotal de produtos, somente acima de 15 ativos.
-      if (activeProducts > 15) {
-        commissionVal = subtotal * 0.03;
-        commissionText = `${money(commissionVal)} (3% sobre produtos)`;
-      }
+      let commissionText = "Plano Parceiro Fundador — sem comissão sobre vendas";
 
       let lines = [];
       lines.push(`🛵 *NOVO PEDIDO: ${id}*`);
@@ -4190,6 +4189,7 @@
       cart.forEach(item => {
         lines.push(`▪️ ${item.qty}x ${item.name} — ${money(item.qty * item.price)}`);
       });
+      if (note) { lines.push(`-----------------------------------`); lines.push(`⚠️ *OBSERVAÇÃO DO CLIENTE: ${note.toUpperCase()}*`); }
       lines.push(`-----------------------------------`);
       lines.push(`💰 *TOTAL DOS PRODUTOS:* ${money(subtotal)}`);
       
@@ -4231,7 +4231,6 @@
         lines.push(`📍 *Retirada:* O cliente irá retirar no balcão`);
       }
 
-      if (note) lines.push(`*Observação:* ${note}`);
       lines.push(`-----------------------------------`);
       lines.push(`📲 *Acompanhe seu pedido pelo Mapa:* ${trackingUrl}`);
       lines.push(`-----------------------------------`);
@@ -4938,14 +4937,14 @@
       if (!moto) return;
 
       if (tab === "Corridas Abertas") {
-        const openOrders = (db.orders || []).filter(o => o.delivery === 'R1' && o.status === 'Em Preparo' && !o.motoboyId);
+        const openOrders = (db.orders || []).filter(o => o.delivery === 'R1' && o.status === 'Em Preparo' && o.motoboyCalledAt && !o.motoboyId);
         body.innerHTML = `
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <h3>🛵 Corridas Disponíveis (${openOrders.length})</h3>
               <span class="status ${moto.online ? '' : 'closed'}">${moto.online ? 'Online' : 'Offline'}</span>
             </div>
-            <p class="hint">Toque em Aceitar Corrida para iniciar o trajeto até a loja e cliente.</p>
+            <p class="hint">Toque em Aceitar Corrida para iniciar o trajeto até a loja e cliente.</p><button class="btn dark" style="margin:6px 0;" onclick="r1EnableNotifications()">🔔 Ativar notificação de corrida no celular</button>
             
             <div class="list" style="margin-top:10px;">
               ${openOrders.map(o => `
@@ -5434,10 +5433,10 @@
               <h4 style="margin:0 0 8px;">${city} — ${groups[city].length} parceiro(s)</h4>
               <div class="list">${groups[city].map(({p,idx})=>`
                 <div class="row" style="flex-wrap:wrap;">
-                  <span><b>${p.name} (ID: ${p.id})</b><br><small style="color:var(--muted)">Responsável: ${p.owner || 'Não inf.'} · Categoria: ${p.category || 'Não inf.'} · ${p.open24h ? '24 HORAS' : 'Horário normal'}<br>Whats: ${p.whatsapp || ''} · Status: ${p.blocked ? 'Bloqueado' : (p.status || 'ativo')}</small></span>
+                  <span><b>${p.name} (ID: ${p.id})</b><br><small style="color:var(--muted)">Responsável: ${p.owner || 'Não inf.'} · Categoria: ${p.category || 'Não inf.'} · ${p.open24h ? '24 HORAS' : 'Horário normal'}<br>Whats: ${p.whatsapp || ''} · Status: ${p.blocked ? 'Bloqueado' : (p.status || 'ativo')}<br>Plano: ${r1PlanInfo(p).label}</small></span>
                   <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
                     <button class="btn outline" style="padding:5px 8px;font-size:11px;width:auto;" onclick="openPartnerDetailsModal(${p.id})">📄 Ficha / Detalhes</button>
-                    <select onchange="changePartnerPlan(${p.id}, this.value)" style="padding:4px;font-size:11px;border-radius:6px;"><option value="flex" selected>Plano atual</option></select>
+                    <select onchange="changePartnerPlan(${p.id}, this.value)" style="padding:4px;font-size:11px;border-radius:6px;"><option value="fundador" selected>Parceiro Fundador</option></select>
                     <button class="btn ${p.paymentStatus === 'paid' ? 'outline' : 'green'}" style="padding:5px 8px;font-size:11px;" onclick="togglePaymentStatus(${p.id})">${p.paymentStatus === 'paid' ? 'Desmarcar Pago' : 'Marcar como Pago'}</button>
                     <button class="btn ${p.open ? 'dark' : 'green'}" style="padding:5px 8px;font-size:11px;" onclick="toggleStoreOpenStatus(${p.id})">${p.open ? 'Pausar' : 'Abrir'}</button>
                     <button class="btn ${p.blocked ? 'green' : 'warning'}" style="padding:5px 8px;font-size:11px;" onclick="toggleStoreBlockStatus(${p.id})">${p.blocked ? 'Desbloquear' : 'Bloquear'}</button>
@@ -5548,7 +5547,8 @@
     function togglePaymentStatus(id) {
       const p = db.partners.find(x => x.id === id);
       if (p) {
-        p.paymentStatus = (p.paymentStatus === 'paid') ? 'pending' : 'paid';
+        if (p.paymentStatus === 'paid' && p.paidUntil && new Date(p.paidUntil).getTime() > Date.now()) { p.paymentStatus='pending'; delete p.paidUntil; }
+        else { p.paymentStatus='paid'; const base=Math.max(Date.now(), p.trialEndsAt?new Date(p.trialEndsAt).getTime():0, p.paidUntil?new Date(p.paidUntil).getTime():0); p.paidUntil=new Date(base+30*24*3600000).toISOString(); }
         save();
         centralTab("Parceiros & Planos");
         toast(`Status financeiro atualizado!`);
@@ -5653,7 +5653,10 @@
         p.username = "loja" + p.id.toString().slice(-4);
         delete p.pass;
       }
-      p.plan = p.plan || "flex";
+      p.plan = "fundador";
+      p.monthlyFee = 49.90;
+      p.planStartedAt = new Date().toISOString();
+      p.trialEndsAt = new Date(Date.now() + 90*24*3600000).toISOString();
       p.deliveryType = "fixed";
       p.logo = p.logo || "";
       p.document = p.document || "";
@@ -5687,14 +5690,14 @@
         const myTotal = myOrders.reduce((acc, o) => acc + (o.total || 0), 0);
         const productSales = myOrders.reduce((acc,o)=>acc+(o.items||[]).reduce((n,i)=>n+(Number(i.price)||0)*(Number(i.qty)||1),0),0);
         const activeProducts=(p.categories||[]).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0);
-        const feeDue = activeProducts > 15 ? productSales * 0.03 : 0;
+        const feeDue = 0; const planInfo = r1PlanInfo(p);
 
         body.innerHTML = `
           <div class="admin-grid">
             <div class="metric"><small>Loja Conectada</small><strong>${p.name}</strong></div>
             <div class="metric"><small>Status da Loja</small><strong style="color:${p.open ? 'var(--green)' : 'var(--primary)'};">${p.open ? 'ABERTA' : 'FECHADA'}</strong></div>
             <div class="metric"><small>Faturamento Bruto</small><strong class="success">${money(myTotal)}</strong></div>
-            <div class="metric"><small>Taxa R1 (3% acima de 15 produtos)</small><strong style="color:var(--warning);">${money(feeDue)}</strong></div>
+            <div class="metric"><small>Plano R1</small><strong style="color:var(--warning);font-size:14px;">${planInfo.label}</strong></div>
           </div>
           <div class="panel" style="margin-top:12px;border:2px solid ${p.open ? '#b7e7c5' : '#f0c9cf'};background:${p.open ? '#f1fff5' : '#fff8f9'};">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -5704,7 +5707,7 @@
           </div>
           <div class="panel" style="margin-top:12px;background:#fff8f9;border-color:#f0c9cf;">
             <h3>Regra comercial</h3>
-            <p class="hint"><b>${activeProducts} produtos ativos</b> · até 15 gratuitos. Acima disso, 3% somente sobre vendas de produtos. Entrega e motoboy ficam separados.</p>
+            <p class="hint"><b>${activeProducts} produtos ativos</b> · Plano Parceiro Fundador: 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão e sem limite de produtos. Entrega e motoboy ficam separados.</p>
           </div>
 <div class="panel" style="margin-top:12px;">
             <h3>Seu Link de Compartilhamento Direto</h3>
@@ -5851,8 +5854,8 @@
           ${p.profileType === "cardapio" ? `<label class="field-checkbox" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;"><input type="checkbox" ${p.kind === "pizzaria" ? "checked" : ""} onchange="setStoreKindPizzaria(this.checked)"> <span>🍕 Minha loja é pizzaria (ativa o meio a meio)</span></label>` : ""}
           <h3>${p.profileType === "catalogo" ? "➕ Cadastrar produto no catálogo de " : "➕ Cadastrar item no cardápio de "}${p.name}</h3>
           <div class="spec-card" style="margin:8px 0 12px;">
-            <b>Produtos ativos:</b> ${(p.categories || []).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0)} / 15 gratuitos
-            <small style="display:block;margin-top:4px;color:var(--muted);">Acima de 15, aplica-se a comissão interna de 3% somente sobre vendas de produtos. A entrega fica separada.</small>
+            <b>Produtos ativos:</b> ${(p.categories || []).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0)} · sem limite no plano
+            <small style="display:block;margin-top:4px;color:var(--muted);">Plano Parceiro Fundador: 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão sobre vendas.</small>
           </div>
           <div class="form">
             <div class="field">
@@ -5906,7 +5909,7 @@
             ${/aliment|restaurante|lanch|pizz|sorvet|cardápio/i.test(p.category || '') ? `
             <div class="field" style="border:1px solid #f0c9cf;border-radius:10px;padding:10px;background:#fff8f9;">
               <label>6. Adicionais do produto (opcional)</label>
-              <small class="hint">Um por linha no formato: Nome do adicional | Preço. Ex.: Bacon | 5,00</small>
+              <small class="hint">Um por linha no formato: Nome do adicional | Preço. Ex.: Bacon | 5,00. Pizzaria: cadastre aqui as bordas, ex.: Borda de catupiry | 8,00, Borda de cheddar | 8,00, Borda de chocolate | 10,00.</small>
               <textarea id="newAddons" placeholder="Bacon | 5,00
 Cheddar | 3,00"></textarea>
             </div>` : ''}
@@ -6228,7 +6231,7 @@ Cheddar | 3,00"></textarea>
         </div>
 
         <div class="panel">
-          <h3>Stories Ativos no Topo (${p.statuses.length})</h3>
+          <h3>Stories Ativos no Topo (${p.statuses.length}/3)</h3><p class="hint">Máximo de 3 status por loja. Ao publicar um novo, o mais antigo sai automaticamente. Status vencido é apagado sozinho. Foto é bem mais leve que vídeo.</p>
           <div class="list">
             ${p.statuses.map((st, sIdx) => `
               <div class="row">
@@ -6292,6 +6295,26 @@ Cheddar | 3,00"></textarea>
       const btn=document.getElementById("stopLiveCaptureBtn"); if(btn)btn.style.display="none";
     }
 
+    function r1PlanInfo(p) {
+      const now = Date.now();
+      const trialEnd = p.trialEndsAt ? new Date(p.trialEndsAt).getTime() : 0;
+      const paidUntil = p.paidUntil ? new Date(p.paidUntil).getTime() : 0;
+      const fmt = t => new Date(t).toLocaleDateString('pt-BR');
+      if (trialEnd > now) return { label: 'Fundador — grátis até ' + fmt(trialEnd), due: false };
+      if (paidUntil > now) return { label: 'Mensalidade paga até ' + fmt(paidUntil), due: false };
+      if (!trialEnd && !paidUntil) return { label: 'Parceiro Fundador — período grátis a definir na Central', due: false };
+      return { label: 'Mensalidade R$ 49,90 pendente', due: true };
+    }
+    function r1CleanStatuses() {
+      const now = Date.now(); let changed = false;
+      (db.partners || []).forEach(p => {
+        if (!Array.isArray(p.statuses)) return;
+        const before = p.statuses.length;
+        p.statuses = p.statuses.filter(st => !st.expiresAt || new Date(st.expiresAt).getTime() > now).slice(-3);
+        if (p.statuses.length !== before) changed = true;
+      });
+      return changed;
+    }
     function addStatusToStore(isCentral) {
       const p = getTargetPartner();
       if (!p) return;
@@ -6306,7 +6329,8 @@ Cheddar | 3,00"></textarea>
       const actionTarget = document.getElementById("newStatusTarget")?.value.trim() || "";
 
       if (!url) return toast("Selecione um arquivo ou link.");
-
+      r1CleanStatuses();
+      while (p.statuses.length >= 3) p.statuses.shift();
       p.statuses.push({ title, type, url, isLive: mode === "live", durationHours: duration, expiresAt: new Date(Date.now()+duration*3600000).toISOString(), actionType, actionTarget });
       save();
       renderHome();
@@ -6338,12 +6362,7 @@ Cheddar | 3,00"></textarea>
       toast("Banner gravado com sucesso!");
     }
 
-    function calculateR1Commission(order){
-      const partner=(db.partners||[]).find(x=>String(x.id)===String(order.storeId));
-      const active=(partner?.categories||[]).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0);
-      const products=(order.items||[]).reduce((n,i)=>n+(Number(i.price)||0)*(Number(i.qty)||1),0);
-      return active>15 ? products*0.03 : 0;
-    }
+    function calculateR1Commission(order){ return 0; }
 
     function renderSettlementManager(container,p){
       const now=new Date(); const day=now.getDay(); const monday=new Date(now); monday.setDate(now.getDate()-((day+6)%7)); monday.setHours(0,0,0,0);
@@ -6351,7 +6370,7 @@ Cheddar | 3,00"></textarea>
       const active=(p.categories||[]).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0);
       const productValue=orders.reduce((n,o)=>n+(o.items||[]).reduce((a,i)=>a+(Number(i.price)||0)*(Number(i.qty)||1),0),0);
       const commission=active>15?productValue*.03:0;
-      container.innerHTML=`<div class="panel"><h3>💰 Acertos internos</h3><p class="hint">Fechamento padrão: segunda-feira. A comissão é calculada uma vez sobre o total dos produtos dos pedidos do período. Entrega e motoboy não entram.</p><div class="admin-grid"><div class="metric"><small>Pedidos no período</small><strong>${orders.length}</strong></div><div class="metric"><small>Produtos vendidos</small><strong>${money(productValue)}</strong></div><div class="metric"><small>Comissão R1 (3%)</small><strong style="color:var(--warning);">${money(commission)}</strong></div><div class="metric"><small>Status</small><strong style="color:var(--primary);">Pendente</strong></div></div><div class="panel" style="margin-top:12px;background:#fff8f9;border-color:#f0c9cf;"><b>Regra:</b> até 15 produtos ativos gratuitos. Acima disso, 3% sobre o total de produtos vendidos no período. A taxa de entrega fica separada.<br><small>Período iniciado em ${monday.toLocaleDateString('pt-BR')} · vencimento padrão na próxima segunda-feira.</small></div><button class="btn dark" onclick="printReport()">🧾 Imprimir / salvar recibo em PDF</button></div>`;
+      container.innerHTML=`<div class="panel"><h3>💰 Acertos internos</h3><p class="hint">Plano Parceiro Fundador: 3 meses grátis, depois mensalidade fixa de R$ 49,90/mês, sem comissão sobre vendas. Entrega e motoboy ficam separados.</p><div class="admin-grid"><div class="metric"><small>Pedidos no período</small><strong>${orders.length}</strong></div><div class="metric"><small>Produtos vendidos</small><strong>${money(productValue)}</strong></div><div class="metric"><small>Comissão R1</small><strong style="color:var(--warning);">${money(commission)}</strong></div><div class="metric"><small>Status</small><strong style="color:var(--primary);">Pendente</strong></div></div><div class="panel" style="margin-top:12px;background:#fff8f9;border-color:#f0c9cf;"><b>Regra:</b> Plano Parceiro Fundador — 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão e sem limite de produtos. A taxa de entrega fica separada.</div><button class="btn dark" onclick="printReport()">🧾 Imprimir / salvar recibo em PDF</button></div>`;
     }
 
     function renderReportsManager(container, isCentral) {
@@ -6388,7 +6407,7 @@ Cheddar | 3,00"></textarea>
       container.innerHTML = `
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3>Histórico de Vendas & Comissões</h3>
+            <h3>Histórico de Vendas</h3>
             <button class="btn dark" style="width:auto;padding:7px 12px;font-size:12px;" onclick="printReport()">
               <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
               Imprimir / PDF
@@ -6418,7 +6437,7 @@ Cheddar | 3,00"></textarea>
           <div class="admin-grid" style="margin-bottom:14px;">
             <div class="metric"><small>Pedidos</small><strong>${orders.length}</strong></div>
             <div class="metric"><small>Faturamento Bruto</small><strong class="success">${money(totalVal)}</strong></div>
-            <div class="metric"><small>Comissão R1 Total</small><strong style="color:var(--warning);">${money(totalCommission)}</strong></div>
+            <div class="metric"><small>Comissão R1 (plano antigo)</small><strong style="color:var(--warning);">${money(totalCommission)}</strong></div>
             <div class="metric"><small>Ticket Médio</small><strong>${money(avgTicket)}</strong></div>
           </div>
 
@@ -6441,18 +6460,17 @@ Cheddar | 3,00"></textarea>
                 ${o.customerAddress ? `<div><b>Endereço:</b> ${o.customerAddress}</div>` : ''}
                 <div><b>Pagamento:</b> ${o.payment} · <b>Entrega:</b> ${o.delivery === 'R1' ? 'Motoboy R1' : (o.delivery === 'Balcão' ? 'Balcão' : 'Entrega da Loja')}</div>
                 <div style="background:#fff7f8;padding:4px 8px;border-radius:6px;margin:4px 0;font-size:12px;color:var(--primary);font-weight:700;">
-                  📊 Comissão R1 (3% sobre vendas de produtos): ${money(calculateR1Commission(o))}
+                  📊 Comissão R1: ${money(calculateR1Commission(o))}
                 </div>
                 <div style="margin-top:4px;color:#555;"><b>Itens:</b> ${(o.items || []).map(it => `${it.qty}x ${it.name}`).join(", ")}</div>
                 
                 <div class="ord-actions">
                   <div class="ord-status">Status: <span class="status ${o.status === 'Despachado' ? 'warning' : (o.status === 'Entregue' || o.status === 'Em Preparo' ? '' : 'closed')}" style="font-size:12px;padding:3px 10px;">${o.status === 'Novo' || !o.status ? '🟡 Novo — aguardando aceite' : (o.status === 'Em Preparo' ? '👨‍🍳 Em preparo' : (o.status === 'Despachado' ? '🛵 Saiu para entrega' : (o.status === 'Recusado' ? '❌ Recusado' : '✅ Entregue')))}</span>${o.eta ? ` <small style="color:#666;">previsão ${o.eta}</small>` : ""}</div>
                   ${(!o.status || o.status === 'Novo') ? `
-                    <div class="field" style="margin:0;"><label style="font-size:12px;">Tempo estimado para o cliente</label>
-                      <select id="eta_${o.id}">${[...new Set([o.etaText || "30 - 50 min", "20 - 30 min", "30 - 40 min", "40 - 50 min", "50 - 60 min", "60 - 90 min"])].map(t => `<option value="${t}">${t}</option>`).join("")}</select></div>
+                    <div class="field" style="margin:0;"><label style="font-size:12px;">Tempo de preparo (o motoboy é chamado 10 min antes de ficar pronto)</label>
+                      <select id="eta_${o.id}">${[15,20,30,40,50,60].map(t => `<option value="${t}" ${t===30?'selected':''}>${t} minutos de preparo</option>`).join("")}</select></div>
                     <div class="ord-row c2"><button class="btn green" onclick="storeAcceptOrder('${o.id}', ${isCentral})">✅ Aceitar pedido</button><button class="btn red" onclick="storeRejectOrder('${o.id}', ${isCentral})">❌ Recusar</button></div>`
-                  : (o.status === 'Em Preparo' ? (o.delivery === 'R1' ? `
-                    <div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn green" onclick="shareOrderToMotoboysGroup('${o.id}')">📢 Chamar motoboys</button></div>`
+                  : (o.status === 'Em Preparo' ? (o.delivery === 'R1' ? r1CallButtons(o, isCentral)
                     : (o.delivery === 'Balcão' ? `<div class="ord-row"><button class="btn green" onclick="updateOrderStatus('${o.id}', 'Entregue', ${isCentral})">✓ Pronto e retirado</button></div>`
                     : `<div class="ord-row"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Saiu para entrega</button></div>`))
                   : (o.status === 'Despachado' ? `<div class="ord-row"><button class="btn green" onclick="updateOrderStatus('${o.id}', 'Entregue', ${isCentral})">✓ Marcar como entregue</button></div>`
@@ -6483,6 +6501,64 @@ Cheddar | 3,00"></textarea>
       renderReportsManager(body, isCentral);
     }
 
+    function r1CallButtons(o, isCentral) {
+      if (o.motoboyId) return `<div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn outline" disabled>✅ Motoboy a caminho</button></div>`;
+      if (o.motoboyCalledAt) return `<div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn green" onclick="shareOrderToMotoboysGroup('${o.id}')">📢 Reforçar no grupo WhatsApp</button></div><p class="hint">🔔 Motoboys chamados ${o.calledEarly ? '(adiantado pelo lojista) ' : ''}— aguardando um aceitar.</p>`;
+      const callAt = o.callMotoboyAt ? new Date(o.callMotoboyAt).getTime() : 0;
+      const mins = Math.ceil((callAt - Date.now())/60000);
+      if (callAt && mins > 0) return `<div class="ord-row"><button class="btn outline" disabled>🔒 Chamar motoboy em <span data-call-countdown="${o.id}">${mins}</span> min</button></div><div class="ord-row"><button class="btn outline" onclick="r1CallMotoboy('${o.id}', true, ${isCentral})">✅ Pedido já ficou pronto</button></div>`;
+      return `<div class="ord-row"><button class="btn green" style="animation:pulse 1s infinite;" onclick="r1CallMotoboy('${o.id}', false, ${isCentral})">🔔 Chamar motoboy agora</button></div>`;
+    }
+    function r1CallMotoboy(orderId, early, isCentral) {
+      const o = (db.orders || []).find(x => String(x.id) === String(orderId));
+      if (!o) return;
+      if (early && !confirm("O pedido já está pronto mesmo? O motoboy vai ser chamado agora.")) return;
+      o.motoboyCalledAt = new Date().toISOString();
+      o.calledEarly = !!early;
+      save();
+      renderReportsManager(document.getElementById("adminBody"), isCentral);
+      toast("🔔 Motoboys chamados! Quem aceitar primeiro trava a corrida.");
+    }
+    function r1EnableNotifications() {
+      if (!("Notification" in window)) return toast("Este celular/navegador não suporta notificação.");
+      Notification.requestPermission().then(p => {
+        if (p === "granted") { r1Notify("🔔 Notificações R1 ativadas!", "Você vai ser avisado quando houver corrida/pedido novo."); }
+        else toast("Notificação não autorizada. Ative nas configurações do celular.");
+      });
+    }
+    function r1Notify(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png", vibrate: [200,100,200], tag: "r1-" + title })).catch(() => { try { new Notification(title, { body }); } catch(e){} });
+      } else { try { new Notification(title, { body }); } catch(e){} }
+      try { const a = new Audio("./alerta.mp3"); a.play().catch(()=>{}); } catch(e){}
+      if (navigator.vibrate) navigator.vibrate([200,100,200]);
+    }
+    setInterval(() => {
+      // contagem regressiva + chamado automático 3 min após destravar
+      let changed = false;
+      (db.orders || []).forEach(o => {
+        if (o.status === "Em Preparo" && o.delivery === "R1" && !o.motoboyCalledAt && !o.motoboyId && o.callMotoboyAt) {
+          if (Date.now() > new Date(o.callMotoboyAt).getTime() + 3*60000) { o.motoboyCalledAt = new Date().toISOString(); o.calledEarly = false; changed = true; }
+        }
+      });
+      if (changed) save();
+      document.querySelectorAll("[data-call-countdown]").forEach(el => {
+        const o = (db.orders || []).find(x => String(x.id) === el.dataset.callCountdown);
+        if (o && o.callMotoboyAt) { const m = Math.ceil((new Date(o.callMotoboyAt).getTime() - Date.now())/60000); el.textContent = Math.max(0, m); if (m <= 0 && document.getElementById("adminBody")) { const b = document.getElementById("adminBody"); if (b.innerHTML.includes("Chamar motoboy em")) renderReportsManager(b, false); } }
+      });
+      // aviso no celular do motoboy logado quando corrida é chamada
+      try {
+        if (typeof loggedMotoboyId !== "undefined" && loggedMotoboyId) {
+          const seen = JSON.parse(localStorage.getItem("r1_notified_orders") || "[]");
+          (db.orders || []).filter(o => o.delivery === "R1" && o.status === "Em Preparo" && o.motoboyCalledAt && !o.motoboyId && !seen.includes(String(o.id))).forEach(o => {
+            r1Notify("🛵 Nova corrida R1!", "Retirar na " + (o.storeName||"loja") + " — toque para aceitar.");
+            seen.push(String(o.id));
+          });
+          localStorage.setItem("r1_notified_orders", JSON.stringify(seen.slice(-50)));
+        }
+      } catch(e){}
+    }, 20000);
     function updateOrderStatus(orderId, newStatus, isCentral) {
       const o = (db.orders || []).find(x => x.id === orderId);
       if (o) {
@@ -6497,9 +6573,14 @@ Cheddar | 3,00"></textarea>
       const o = (db.orders || []).find(x => String(x.id) === String(orderId));
       if (!o) return;
       const sel = document.getElementById("eta_" + orderId);
-      o.eta = (sel && sel.value) || o.etaText || "30 - 50 min";
+      const prep = Number(sel && sel.value) || 30;
+      o.prepMinutes = prep;
+      o.eta = prep + " min de preparo + entrega";
       o.status = "Em Preparo";
       o.acceptedAt = new Date().toISOString();
+      o.readyAt = new Date(Date.now() + prep*60000).toISOString();
+      o.callMotoboyAt = new Date(Date.now() + Math.max(0, prep-10)*60000).toISOString();
+      delete o.motoboyCalledAt;
       save();
       renderReportsManager(document.getElementById("adminBody"), isCentral);
       toast("✅ Pedido aceito! O cliente vê a previsão de " + o.eta + ".");
@@ -6574,7 +6655,7 @@ Cheddar | 3,00"></textarea>
         .r{margin:2px 0;word-break:break-word}.sep{border-top:1px dashed #000;margin:6px 0}
         .it{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-bottom:1px dotted #777}
         .it.big{font-size:1.25em;font-weight:bold;display:block}.total{font-size:1.3em;font-weight:bold;text-align:right;margin-top:6px}
-        .obs{border:2px solid #000;padding:5px;margin:6px 0;font-weight:bold}
+        .obs{border:3px solid #000;padding:7px;margin:8px 0;font-weight:bold;font-size:1.3em;text-transform:uppercase}
       </style></head><body>
         <h2>${esc(o.storeName || "R1 SHOP DELIVERY")}</h2>
         <h3>${kitchen ? "COMANDA DE PREPARO" : "PEDIDO COMPLETO"}</h3>
@@ -6925,7 +7006,7 @@ Cheddar | 3,00"></textarea>
       const cityId = document.getElementById("pCityId")?.value || "assis-sp";
       const open24h = !!document.getElementById("pOpen24h")?.checked;
       const termsAccepted = document.getElementById("pTerms")?.checked;
-      const plan = "flex";
+      const plan = "fundador";
       const logo = document.getElementById("pLogoUrl").value.trim() || "";
 
       if (!name || !owner || !whats || !address) return toast("Preencha os campos obrigatórios.");
