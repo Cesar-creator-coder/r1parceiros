@@ -1,4 +1,4 @@
-const CACHE_NAME = "r1-shop-delivery-v6";
+const CACHE_NAME = "r1-shop-delivery-v10";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
@@ -45,5 +45,16 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+  );
+});
+
+// Toque na notificação abre o painel direto
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) { if ("focus" in c) return c.focus(); }
+      return clients.openWindow("./index.html");
+    })
   );
 });
