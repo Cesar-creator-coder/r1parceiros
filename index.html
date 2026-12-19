@@ -1567,6 +1567,50 @@ img{max-width:100%}
 .recent-searches button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 @media (max-width:420px){.logo{width:72px;height:42px}.brand h1{font-size:16px}.brand small{font-size:11px}}
 </style>
+
+<style>
+/* v21: correcao definitiva das imagens - logo inteira, imagem real em todos os setores, sem faixas gritantes */
+.logo{width:88px;height:48px;border-radius:12px;background:#0d0f12;overflow:hidden;padding:0;flex:0 0 auto}
+.logo img{width:100%!important;height:100%!important;display:block;transform:none!important;padding:0}
+.logo img.r1-art{object-fit:cover!important;object-position:center 52%;background:#0d0f12}
+.logo img.custom-logo{object-fit:contain!important;object-position:center;background:#fff;padding:3px;box-sizing:border-box}
+.r1-footer-brand img{width:88px;height:48px;border-radius:12px;padding:0;margin:0;box-sizing:border-box}
+.r1-footer-brand img.r1-art{object-fit:cover;object-position:center 52%;background:#0d0f12}
+@media (max-width:420px){.logo{width:80px;height:44px}}
+/* cards: preenche bonito, sem letterbox */
+.store-card.opa .opa-img{aspect-ratio:16/9;background:#14161a}
+.store-card.opa .opa-img.logo-mode{aspect-ratio:16/10}
+.store-card.opa .opa-img .opa-bg{filter:blur(22px) brightness(.78) saturate(1.15);transform:scale(1.25)}
+.store-card.opa .opa-img .opa-main{object-fit:contain;object-position:center}
+.store-card.opa .opa-img.fill-mode .opa-main{object-fit:cover;object-position:center}
+/* reserva bonita: iniciais grandes em gradiente da marca, nunca buraco escuro */
+.r1-img-fallback{background:radial-gradient(120% 140% at 20% 0%,#e0263f 0%,#7a1020 45%,#171a1f 100%);gap:6px;padding:14px}
+.r1-img-fallback b{font-size:clamp(44px,9vw,72px);color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.45);letter-spacing:2px}
+.r1-img-fallback small{font-size:14px;white-space:normal;line-height:1.25}
+.status-avatar .r1-img-fallback b{font-size:20px}
+.ticker-logo .r1-img-fallback b{font-size:12px}
+#promos .promo-img .r1-img-fallback{position:absolute;inset:0}
+#promos .promo-img img{object-fit:cover;object-position:center}
+.service-card .promo-img img{object-fit:contain;background:#fff}
+/* circulos: logo inteira dentro do circulo */
+.status-avatar{background:#fff;border-radius:50%;overflow:hidden}
+.status-avatar img{object-fit:contain!important;padding:7%;box-sizing:border-box;background:#fff;border-radius:50%}
+.ticker-logo{background:#fff;border-radius:50%;overflow:hidden}
+.ticker-logo img{object-fit:contain!important;padding:6%;box-sizing:border-box;background:#fff;border-radius:50%}
+.story-header-avatar img{object-fit:contain!important;background:#fff}
+/* carrossel: banner preenche sem faixa, setas/pontos discretos */
+.r1-central-slide img.r1-banner-main{object-fit:cover;object-position:center}
+.r1-central-slide img.r1-banner-bg{display:none}
+.r1-central-arrow{width:28px;height:28px;font-size:19px;background:rgba(18,20,23,.42);opacity:.85}
+.r1-central-arrow.prev{left:6px}.r1-central-arrow.next{right:6px}
+.r1-central-dots{bottom:5px;padding:3px 7px;background:rgba(18,20,23,.35)}
+.r1-central-dot{width:6px;height:6px}
+/* capa da loja dentro do catalogo preenche */
+.catalog-cover .cover-media.has-banner img{object-fit:cover;object-position:center}
+.catalog-cover .cover-media.logo-only{background:radial-gradient(120% 140% at 20% 0%,#e0263f 0%,#7a1020 45%,#171a1f 100%)}
+.catalog-cover .cover-media .r1-img-fallback{height:100%}
+.prod-media img,.store-mini .img img{object-fit:cover;object-position:center}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -1584,7 +1628,7 @@ img{max-width:100%}
     <header class="top">
       <div class="topline">
         <div class="brand">
-          <div class="logo" id="headerAppLogo" onclick="handleSecretLogoClick()" title="R1"><img src="./r1-logo.png" alt="R1" onerror="this.style.display='none'"></div>
+          <div class="logo" id="headerAppLogo" onclick="handleSecretLogoClick()" title="R1"><img class="r1-art" src="./r1-logo.png" alt="R1" onerror="this.style.display='none'"></div>
           <div>
             <h1 id="headerAppTitle">R1 SHOP</h1>
             <small id="headerAppSubtitle">Marketplace Oficial</small>
@@ -1725,7 +1769,7 @@ img{max-width:100%}
     </section>
 
     <footer class="r1-footer">
-      <div class="r1-footer-brand"><img src="./r1-logo.png" alt="R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
+      <div class="r1-footer-brand"><img class="r1-art" src="./r1-logo.png" alt="R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
       <div class="r1-footer-links">
         <button type="button" onclick="openModal('partnerModal')">Quero ser Parceiro</button>
         <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
@@ -3171,13 +3215,29 @@ img{max-width:100%}
       document.getElementById("headerAppSubtitle").textContent = c.appSubtitle || "Marketplace Oficial";
       const logoEl = document.getElementById("headerAppLogo");
       const customLogo = (typeof c.appLogo === "string" && (c.appLogo.startsWith("https://") || c.appLogo.startsWith("data:image/") || c.appLogo.startsWith("blob:")) && !c.appLogo.includes("photo-1541781774459")) ? c.appLogo : "";
-      logoEl.innerHTML = `<img src="${escHtml(customLogo || "./r1-logo.png")}" alt="R1" onerror="this.onerror=null;this.src='./r1-logo.png';">`;
+      logoEl.innerHTML = `<img class="${customLogo ? 'custom-logo' : 'r1-art'}" src="${escHtml(customLogo || "./r1-logo.png")}" alt="R1" onerror="this.onerror=null;this.className='r1-art';this.src='./r1-logo.png';">`;
     }
 
     function r1ValidImg(src){
       return (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:")) && !src.includes("photo-1541781774459")) ? src : "";
     }
     function r1PickImg(a, b){ return r1ValidImg(a) || r1ValidImg(b) || ""; }
+    // v21: qualquer imagem REAL da loja serve em todos os setores antes das iniciais.
+    // Ordem: campo preferido, outros campos da loja, foto de produto, banner da Central com o nome da loja.
+    function r1NormTxt(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
+    function r1StoreImg(p, preferBanner){
+      if(!p) return "";
+      const fields = preferBanner ? [p.banner,p.cover,p.logo,p.image,p.photo,p.avatar,p.img,p.imageUrl]
+                                  : [p.logo,p.avatar,p.banner,p.cover,p.image,p.photo,p.img,p.imageUrl];
+      for(const f of fields){ const v=r1ValidImg(f); if(v) return v; }
+      for(const c of (p.categories||[])){ for(const x of (c.products||[])){ const v=r1ValidImg(x && (x.image||x.imageUrl||x.photo||x.img)); if(v) return v; } }
+      const name=r1NormTxt(p.name);
+      if(name.length>=5 && typeof db!=="undefined" && db.config && Array.isArray(db.config.banners)){
+        for(const b of db.config.banners){ const t=r1NormTxt(b && b.title); const v=r1ValidImg(b && b.image);
+          if(v && t && (t.includes(name) || name.includes(t))) return v; }
+      }
+      return "";
+    }
     function r1Initials(name){
       const parts = String(name || "R1").trim().split(/\s+/).filter(Boolean);
       if(!parts.length) return "R1";
@@ -3210,11 +3270,11 @@ img{max-width:100%}
       try{
         const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth/img.naturalHeight : 0;
         const box = img.closest(".opa-img");
-        if(box) box.classList.toggle("fill-mode", r >= 1.9 && r <= 2.9);
+        if(box) box.classList.toggle("fill-mode", r >= 1.35);
       }catch(e){}
     }
     function r1OpaImg(p){
-      const safe = r1PickImg(p && p.banner, p && p.logo);
+      const safe = r1StoreImg(p, true);
       if(!safe) return r1FallbackHtml((p && p.name) || "R1 SHOP");
       const esc = escHtml(safe);
       const label = escHtml((p && p.name) || "R1 SHOP");
@@ -3412,7 +3472,7 @@ img{max-width:100%}
       document.getElementById("statusList").innerHTML = stores.map(p => `
         <div class="status-item" onclick="${hasStory(p) ? `openStatusStories(${p.id})` : `openCatalog(${p.id})`}">
           <div class="status-ring ${hasStory(p) ? '' : 'plain'}">
-            <div class="status-avatar">${renderMedia(p.logo, p.name)}</div>
+            <div class="status-avatar">${renderMedia(r1StoreImg(p,false), p.name)}</div>
           </div>
           <span class="status-name">${escHtml(p.name)}</span>
         </div>
@@ -3428,7 +3488,7 @@ img{max-width:100%}
       activeStoryIndex = 0;
 
       document.getElementById("storyHeaderTitle").textContent = p.name;
-      document.getElementById("storyHeaderAvatar").innerHTML = renderMedia(p.logo, p.name);
+      document.getElementById("storyHeaderAvatar").innerHTML = renderMedia(r1StoreImg(p,false), p.name);
       
       const modal = document.getElementById("statusStoryModal");
       modal.classList.add("show");
@@ -3651,7 +3711,7 @@ img{max-width:100%}
       const box = document.getElementById("appBannersBox");
       const allBanners = (db.config && Array.isArray(db.config.banners)) ? db.config.banners : [];
       const activeCity = getR1ActiveCity();
-      const banners = allBanners.filter(b => {
+      const seenBannerImg=new Set(); const banners = allBanners.filter(b => { const k=String((b&&b.image)||'').trim(); if(k){ if(seenBannerImg.has(k)) return false; seenBannerImg.add(k); }
         const cityId = b.cityId || "assis-sp";
         return cityId === "all" || !activeCity || cityId === activeCity.id;
       });
@@ -3715,7 +3775,7 @@ img{max-width:100%}
 
       const itemsHtml = activePartners.map(p => `
         <div class="ticker-item" onclick="openCatalog(${p.id})">
-          <div class="ticker-logo">${renderMedia(p.logo, p.name)}</div>
+          <div class="ticker-logo">${renderMedia(r1StoreImg(p,false), p.name)}</div>
           <span>${escHtml(p.name)}</span>
           <span class="ticker-sep">|</span>
         </div>
@@ -3799,7 +3859,7 @@ img{max-width:100%}
         const bp = r1BestPromo(p);
         return `
         <article class="store-card opa" onclick="openCatalog(${p.id})">
-          <div class="opa-img ${r1ValidImg(p.banner) ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
+          <div class="opa-img ${r1StoreImg(p,true) ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
             ${r1IsLive(p) ? '<span class="opa-live">🔴 AO VIVO</span>' : ''}
             ${bp && bp.off ? `<span class="opa-off">-${bp.off}%</span>` : ''}
           </div>
@@ -3836,7 +3896,7 @@ img{max-width:100%}
       if (promoSection) promoSection.classList.toggle("hidden", promo.length === 0);
       document.getElementById("promos").innerHTML = promo.map(x => `
         <div class="promo" onclick="openPromoOffer(${x.partner}, ${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-          <div class="promo-img">${renderMedia(x.image || x.imageUrl || x.photo || x.img || "", (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
+          <div class="promo-img">${renderMedia(r1ValidImg(x.image || x.imageUrl || x.photo || x.img) || r1StoreImg((db.partners||[]).find(pp=>pp.id===x.partner), true), (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
             ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">🔥 OFERTA</span>`}
             <span class="promo-plus">+</span>
           </div>
@@ -3864,7 +3924,7 @@ img{max-width:100%}
       section.classList.remove('hidden');
       const expanded=!!window.r1ShowAllServices;
       const list=expanded?all:all.slice(0,6);
-      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(p.logo, p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
+      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreImg(p,false), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
       const button=document.getElementById('serviceSeeAllBtn');
       if(button){button.hidden=all.length<=6;button.innerHTML=expanded?'Mostrar menos <span aria-hidden="true">⌃</span>':'Ver todos <span aria-hidden="true">›</span>'; }
     }
@@ -3969,7 +4029,7 @@ img{max-width:100%}
 
       document.getElementById("catalogContent").innerHTML = `
         <div class="catalog-cover">
-          <div class="cover-media ${r1ValidImg(currentPartner.banner) ? 'has-banner' : 'logo-only'}">${renderMedia(r1PickImg(currentPartner.banner, currentPartner.logo), currentPartner.name)}</div>
+          <div class="cover-media ${r1StoreImg(currentPartner,true) ? 'has-banner' : 'logo-only'}">${renderMedia(r1StoreImg(currentPartner,true), currentPartner.name)}</div>
           <h2>${currentPartner.name}</h2>
           <p>${escHtml(currentPartner.category)} · ${escHtml(currentPartner.address)}</p>
           
@@ -4016,7 +4076,7 @@ img{max-width:100%}
           const card = (x, rank) => {
             const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-mini" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-              <div class="img">${renderMedia(x.image || "", x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
+              <div class="img">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
               <h4>${escHtml(x.name)}</h4>
               <div class="price">${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
             </div>`;
@@ -4045,7 +4105,7 @@ img{max-width:100%}
                       <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:center;">
-                      <div class="prod-media">${renderMedia(x.image, x.name)}</div>
+                      <div class="prod-media">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}</div>
                       ${!x.paused ? `<button class="add" onclick='${((x.addons||[]).length || (x.sizes||[]).length) ? `openProductOptions(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')},${JSON.stringify(x.addons||[])},${JSON.stringify(x.sizes||[])},${x.isPromo ? 'true' : 'false'})` : `addCart(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')})`}' >+</button>` : ''}
                     </div>
                   </article>
@@ -7665,7 +7725,7 @@ Cheddar | 3,00"></textarea>
             <div class="field">
               <label>Ou faça Upload da Foto/Logo (512 × 512 px, quadrada 1:1)</label>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'storeLogoPreview', 'editStoreLogo', 400)">
-              <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(p.logo, p.name)}</div>
+              <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(r1StoreImg(p,false), p.name)}</div>
             </div>
             <div class="field">
               <label>Valor do Pedido Mínimo (R$)</label>
