@@ -1538,10 +1538,16 @@
 }
 </style>
 <style>
-/* v16: opção B, logo larga e maior, sem respiro branco */
-.store-card.opa .opa-img.logo-mode .opa-main{transform:scale(1.14)}
+/* v17: logo topo/rodape tamanho B medio 72x35, arte inteira na proporcao real (~2,05:1), sem corte e sem respiro branco.
+   A arte vive numa imagem quadrada com margem transparente em cima/embaixo; a caixa 72x35 mostra so a arte,
+   recortando apenas a margem transparente, nunca a logo. */
+.logo{width:72px;height:35px;border-radius:10px;background:#0d0f12;flex:0 0 auto;overflow:hidden}
+.logo img{width:72px;height:72px;object-fit:contain!important;object-position:center;padding:0;background:transparent;display:block;transform:translateY(-18px)}
+.r1-footer-brand img{width:72px;height:72px;object-fit:contain;object-position:center;border-radius:10px;background:transparent;padding:0;margin:-18px 0;display:block}
+/* logo de loja inteira no card, sem scale cortando as bordas */
+.store-card.opa .opa-img.logo-mode .opa-main{transform:none;object-fit:contain}
 .status-ring{padding:2px}
-@media (max-width:420px){.logo{width:86px;height:50px}.brand h1{font-size:17px}}
+@media (max-width:420px){.logo{width:72px;height:35px}.brand h1{font-size:17px}}
 </style>
 </head>
 <body>
@@ -4540,6 +4546,7 @@
     }
     function sendOrder() {
       if (r1SendingOrder) return;
+      const _fbOld = document.getElementById("r1WhatsFallback"); if (_fbOld) _fbOld.style.display = "none";
       if (!currentPartner || !cart.length) return r1OrderBtnError("Adicione produtos ao pedido.");
       const minVal = currentPartner?.minOrder || 0;
       const subtotal = cart.reduce((a, x) => a + x.qty * x.price, 0);
@@ -4564,6 +4571,9 @@
 
       if (!name || !phone) return r1OrderBtnError("Preencha seu nome e WhatsApp.");
       if (orderType === "entrega" && (!street || !num)) return r1OrderBtnError("Informe Rua e Número para entrega.");
+      let storePhoneClean = (currentPartner.whatsapp || "").replace(/\D/g, "");
+      if (storePhoneClean.length === 10 || storePhoneClean.length === 11) storePhoneClean = "55" + storePhoneClean;
+      if (!storePhoneClean || storePhoneClean.length < 12) return r1OrderBtnError("A loja ainda não possui um WhatsApp válido cadastrado.");
 
       const fullAddress = `${street}, ${num} - ${neighborhood}, ${city} (CEP: ${cep})`;
 
@@ -4649,11 +4659,6 @@
 
       const fullMessageText = lines.join("\n");
 
-      let storePhoneClean = (currentPartner.whatsapp || "").replace(/\D/g, "");
-      if (storePhoneClean.length === 10 || storePhoneClean.length === 11) {
-        storePhoneClean = "55" + storePhoneClean;
-      }
-
       const newOrder = {
         id,
         storeId: currentPartner.id,
@@ -4694,40 +4699,84 @@
         date: new Date().toISOString()
       };
 
-      db.orders.unshift(newOrder);
-      try { const mine = v2MyOrderIds(); mine.unshift(String(id)); localStorage.setItem("r1_my_orders", JSON.stringify(mine.slice(0, 30))); } catch (e) {}
-      v2WatchOrder(id);
-      save();
-
-      if (!storePhoneClean || storePhoneClean.length < 12) {
-        return r1OrderBtnError("A loja ainda não possui um WhatsApp válido cadastrado.");
-      }
       const whatsappUrl = `https://wa.me/${storePhoneClean}?text=${encodeURIComponent(fullMessageText)}`;
-      // Abre o WhatsApp já no clique (sem timeout) para o navegador não bloquear;
-      // a animação da motinha roda em paralelo nesta tela.
-      const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-      if (!whatsappWindow) {
-        return r1OrderBtnError("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");
-      }
+
+      // v18: animação primeiro, envio depois.
+      // 1) Reserva a janela AGORA, ainda dentro do clique, para o navegador
+      //    não bloquear a abertura do WhatsApp depois da animação.
+      //    (sem "noopener" aqui: com ele alguns navegadores retornam null)
       r1SendingOrder = true;
+      let whatsappWindow = null;
+      try { whatsappWindow = window.open("", "_blank"); } catch (e) { whatsappWindow = null; }
+      if (whatsappWindow) {
+        try { whatsappWindow.opener = null; } catch (e) {}
+        try {
+          whatsappWindow.document.write("<title>Preparando seu pedido...</title><body style=\"font-family:sans-serif;background:#0c0c0e;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center\"><div><div style=\"font-size:44px\">\uD83C\uDFCD\uFE0F</div><p>Preparando seu pedido...</p></div></body>");
+          whatsappWindow.document.close();
+        } catch (e) {}
+      }
+
+      // Salvar uma única vez (anti-duplo-clique via r1SendingOrder + esta trava)
+      let r1OrderSaved = false;
+      const r1SaveOrderOnce = () => {
+        if (r1OrderSaved) return;
+        r1OrderSaved = true;
+        db.orders.unshift(newOrder);
+        try { const mine = v2MyOrderIds(); mine.unshift(String(id)); localStorage.setItem("r1_my_orders", JSON.stringify(mine.slice(0, 30))); } catch (e) {}
+        v2WatchOrder(id);
+        save();
+        cart = [];
+        localStorage.removeItem('r1_cart'); localStorage.removeItem('r1_cart_store'); cartStoreId = null;
+        updateCart();
+        document.getElementById("cNote").value = "";
+        document.getElementById("cashAmount").value = "";
+        document.getElementById("changeResult").textContent = "";
+      };
+
+      // 2) Animação completa e visível: pacote cai no baú, motor ligado,
+      //    farol acende, moto sai, "Pedido enviado!".
+      const r1Reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       r1OrderBtnState("is-sending", "Enviando pedido...");
-      cart = [];
-      localStorage.removeItem('r1_cart'); localStorage.removeItem('r1_cart_store'); cartStoreId=null;
-      updateCart();
-      document.getElementById("cNote").value = "";
-      document.getElementById("cashAmount").value = "";
-      document.getElementById("changeResult").textContent = "";
       setTimeout(() => {
         r1OrderBtnState("is-done", "✅ Pedido enviado!");
-        toast("✅ Pedido gerado com sucesso!");
         setTimeout(() => {
+          // 3) Só agora navega a janela reservada para o WhatsApp do lojista.
+          if (whatsappWindow && !whatsappWindow.closed) {
+            try { whatsappWindow.location.href = whatsappUrl; } catch (e) { whatsappWindow = null; }
+          } else {
+            whatsappWindow = null;
+          }
+          // 4) Salva o pedido uma única vez e abre o rastreio.
+          r1SaveOrderOnce();
           r1SendingOrder = false;
-          r1OrderBtnState("", "Finalizar pedido");
-          closeModal("cartModal");
-          closeModal("catalogModal");
-          openClientTracking(id);
-        }, 700);
-      }, 2050);
+          toast("✅ Pedido gerado com sucesso!");
+          if (whatsappWindow) {
+            r1OrderBtnState("", "Finalizar pedido");
+            closeModal("cartModal");
+            closeModal("catalogModal");
+            openClientTracking(id);
+          } else {
+            // Fallback (popup bloqueado ou janela fechada durante a animação,
+            // comum em PWA instalado): botão de toque do usuário abre o
+            // WhatsApp sem bloqueio. O pedido já está salvo.
+            r1OrderBtnState("", "Finalizar pedido");
+            let fb = document.getElementById("r1WhatsFallback");
+            if (!fb) {
+              fb = document.createElement("a");
+              fb.id = "r1WhatsFallback";
+              fb.target = "_blank";
+              fb.rel = "noopener noreferrer";
+              fb.style.cssText = "display:block;text-align:center;background:#16a34a;color:#fff;font-weight:800;padding:16px;border-radius:999px;margin:10px 0;text-decoration:none";
+              const btn = document.getElementById("r1SendBtn");
+              if (btn && btn.parentNode) btn.parentNode.insertBefore(fb, btn.nextSibling);
+            }
+            fb.href = whatsappUrl;
+            fb.textContent = "📲 Abrir WhatsApp e enviar o pedido";
+            fb.style.display = "block";
+            toast("Toque no botão verde para abrir o WhatsApp e enviar.");
+          }
+        }, r1Reduced ? 150 : 500);
+      }, r1Reduced ? 250 : 2050);
     }
 
     function openClientTracking(orderId) {
