@@ -1549,14 +1549,32 @@
 .status-ring{padding:2px}
 @media (max-width:420px){.logo{width:72px;height:35px}.brand h1{font-size:17px}}
 </style>
+<style>
+/* v19: auditoria geral - logo legivel, reserva profissional de imagem, responsivo */
+html,body{overflow-x:hidden;max-width:100%}
+img{max-width:100%}
+.logo{width:80px;height:46px;border-radius:12px;background:#fff;overflow:hidden;padding:3px;box-sizing:border-box}
+.logo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center;transform:none!important;background:#fff;padding:0;display:block}
+.r1-footer-brand img{width:80px;height:46px;object-fit:contain;object-position:center;border-radius:12px;background:#fff;padding:3px;margin:0;box-sizing:border-box}
+.r1-img-fallback{width:100%;height:100%;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(135deg,#191c21,#330d14);color:#fff;text-align:center;padding:8px;box-sizing:border-box;overflow:hidden}
+.r1-img-fallback b{font-size:clamp(17px,4.5vw,34px);font-weight:900;letter-spacing:1px;color:#ff4d61;line-height:1}
+.r1-img-fallback small{font-size:11px;font-weight:700;color:#e8eaee;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-avatar .r1-img-fallback,.ticker-logo .r1-img-fallback,.story-header-avatar .r1-img-fallback{border-radius:50%;padding:2px}
+.status-avatar .r1-img-fallback small,.ticker-logo .r1-img-fallback small{display:none}
+.status-avatar .r1-img-fallback b{font-size:17px}.ticker-logo .r1-img-fallback b{font-size:11px}
+.opa-img .r1-img-fallback{position:absolute;inset:0}
+.recent-searches{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px}
+.recent-searches button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
+@media (max-width:420px){.logo{width:72px;height:42px}.brand h1{font-size:16px}.brand small{font-size:11px}}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
     <div class="r1SplashInner">
-      <img class="r1SplashCity" src="./r1-splash-cidade.jpg" alt="Cidade R1">
+      <img class="r1SplashCity" src="./r1-splash-cidade.jpg" alt="Cidade R1" onerror="this.style.display='none'">
             <div class="r1Speed"></div>
-      <img class="r1SplashBike" src="./r1-motoboy.png" alt="Motoboy R1 SHOP DELIVERY">
-      <img class="r1SplashLogo" src="./r1-logo.png" alt="R1">
+      <img class="r1SplashBike" src="./r1-motoboy.png" alt="Motoboy R1 SHOP DELIVERY" onerror="this.style.display='none'">
+      <img class="r1SplashLogo" src="./r1-logo.png" alt="R1" onerror="this.style.display='none'">
       <div class="r1SplashTitle"><span>R1</span> SHOP DELIVERY<small class="r1SplashWelcome">Olá, seja bem-vindo! Peça das lojas da sua cidade.</small></div>
       <button class="r1SplashHint" type="button">TOQUE PARA ENTRAR</button>
     </div>
@@ -1566,7 +1584,7 @@
     <header class="top">
       <div class="topline">
         <div class="brand">
-          <div class="logo" id="headerAppLogo" onclick="handleSecretLogoClick()" title="R1">R1</div>
+          <div class="logo" id="headerAppLogo" onclick="handleSecretLogoClick()" title="R1"><img src="./r1-logo.png" alt="R1" onerror="this.style.display='none'"></div>
           <div>
             <h1 id="headerAppTitle">R1 SHOP</h1>
             <small id="headerAppSubtitle">Marketplace Oficial</small>
@@ -1614,7 +1632,7 @@
 
     <section class="r1-promo-carousel" aria-label="Promoções em destaque">
       <div class="r1-promo-slide active">
-        <img src="./banner-r1.jpg" alt="Promoção R1">
+        <img src="./banner-r1.jpg" alt="Promoção R1" onerror="this.style.display='none'">
         <div class="r1-promo-copy">
           <strong>Peça local.<br>Receba rápido.</strong>
           <small>Confira as ofertas da sua cidade</small>
@@ -1707,7 +1725,7 @@
     </section>
 
     <footer class="r1-footer">
-      <div class="r1-footer-brand"><img src="./r1-logo.png" alt="R1" loading="lazy"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
+      <div class="r1-footer-brand"><img src="./r1-logo.png" alt="R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
       <div class="r1-footer-links">
         <button type="button" onclick="openModal('partnerModal')">Quero ser Parceiro</button>
         <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
@@ -2556,8 +2574,8 @@
           minOrder: 15.00,
           socials: { instagram: "pudimclaudinha", facebook: "", youtube: "" },
           acceptedPayments: ["Pix", "Dinheiro", "Visa", "Mastercard", "Elo", "Alelo"],
-          logo: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=200",
-          banner: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=800",
+          logo: "",
+          banner: "",
           statuses: [
             { 
               type: "video", 
@@ -2571,7 +2589,7 @@
             {
               name: "PUDIM CAKE - SOB ENCOMENDA",
               products: [
-                { id: "p1", name: "Pudim Tradicional Especial", desc: "Pudim cremoso com calda de caramelo artesanal feito sob encomenda.", price: 15, isPromo: true, image: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=300", paused: false },
+                { id: "p1", name: "Pudim Tradicional Especial", desc: "Pudim cremoso com calda de caramelo artesanal feito sob encomenda.", price: 15, isPromo: true, image: "", paused: false },
                 { id: "p2", name: "Pudim de Chocolate Nobre", desc: "Chocolate cremoso 50% cacau sob encomenda.", price: 18, isPromo: false, image: "", paused: false }
               ]
             }
@@ -3069,6 +3087,7 @@
       }
     }
 
+    function r1FeeTextClean(t){ return String(t || '').replace(/\s*\([^)]*\u{1F319}[^)]*\)/gu, '').trim(); }
     function money(v) {
       return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
@@ -3151,22 +3170,42 @@
       document.getElementById("headerAppTitle").textContent = c.appName || "R1 SHOP";
       document.getElementById("headerAppSubtitle").textContent = c.appSubtitle || "Marketplace Oficial";
       const logoEl = document.getElementById("headerAppLogo");
-      if (c.appLogo && (c.appLogo.startsWith("http") || c.appLogo.startsWith("data:image") || c.appLogo.startsWith("blob:"))) {
-        logoEl.innerHTML = `<img src="${c.appLogo}" alt="Logo">`;
-      } else {
-        logoEl.innerHTML = "R1";
-      }
+      const customLogo = (typeof c.appLogo === "string" && (c.appLogo.startsWith("https://") || c.appLogo.startsWith("data:image/") || c.appLogo.startsWith("blob:")) && !c.appLogo.includes("photo-1541781774459")) ? c.appLogo : "";
+      logoEl.innerHTML = `<img src="${escHtml(customLogo || "./r1-logo.png")}" alt="R1" onerror="this.onerror=null;this.src='./r1-logo.png';">`;
     }
 
+    function r1ValidImg(src){
+      return (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:")) && !src.includes("photo-1541781774459")) ? src : "";
+    }
+    function r1PickImg(a, b){ return r1ValidImg(a) || r1ValidImg(b) || ""; }
+    function r1Initials(name){
+      const parts = String(name || "R1").trim().split(/\s+/).filter(Boolean);
+      if(!parts.length) return "R1";
+      return (parts[0][0] + (parts.length > 1 ? parts[parts.length-1][0] : "")).toUpperCase();
+    }
+    function r1FallbackHtml(name){
+      const label = String(name || "R1 SHOP").trim() || "R1 SHOP";
+      return `<div class="r1-img-fallback" aria-label="${escHtml(label)}"><b>${escHtml(r1Initials(label))}</b><small>${escHtml(label)}</small></div>`;
+    }
+    function r1ImgError(img){
+      try{
+        const label = img.getAttribute("data-fallback") || "R1 SHOP";
+        const d = document.createElement("div");
+        d.className = "r1-img-fallback";
+        d.innerHTML = `<b>${escHtml(r1Initials(label))}</b><small>${escHtml(label)}</small>`;
+        img.replaceWith(d);
+      }catch(e){ img.style.display = "none"; }
+    }
     function renderMedia(src, fallbackText) {
-      const safeSrc = (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:"))) ? src : "";
+      const safeSrc = r1ValidImg(src);
+      const label = String(fallbackText || "R1 SHOP");
       if (safeSrc) {
-        return `<img src="${escHtml(safeSrc)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=200';">`;
+        return `<img src="${escHtml(safeSrc)}" alt="${escHtml(label)}" loading="lazy" decoding="async" data-fallback="${escHtml(label)}" onerror="r1ImgError(this)">`;
       }
-      return `<svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:#888;"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`;
+      return r1FallbackHtml(label);
     }
 
-    // v12: foto horizontal de verdade preenche o card; logo/quadrada aparece inteira (fundo desfocado atras)
+    // v12/v19: foto horizontal preenche o card; logo inteira; sem imagem = iniciais da loja
     function r1FitOpa(img){
       try{
         const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth/img.naturalHeight : 0;
@@ -3175,11 +3214,11 @@
       }catch(e){}
     }
     function r1OpaImg(p){
-      const src = (p && (p.banner || p.logo)) || "";
-      const safe = (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:"))) ? src : "";
-      if(!safe) return renderMedia("", "");
+      const safe = r1PickImg(p && p.banner, p && p.logo);
+      if(!safe) return r1FallbackHtml((p && p.name) || "R1 SHOP");
       const esc = escHtml(safe);
-      return `<img class="opa-bg" src="${esc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()"><img class="opa-main" src="${esc}" alt="" loading="lazy" decoding="async" onload="r1FitOpa(this)" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=200';">`;
+      const label = escHtml((p && p.name) || "R1 SHOP");
+      return `<img class="opa-bg" src="${esc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()"><img class="opa-main" src="${esc}" alt="${label}" loading="lazy" decoding="async" data-fallback="${label}" onload="r1FitOpa(this)" onerror="r1ImgError(this)">`;
     }
     function r1ImageSizesHtml(){
       return `<details class="panel r1-sizes"><summary>🖼️ Tamanhos das imagens (referência rápida)</summary>
@@ -3202,7 +3241,7 @@
         const isVid = val.endsWith(".mp4") || val.includes("video");
         el.innerHTML = isVid 
           ? `<video src="${val}" controls style="width:100%;height:100%;object-fit:contain;"></video>`
-          : `<img src="${val}" alt="preview">`;
+          : `<img src="${escHtml(val)}" alt="preview" onerror="this.parentElement.textContent='Imagem não carregou'">`;
       } else {
         el.innerHTML = "Prévia";
       }
@@ -3263,7 +3302,7 @@
             if (inputTarget) inputTarget.value = optimizedBase64;
           }
 
-          previewEl.innerHTML = `<img src="${optimizedBase64}" alt="preview">`;
+          previewEl.innerHTML = `<img src="${optimizedBase64}" alt="preview" onerror="this.parentElement.textContent='Imagem não carregou'">`;
         };
         img.src = e.target.result;
       };
@@ -3326,7 +3365,7 @@
       const order = (db.orders || []).find(o => o.id === orderId);
       if (!order) return toast("Pedido não encontrado.");
 
-      const storeFee = order.deliveryFeeText || "R$ 8,00";
+      const storeFee = r1FeeTextClean(order.deliveryFeeText) || "R$ 8,00";
       const acceptUrl = `${window.location.origin}${window.location.pathname}?corrida=${order.id}`;
 
       let msg = [];
@@ -3373,7 +3412,7 @@
       document.getElementById("statusList").innerHTML = stores.map(p => `
         <div class="status-item" onclick="${hasStory(p) ? `openStatusStories(${p.id})` : `openCatalog(${p.id})`}">
           <div class="status-ring ${hasStory(p) ? '' : 'plain'}">
-            <div class="status-avatar">${renderMedia(p.logo, "")}</div>
+            <div class="status-avatar">${renderMedia(p.logo, p.name)}</div>
           </div>
           <span class="status-name">${escHtml(p.name)}</span>
         </div>
@@ -3389,7 +3428,7 @@
       activeStoryIndex = 0;
 
       document.getElementById("storyHeaderTitle").textContent = p.name;
-      document.getElementById("storyHeaderAvatar").innerHTML = renderMedia(p.logo, "");
+      document.getElementById("storyHeaderAvatar").innerHTML = renderMedia(p.logo, p.name);
       
       const modal = document.getElementById("statusStoryModal");
       modal.classList.add("show");
@@ -3432,7 +3471,7 @@
         videoEl.onended = () => nextStory();
         videoEl.onerror = () => { storyTimer = setTimeout(() => nextStory(), 4000); };
       } else {
-        container.innerHTML = `<img src="${current.url}" alt="Status Story" style="width:100%;height:100%;object-fit:cover;">`;
+        container.innerHTML = `<img src="${escHtml(current.url)}" alt="Status Story" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`;
         storyTimer = setTimeout(() => nextStory(), 5000);
       }
 
@@ -3630,7 +3669,7 @@
       const dots = document.createElement('div'); dots.className='r1-central-dots';
       banners.forEach((b,i)=>{
         const slide=document.createElement('div'); slide.className='r1-central-slide'+(i===0?' active':'');
-        const src=(typeof b.image==='string'&&b.image.trim())?b.image.trim():'./banner-r1.jpg';
+        const src=(typeof b.image==='string'&&b.image.trim()&&!b.image.includes('photo-1541781774459'))?b.image.trim():'./banner-r1.jpg';
         const bg=document.createElement('img'); bg.className='r1-banner-bg'; bg.alt=''; bg.setAttribute('aria-hidden','true'); bg.src=src;
         bg.onerror=function(){this.remove();};
         const img=document.createElement('img'); img.className='r1-banner-main'; img.alt=b.title||'Banner R1'; img.src=src;
@@ -3676,7 +3715,7 @@
 
       const itemsHtml = activePartners.map(p => `
         <div class="ticker-item" onclick="openCatalog(${p.id})">
-          <div class="ticker-logo">${renderMedia(p.logo, "")}</div>
+          <div class="ticker-logo">${renderMedia(p.logo, p.name)}</div>
           <span>${escHtml(p.name)}</span>
           <span class="ticker-sep">|</span>
         </div>
@@ -3722,6 +3761,7 @@
     function toggleR1City(id){ const c=(db.config.cities||[]).find(x=>x.id===id); if(!c)return; c.status=c.status==='active'?'paused':'active'; save(); renderR1CitySelector(); centralTab('Cidades'); toast(c.status==='active'?'Cidade ativada.':'Cidade pausada.'); }
     function renderHome() {
       r1CleanStatuses();
+      if(typeof renderRecentSearches==='function') renderRecentSearches();
       updateAppHeaderVisuals();
       renderR1CitySelector();
       renderStatusList();
@@ -3759,7 +3799,7 @@
         const bp = r1BestPromo(p);
         return `
         <article class="store-card opa" onclick="openCatalog(${p.id})">
-          <div class="opa-img ${p.banner ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
+          <div class="opa-img ${r1ValidImg(p.banner) ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
             ${r1IsLive(p) ? '<span class="opa-live">🔴 AO VIVO</span>' : ''}
             ${bp && bp.off ? `<span class="opa-off">-${bp.off}%</span>` : ''}
           </div>
@@ -3796,7 +3836,7 @@
       if (promoSection) promoSection.classList.toggle("hidden", promo.length === 0);
       document.getElementById("promos").innerHTML = promo.map(x => `
         <div class="promo" onclick="openPromoOffer(${x.partner}, ${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-          <div class="promo-img">${renderMedia(x.image || x.imageUrl || x.photo || x.img || "", "")}
+          <div class="promo-img">${renderMedia(x.image || x.imageUrl || x.photo || x.img || "", (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
             ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">🔥 OFERTA</span>`}
             <span class="promo-plus">+</span>
           </div>
@@ -3824,7 +3864,7 @@
       section.classList.remove('hidden');
       const expanded=!!window.r1ShowAllServices;
       const list=expanded?all:all.slice(0,6);
-      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(p.logo,'')}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
+      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(p.logo, p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
       const button=document.getElementById('serviceSeeAllBtn');
       if(button){button.hidden=all.length<=6;button.innerHTML=expanded?'Mostrar menos <span aria-hidden="true">⌃</span>':'Ver todos <span aria-hidden="true">›</span>'; }
     }
@@ -3839,6 +3879,24 @@
     }
 
     function searchAll() { renderHome(); }
+    function rememberSearch(value){
+      const q = String(value || "").trim();
+      if(!q) return;
+      try{
+        let list = JSON.parse(localStorage.getItem("r1_recent_searches") || "[]");
+        list = [q, ...list.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+        localStorage.setItem("r1_recent_searches", JSON.stringify(list));
+      }catch(e){}
+      renderRecentSearches();
+      searchAll();
+    }
+    function renderRecentSearches(){
+      const box = document.getElementById("recentSearches");
+      if(!box) return;
+      let list = [];
+      try{ list = JSON.parse(localStorage.getItem("r1_recent_searches") || "[]"); }catch(e){}
+      box.innerHTML = list.map(q => `<button type="button" onclick="document.getElementById('search').value=this.textContent;searchAll();">${escHtml(q)}</button>`).join("");
+    }
 
     function scrollStoreTo(id) {
       const el = document.getElementById(id);
@@ -3902,7 +3960,7 @@
         const first = currentPartner.statuses[0];
         document.getElementById("bubbleMediaPreview").innerHTML = first.type === "video" 
           ? `<video src="${first.url}" style="width:100%;height:100%;object-fit:cover;"></video>` 
-          : `<img src="${first.url}" style="width:100%;height:100%;object-fit:cover;">`;
+          : `<img src="${escHtml(first.url)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`;
         bubble.classList.remove("hidden");
         initDraggableBubble();
       } else {
@@ -3911,7 +3969,7 @@
 
       document.getElementById("catalogContent").innerHTML = `
         <div class="catalog-cover">
-          <div class="cover-media ${currentPartner.banner ? 'has-banner' : 'logo-only'}">${renderMedia(currentPartner.banner || currentPartner.logo, "")}</div>
+          <div class="cover-media ${r1ValidImg(currentPartner.banner) ? 'has-banner' : 'logo-only'}">${renderMedia(r1PickImg(currentPartner.banner, currentPartner.logo), currentPartner.name)}</div>
           <h2>${currentPartner.name}</h2>
           <p>${escHtml(currentPartner.category)} · ${escHtml(currentPartner.address)}</p>
           
@@ -3958,7 +4016,7 @@
           const card = (x, rank) => {
             const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-mini" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-              <div class="img">${renderMedia(x.image || "", "")}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
+              <div class="img">${renderMedia(x.image || "", x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
               <h4>${escHtml(x.name)}</h4>
               <div class="price">${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
             </div>`;
@@ -3987,7 +4045,7 @@
                       <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:center;">
-                      <div class="prod-media">${renderMedia(x.image, "")}</div>
+                      <div class="prod-media">${renderMedia(x.image, x.name)}</div>
                       ${!x.paused ? `<button class="add" onclick='${((x.addons||[]).length || (x.sizes||[]).length) ? `openProductOptions(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')},${JSON.stringify(x.addons||[])},${JSON.stringify(x.sizes||[])},${x.isPromo ? 'true' : 'false'})` : `addCart(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')})`}' >+</button>` : ''}
                     </div>
                   </article>
@@ -4290,9 +4348,8 @@
     function r1StoreDeliveryLabel(p){
       const r = r1DeliveryRule(), mode = r1StoreDeliveryMode(p);
       if (mode === 'free') return 'Entrega grátis';
-      const night = r1IsNightTime() ? ' 🌙' : '';
-      if (mode === 'km') return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r.minFee)) + night;
-      return money(r1ApplyNightFee(r1FixedFee(p))) + night;
+      if (mode === 'km') return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r.minFee));
+      return money(r1ApplyNightFee(r1FixedFee(p)));
     }
     function r1CustomerAddressKey(){
       const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
@@ -4320,16 +4377,15 @@
       if (orderType !== 'entrega' || !currentPartner) return 'Retirada: sem taxa';
       const mode = r1StoreDeliveryMode(currentPartner);
       if (mode === 'free') return 'Taxa de entrega: Grátis (promoção da loja)';
-      const nightNote = (r1IsNightTime() && fee > 0) ? ' (inclui adicional noturno 🌙)' : '';
       if (mode === 'km') {
         const calc = window._r1FeeCalc;
         if (calc && calc.key === r1CalcKey() && calc.status === 'ok')
-          return 'Entrega ' + money(fee) + ' · ' + calc.km.toFixed(1).replace('.', ',') + ' km' + nightNote;
+          return 'Entrega ' + money(fee) + ' · ' + calc.km.toFixed(1).replace('.', ',') + ' km';
         if (calc && calc.key === r1CalcKey() && calc.status === 'loading')
-          return 'Entrega: calculando distância… (mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ')' + nightNote;
-        return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ' até ' + r1DeliveryRule().includedKm + ' km' + nightNote;
+          return 'Entrega: calculando distância… (mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ')';
+        return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ' até ' + r1DeliveryRule().includedKm + ' km';
       }
-      return 'Entrega ' + money(fee) + nightNote;
+      return 'Entrega ' + money(fee);
     }
     function r1FetchJson(url, ms){
       const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -4615,7 +4671,7 @@
       lines.push(`💰 *TOTAL DOS PRODUTOS:* ${money(subtotal)}`);
       
       if (orderType === "entrega") {
-        lines.push(`🏍️ *Taxa de Entrega:* ${deliveryFee === 0 ? 'Grátis (promoção da loja)' : money(deliveryFee)}${(window._r1FeeCalc && window._r1FeeCalc.status === 'ok' && window._r1FeeCalc.key === r1CalcKey()) ? ' (' + window._r1FeeCalc.km.toFixed(1).replace('.', ',') + ' km)' : ''}${nightExtra > 0 ? ' (inclui adicional noturno 🌙 de ' + money(nightExtra) + ')' : ''}`);
+        lines.push(`🏍️ *Taxa de Entrega:* ${deliveryFee === 0 ? 'Grátis (promoção da loja)' : money(deliveryFee)}${(window._r1FeeCalc && window._r1FeeCalc.status === 'ok' && window._r1FeeCalc.key === r1CalcKey()) ? ' (' + window._r1FeeCalc.km.toFixed(1).replace('.', ',') + ' km)' : ''}`);
         lines.push(`💰 *TOTAL DO PEDIDO:* ${money(total)}`);
         if (pay === "Cartão na entrega") {
           lines.push(`💳 *Retorno Maquininha (50%):* Sim (Adicional para retorno do motoboy à loja)`);
@@ -4677,7 +4733,7 @@
         total: total,
         payment: pay,
         delivery: orderType === "entrega" ? delivery : "Balcão",
-        deliveryFeeText: deliveryFee === 0 && orderType === "entrega" ? "Entrega grátis" : money(deliveryFee) + (nightExtra > 0 ? " (inclui adicional noturno 🌙)" : ""),
+        deliveryFeeText: deliveryFee === 0 && orderType === "entrega" ? "Entrega grátis" : money(deliveryFee),
         deliveryFeeValue: deliveryFee,
         deliveryBaseFeeValue: orderType === "entrega" ? baseDeliveryFee : 0,
         deliveryNightExtra: orderType === "entrega" ? nightExtra : 0,
@@ -4889,7 +4945,7 @@
           </div>
           ${r1RouteBox(order)}
           <div style="background:#f0fdf4;border:1px dashed var(--green);padding:10px;border-radius:10px;margin:10px 0;">
-            <b style="color:var(--green);font-size:15px;">💰 Valor do Frete: ${order.deliveryFeeText || 'R$ 8,00'}</b><br>
+            <b style="color:var(--green);font-size:15px;">💰 Valor do Frete: ${r1FeeTextClean(order.deliveryFeeText) || 'R$ 8,00'}</b><br>
             <small style="color:#444;">Forma de Pagamento do Cliente: <b>${order.payment}</b></small>
           </div>
 
@@ -5187,7 +5243,7 @@
             <button class="btn outline" style="margin-top:10px;" onclick="downloadBackup()">💾 Baixar backup dos dados</button>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v15 · adicional noturno automático (22h às 5h59) + taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v20 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -5433,7 +5489,7 @@
                   <div><b>🏪 Retirada na Loja:</b> ${o.storeName} (${o.storeAddress || 'Consulte endereço'})</div>
                   <div><b>🏠 Entrega no Cliente:</b> ${o.customerName} - ${o.customerAddress}</div>
                   <div style="margin-top:4px;color:var(--primary);font-weight:800;">
-                    🏍️ Taxa da Corrida: ${o.deliveryFeeText || 'R$ 8,00'}
+                    🏍️ Taxa da Corrida: ${r1FeeTextClean(o.deliveryFeeText) || 'R$ 8,00'}
                   </div>
                   ${r1RouteBox(o)}
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
@@ -5464,7 +5520,7 @@
                   <div><b>Cliente:</b> ${o.customerName} (${o.customerPhone})</div>
                   <div><b>Endereço:</b> ${o.customerAddress}</div>
                   <div><b>Pagamento:</b> ${o.payment}</div>
-                  <div style="color:var(--green);font-weight:800;margin-top:2px;">💰 Valor do Frete: ${o.deliveryFeeText || 'R$ 8,00'}</div>
+                  <div style="color:var(--green);font-weight:800;margin-top:2px;">💰 Valor do Frete: ${r1FeeTextClean(o.deliveryFeeText) || 'R$ 8,00'}</div>
                   ${r1RouteBox(o)}
                   
                   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
@@ -5772,7 +5828,7 @@
               <div class="row">
                 <div style="display:flex;align-items:center;gap:10px;">
                   <div style="width:70px;height:35px;border-radius:6px;overflow:hidden;background:#222;">
-                    <img src="${b.image}" style="width:100%;height:100%;object-fit:cover;">
+                    <img src="${escHtml(b.image)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.onerror=null;this.src='./banner-r1.jpg';">
                   </div>
                   <span><b>${b.title || 'Banner'}</b><small style="display:block;color:#777;">Cidade: ${(db.config.cities||[]).find(c=>c.id===(b.cityId||'assis-sp'))?.name || (b.cityId==='all'?'Todas':'Assis')}</small></span>
                 </div>
@@ -6132,7 +6188,7 @@
             <div class="field">
               <label>Ou faça Upload da Logomarca (512 × 512 px, quadrada 1:1)</label>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'appLogoPreview', 'editAppLogo', 400)">
-              <div id="appLogoPreview" class="file-preview" style="height:120px;">${c.appLogo ? `<img src="${c.appLogo}">` : 'Sem logomarca customizada'}</div>
+              <div id="appLogoPreview" class="file-preview" style="height:120px;">${c.appLogo ? `<img src="${escHtml(c.appLogo)}" onerror="this.onerror=null;this.src='./r1-logo.png';">` : 'Sem logomarca customizada'}</div>
             </div>
             <h4 style="margin:12px 0 4px;">Credenciais de Acesso da Central</h4>
             <p class="hint">🔐 O acesso da Central é feito com o e-mail e a senha do Firebase (5 toques na logo). Para trocar a senha, use "Esqueci minha senha" na tela de login.</p>
@@ -6450,7 +6506,7 @@ Cheddar | 3,00"></textarea>
               <div class="row">
                 <div style="display:flex;align-items:center;gap:10px;">
                   <div style="width:45px;height:45px;border-radius:8px;overflow:hidden;background:#f0f0f0;display:grid;place-items:center;">
-                    ${renderMedia(x.image, "")}
+                    ${renderMedia(x.image, x.name)}
                   </div>
                   <span>
                     ${x.isPromo ? `<span class="tag-highlight">🔥 PROMOÇÃO</span> ` : ''}
@@ -6551,7 +6607,7 @@ Cheddar | 3,00"></textarea>
       document.getElementById("editProdAddons").value = (prod.addons || []).map(a=>`${a.name} | ${String(a.price).replace('.',',')}`).join("\n");
       
       const prevEl = document.getElementById("editProdPreview");
-      prevEl.innerHTML = prod.image ? `<img src="${prod.image}">` : "Sem Foto";
+      prevEl.innerHTML = r1ValidImg(prod.image) ? `<img src="${escHtml(prod.image)}" onerror="this.parentElement.textContent='Sem Foto'">` : "Sem Foto";
 
       openModal("editProductModal");
     }
@@ -6762,7 +6818,7 @@ Cheddar | 3,00"></textarea>
               <div class="row">
                 <div style="display:flex;align-items:center;gap:10px;">
                   <div style="width:40px;height:60px;background:#000;border-radius:6px;overflow:hidden;display:grid;place-items:center;">
-                    ${st.type === 'video' ? '<span style="color:#fff;font-size:10px;">VÍDEO</span>' : `<img src="${st.url}" style="width:100%;height:100%;object-fit:cover;">`}
+                    ${st.type === 'video' ? '<span style="color:#fff;font-size:10px;">VÍDEO</span>' : `<img src="${escHtml(st.url)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`}
                   </div>
                   <span>
                     <b>${st.isLive ? '🔴 AO VIVO · ' : ''}${st.title || (st.type === 'video' ? 'Vídeo' : 'Foto')}</b><br>
@@ -6787,7 +6843,7 @@ Cheddar | 3,00"></textarea>
             <div class="field">
               <label>Ou Upload da Imagem da Capa (1200 × 500 px, horizontal 12:5)</label>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'bannerPreview', 'editBannerUrl', 1200, 0.72)">
-              <div id="bannerPreview" class="file-preview">${p.banner ? `<img src="${p.banner}">` : 'Sem banner de capa'}</div>
+              <div id="bannerPreview" class="file-preview">${r1ValidImg(p.banner) ? `<img src="${escHtml(p.banner)}" onerror="this.parentElement.textContent='Sem banner de capa'">` : 'Sem banner de capa'}</div>
             </div>
             <button class="btn dark" onclick="saveBannerOnly(${isCentral})">Salvar Banner de Capa</button>
           </div>
@@ -7238,7 +7294,7 @@ Cheddar | 3,00"></textarea>
         <div class="r1-live-head"><span>🔴 AO VIVO — ${escHtml(p.name)}</span><span>Compre sem sair da live</span></div>
         ${video}
         ${prod ? `<div class="r1-pinned">
-          ${prod.image ? `<img src="${escHtml(prod.image)}" alt="">` : ""}
+          ${r1ValidImg(prod.image) ? `<img src="${escHtml(prod.image)}" alt="${escHtml(prod.name)}" data-fallback="${escHtml(prod.name)}" onerror="r1ImgError(this)">` : r1FallbackHtml(prod.name)}
           <div style="flex:1;min-width:0;"><b>${escHtml(prod.name)}</b><br>
           ${(Number(prod.oldPrice) > Number(prod.price)) ? `<s style="color:#999;">${money(Number(prod.oldPrice))}</s> ` : ""}<b style="color:var(--green);font-size:17px;">${money(Number(prod.price))}</b></div>
           <button class="btn green" style="width:auto;padding:11px 16px;" onclick="r1BuyPinned(${p.id})">🛒 Comprar</button>
@@ -7498,7 +7554,7 @@ Cheddar | 3,00"></textarea>
         ${items}
         ${o.note ? `<div class="obs">OBSERVAÇÕES: ${esc(o.note)}</div>` : ""}
         <div class="sep"></div>
-        ${o.orderType === "entrega" ? row("Taxa de entrega:", esc(o.deliveryFeeText || "")) : ""}
+        ${o.orderType === "entrega" ? row("Taxa de entrega:", esc(r1FeeTextClean(o.deliveryFeeText))) : ""}
         <div class="total">TOTAL: ${money(Number(o.total) || 0)}</div>
         <div class="sep"></div><div class="r" style="text-align:center">R1 SHOP DELIVERY</div>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
@@ -7609,7 +7665,7 @@ Cheddar | 3,00"></textarea>
             <div class="field">
               <label>Ou faça Upload da Foto/Logo (512 × 512 px, quadrada 1:1)</label>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'storeLogoPreview', 'editStoreLogo', 400)">
-              <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(p.logo, "")}</div>
+              <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(p.logo, p.name)}</div>
             </div>
             <div class="field">
               <label>Valor do Pedido Mínimo (R$)</label>
@@ -7634,7 +7690,7 @@ Cheddar | 3,00"></textarea>
               <input value="${p.address}" id="editAddress">
             </div>
             <div class="field">
-              <label>Taxa de entrega fixa (R$) — mínimo da plataforma</label><small class="hint">Vale no modo taxa fixa. Abaixo do mínimo não salva. No modo grátis, quem paga a corrida do motoboy é a loja — e de madrugada (22h às 5h59) a corrida tem adicional noturno automático, então custa mais para a loja.</small>
+              <label>Taxa de entrega fixa (R$) — mínimo da plataforma</label><small class="hint">Vale no modo taxa fixa. Abaixo do mínimo não salva. No modo grátis, quem paga a corrida do motoboy é a loja.</small>
               <input value="${p.delivery || 'R$ 8,00'}" id="editDelivery">
             </div>
             <div class="field">
