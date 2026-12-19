@@ -1410,6 +1410,42 @@
     }
     @media (min-width:1120px){.stores{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+    /* ===== v13: botão animado finalizar pedido + relógio ===== */
+    .r1-countdown{display:inline-block;background:#111;color:#ffd60a;font-weight:900;font-variant-numeric:tabular-nums;border-radius:999px;padding:3px 12px;font-size:15px;letter-spacing:1px}
+    .r1-countdown.done{background:#137333;color:#fff}
+    .r1-order-card{background:#fff;border:1px solid var(--border);border-radius:22px;padding:16px 16px 12px;margin:10px 0;box-shadow:0 10px 28px rgba(0,0,0,.10)}
+    .r1-order-card h3{margin:0 0 8px;font-size:19px;color:#222}
+    .r1-order-row{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;color:#333;margin:2px 0}
+    .r1-order-row.total{font-size:21px;font-weight:900;color:#111}
+    .r1-send-btn{position:relative;display:block;width:100%;height:104px;margin:12px 0 8px;border:0;border-radius:999px;background:radial-gradient(120% 160% at 70% 40%,#2b2b30 0%,#0c0c0e 60%);color:#fff;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .r1-send-btn:disabled{cursor:wait}
+    .r1-send-road{position:absolute;left:14px;right:14px;bottom:16px;height:5px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 48px);border-radius:3px;opacity:.9}
+    .r1-send-label{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:900;letter-spacing:.3px;z-index:5;text-shadow:0 2px 10px rgba(0,0,0,.7);transition:opacity .25s}
+    .r1-send-moto{position:absolute;left:8%;bottom:14px;width:150px;z-index:3;opacity:0;transform:translateX(-46px)}
+    .r1-send-pkg{position:absolute;left:calc(8% + 8px);bottom:74px;font-size:24px;z-index:4;opacity:0}
+    .r1-send-beam{position:absolute;left:calc(8% + 138px);bottom:44px;width:0;height:0;z-index:2;opacity:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:120px solid rgba(255,196,64,.55);filter:blur(2px)}
+    .r1-send-lines{position:absolute;left:4%;bottom:34px;width:110px;height:44px;z-index:1;opacity:0;background:repeating-linear-gradient(180deg,transparent 0 8px,rgba(255,255,255,.75) 8px 11px,transparent 11px 18px,rgba(224,30,55,.85) 18px 21px,transparent 21px 30px)}
+    .r1-send-smoke{position:absolute;left:calc(8% + 2px);bottom:16px;font-size:22px;z-index:2;opacity:0}
+    .r1-order-eta{text-align:center;font-size:16px;font-weight:700;color:#333;margin:4px 0 2px}
+    .r1-send-btn.is-sending .r1-send-label,.r1-send-btn.is-done .r1-send-label{opacity:0}
+    .r1-send-btn.is-sending .r1-send-pkg{animation:r1PkgDrop .55s ease forwards}
+    .r1-send-btn.is-sending .r1-send-moto{animation:r1MotoGo 2.05s ease forwards}
+    .r1-send-btn.is-sending .r1-send-beam{animation:r1Beam 2.05s ease forwards}
+    .r1-send-btn.is-sending .r1-send-lines{animation:r1Lines 2.05s ease forwards}
+    .r1-send-btn.is-sending .r1-send-smoke{animation:r1Smoke 2.05s ease forwards}
+    .r1-send-btn.is-done{background:linear-gradient(135deg,#16a34a,#0b6e35)}
+    .r1-send-btn.is-done .r1-send-label{opacity:1}
+    .r1-send-btn.is-error .r1-send-moto{opacity:1;transform:translateX(0)}
+    .r1-send-btn.is-error .r1-send-pkg{animation:r1PkgPop .9s ease forwards}
+    .r1-send-btn.is-error .r1-send-label{opacity:1;justify-items:end;padding-right:22px;color:#ffb3ab}
+    @keyframes r1PkgDrop{0%{opacity:0;transform:translateY(-34px)}70%{opacity:1;transform:translateY(4px)}100%{opacity:0;transform:translateY(10px) scale(.7)}}
+    @keyframes r1PkgPop{0%{opacity:0;transform:translateY(8px)}35%{opacity:1;transform:translateY(-16px) rotate(-18deg)}100%{opacity:1;transform:translate(-14px,-6px) rotate(-28deg)}}
+    @keyframes r1MotoGo{0%{opacity:0;transform:translateX(-46px)}18%{opacity:1;transform:translateX(0)}30%{transform:translate(1px,-1px)}42%{transform:translate(-1px,0)}54%{transform:translate(1px,-1px)}64%{transform:translateX(6px)}100%{opacity:1;transform:translateX(46vw)}}
+    @keyframes r1Beam{0%,52%{opacity:0}62%,100%{opacity:1;transform:translateX(46vw)}}
+    @keyframes r1Lines{0%,58%{opacity:0}70%,100%{opacity:1;transform:translateX(30vw)}}
+    @keyframes r1Smoke{0%,54%{opacity:0}66%{opacity:.9}100%{opacity:0;transform:translate(24vw,-8px) scale(1.7)}}
+    @media (prefers-reduced-motion:reduce){.r1-send-btn *{animation-duration:.01s !important}}
   </style>
 
 <style>
@@ -1450,6 +1486,56 @@
 .app-banner-card img{object-fit:contain!important;background:#11151a}
 .r1-sizes{margin-top:12px}.r1-sizes summary{cursor:pointer;font-weight:900;color:var(--primary)}
 .r1-sizes ul{margin:10px 0 2px;padding-left:18px;line-height:1.65;font-size:13px}
+</style>
+
+<style>
+/* v14: imagens enquadradas + taxa por km */
+.app-banners{padding:14px 18px 0;overflow:visible}
+.r1-central-slides{width:100%;max-width:none;margin:0;aspect-ratio:8/3}
+.r1-central-slide img.r1-banner-bg{object-fit:cover;filter:blur(16px) brightness(.72);transform:scale(1.15)}
+.r1-central-slide img.r1-banner-main{object-fit:contain;object-position:center;background:transparent}
+.r1-central-arrow{width:32px;height:32px;font-size:22px;line-height:1;padding:0 0 2px;background:rgba(18,20,23,.55);opacity:.92}
+.r1-central-arrow.prev{left:8px}.r1-central-arrow.next{right:8px}
+.r1-central-dots{display:flex!important;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);gap:6px;z-index:4;background:rgba(18,20,23,.45);padding:5px 8px;border-radius:999px}
+.r1-central-dot{width:7px;height:7px;background:rgba(255,255,255,.55)}
+.r1-central-dot.active{background:#fff}
+.r1-promo-carousel{height:auto;aspect-ratio:8/3}
+.r1-promo-slide img{object-position:center}
+.logo{background:#fff}
+.logo img{object-fit:contain!important;padding:6px;background:#fff}
+.r1-footer-brand img{padding:6px}
+.status-item{min-width:84px}
+.status-ring{width:66px;height:66px;padding:3px;animation:none}
+.status-avatar{background:#fff;border:2px solid #fff;box-sizing:border-box}
+.status-avatar img{object-fit:contain!important;padding:4px;background:#fff;border-radius:50%}
+.status-name{max-width:84px}
+.ticker-logo{background:#fff}
+.ticker-logo img{object-fit:contain!important;padding:2px;background:#fff;border-radius:50%}
+.store-card.opa .opa-img{aspect-ratio:12/5}
+.store-card.opa .opa-img.logo-mode{aspect-ratio:2/1}
+.store-card.opa .opa-img.logo-mode .opa-main{transform:scale(1.08)}
+.store-card.opa .opa-img.fill-mode .opa-main{object-position:center 68%}
+#promos .promo{flex:1 0 158px;max-width:340px}
+#promos .promo-img{height:auto;aspect-ratio:4/3;overflow:hidden;border-radius:14px;position:relative}
+#promos .promo-img img{object-fit:contain;padding:8px;background:#fff}
+#promos .promo-off{top:8px;left:8px;bottom:auto}
+#promos .promo-plus{right:8px;bottom:8px}
+.bottom-install-btn{right:12px;bottom:calc(122px + env(safe-area-inset-bottom,0px));padding:8px 12px;font-size:12px;z-index:34}
+#aiFab{right:12px;bottom:calc(172px + env(safe-area-inset-bottom,0px));width:48px;height:48px;z-index:34}
+.fab{left:12px;bottom:calc(122px + env(safe-area-inset-bottom,0px));z-index:34}
+@media (max-width:520px){
+  .app-banners{padding:12px 12px 0}
+  .r1-promo-carousel{margin-left:12px;margin-right:12px}
+  .bottom-install-btn{right:12px;bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+  #aiFab{right:12px;bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:900px){
+  .app-banners{padding:14px 28px 0}
+  .r1-central-slides{width:100%;max-width:none}
+  .r1-promo-carousel{height:auto}
+  .bottom-install-btn{right:max(18px,calc(50vw - 572px))}
+  #aiFab{right:max(18px,calc(50vw - 572px))!important}
+}
 </style>
 </head>
 <body>
@@ -1608,10 +1694,6 @@
       </section>
     </section>
 
-    <section class="section" id="r1RoutesSection">
-      <div class="section-title"><h2>🛵 Quanto custa a entrega?</h2><span>Rotas por bairro</span></div>
-      <div class="panel" id="r1RoutesBox"></div>
-    </section>
     <footer class="r1-footer">
       <div class="r1-footer-brand"><img src="./r1-logo.png" alt="R1" loading="lazy"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
       <div class="r1-footer-links">
@@ -1619,7 +1701,6 @@
         <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
         <button type="button" onclick="openModal('privacyModal')">Privacidade</button>
         <button type="button" onclick="sharePlatform()">Compartilhar</button>
-        <button type="button" onclick="document.getElementById('r1RoutesSection').scrollIntoView({behavior:'smooth'})">Quanto custa a entrega</button>
       </div>
       <small class="r1-footer-copy">© <span id="r1FooterYear">2026</span> R1 SHOP DELIVERY · Marketplace local da Equipe R1</small>
     </footer>
@@ -1775,21 +1856,21 @@
           </div>
           <div class="field">
             <label>Rua / Avenida</label>
-            <input type="text" id="cStreet" placeholder="Ex: Rua João de Castro">
+            <input type="text" id="cStreet" placeholder="Ex: Rua João de Castro" oninput="r1ScheduleDeliveryCalc()">
           </div>
           <div style="display:grid;grid-template-columns: 100px 1fr;gap:8px;">
             <div class="field">
               <label>Número</label>
-              <input type="text" id="cNumber" placeholder="243">
+              <input type="text" id="cNumber" placeholder="243" oninput="r1ScheduleDeliveryCalc()">
             </div>
             <div class="field">
               <label>Bairro</label>
-              <input type="text" id="cNeighborhood" placeholder="Bairro">
+              <input type="text" id="cNeighborhood" placeholder="Bairro" oninput="r1ScheduleDeliveryCalc()">
             </div>
           </div>
           <div class="field">
             <label>Cidade / UF</label>
-            <input type="text" id="cCity" placeholder="Assis - SP" value="Assis - SP">
+            <input type="text" id="cCity" placeholder="Assis - SP" value="Assis - SP" oninput="r1ScheduleDeliveryCalc()">
           </div>
         </div>
         
@@ -1844,10 +1925,20 @@
         </div>
 
         <button type="button" class="btn outline" onclick="continueShopping()" style="margin-bottom:8px;">← Continuar comprando</button>
-        <button class="btn green" onclick="sendOrder()">
-          <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-          Finalizar e enviar para o WhatsApp da loja
-        </button>
+        <div class="r1-order-card" id="r1OrderCard">
+          <h3>Seu pedido</h3>
+          <div class="r1-order-row"><span>Entrega</span><span id="r1BtnFee">R$ 0,00</span></div>
+          <div class="r1-order-row total"><span>Total</span><span id="r1BtnTotal">R$ 0,00</span></div>
+          <button type="button" class="r1-send-btn" id="r1SendBtn" onclick="sendOrder()" aria-label="Finalizar pedido e enviar para o WhatsApp da loja">
+            <span class="r1-send-lines"></span><span class="r1-send-beam"></span>
+            <span class="r1-send-pkg">📦</span>
+            <span class="r1-send-moto"><svg viewBox="0 0 160 86" aria-hidden="true"><circle cx="34" cy="68" r="15" fill="#151515" stroke="#cfd2d6" stroke-width="4"/><circle cx="128" cy="68" r="15" fill="#151515" stroke="#cfd2d6" stroke-width="4"/><path d="M34 68 L62 44 L92 46 L128 68 L104 68 L84 54 L56 68 Z" fill="#d90429"/><path d="M62 44 L78 30 L96 34 L92 46 Z" fill="#a60320"/><path d="M96 34 L118 52 L128 68" stroke="#222" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="6" y="14" width="42" height="34" rx="6" fill="#101013" stroke="#e01e37" stroke-width="3"/><rect x="6" y="14" width="42" height="8" rx="4" fill="#e01e37"/><text x="27" y="42" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Arial">R1</text><path d="M58 44 L72 22 L88 26 L80 46 L66 58 L54 54 Z" fill="#1b1b1f"/><path d="M72 22 L98 34" stroke="#1b1b1f" stroke-width="8" stroke-linecap="round"/><circle cx="80" cy="14" r="12" fill="#101013"/><path d="M80 4 a12 12 0 0 1 11 9 l-11 2 Z" fill="#3b4a8f"/><circle cx="122" cy="50" r="5" fill="#ffd60a"/></svg></span>
+            <span class="r1-send-smoke">💨</span>
+            <span class="r1-send-road"></span>
+            <span class="r1-send-label" id="r1SendLabel">Finalizar pedido</span>
+          </button>
+          <div class="r1-order-eta" id="r1BtnEta">🕐 Chega em 35 a 45 minutos</div>
+        </div>
         <p class="hint">Ao clicar, o pedido detalhado será salvo no histórico e enviado formatado ao WhatsApp da loja.</p>
       </div>
     </div>
@@ -2413,13 +2504,18 @@
         appSubtitle: "Marketplace Oficial",
         appLogo: "",
         whatsappGroupLink: "",
-        mapProvider: "none",
+        mapProvider: "osrm",
         mapApiKey: "",
         aiProvider: "none",
         aiApiKey: "",
         baseDeliveryKm: 4,
-        baseDeliveryFee: 7.00,
-        extraKmFee: 0.80,
+        baseDeliveryFee: 8.00,
+        extraKmFee: 0.90,
+        nightFeeEnabled: true,
+        nightFeeStartHour: 22,
+        nightFeeEndHour: 6,
+        nightFeePercent: 25,
+        nightFeeMinExtra: 2.00,
         banners: [],
         cities: [{id:"assis-sp",name:"Assis",uf:"SP",status:"active"}]
       },
@@ -2443,7 +2539,7 @@
           paymentStatus: "paid",
           open: true,
           blocked: false,
-          delivery: "R$ 7,00",
+          delivery: "R$ 8,00",
           time: "25 - 40 min",
           minOrder: 15.00,
           socials: { instagram: "pudimclaudinha", facebook: "", youtube: "" },
@@ -2509,6 +2605,7 @@
       if (!Array.isArray(db.pending)) db.pending = [];
       if (!Array.isArray(db.pendingMotoboys)) db.pendingMotoboys = [];
       if (!Array.isArray(db.config.deliveryRoutes)) db.config.deliveryRoutes = [];
+      if (!db.config.deliveryRuleV14) { db.config.baseDeliveryFee = 8; db.config.baseDeliveryKm = 4; db.config.extraKmFee = 0.9; if (!db.config.mapProvider || db.config.mapProvider === "none") db.config.mapProvider = "osrm"; db.config.deliveryRuleV14 = true; }
     }
     ensureDbIntegrity();
 
@@ -3173,7 +3270,7 @@
           document.getElementById("cStreet").value = data.logradouro || "";
           document.getElementById("cNeighborhood").value = data.bairro || "";
           document.getElementById("cCity").value = `${data.localidade || 'Assis'} - ${data.uf || 'SP'}`;
-          document.getElementById("cNumber").focus();
+          document.getElementById("cNumber").focus(); if (typeof r1ScheduleDeliveryCalc === "function") r1ScheduleDeliveryCalc();
           toast("Endereço preenchido!");
         } else {
           toast("CEP não encontrado.");
@@ -3521,14 +3618,17 @@
       const dots = document.createElement('div'); dots.className='r1-central-dots';
       banners.forEach((b,i)=>{
         const slide=document.createElement('div'); slide.className='r1-central-slide'+(i===0?' active':'');
-        const img=document.createElement('img'); img.alt=b.title||'Banner R1'; img.src=(typeof b.image==='string'&&b.image.trim())?b.image.trim():'./banner-r1.jpg';
+        const src=(typeof b.image==='string'&&b.image.trim())?b.image.trim():'./banner-r1.jpg';
+        const bg=document.createElement('img'); bg.className='r1-banner-bg'; bg.alt=''; bg.setAttribute('aria-hidden','true'); bg.src=src;
+        bg.onerror=function(){this.remove();};
+        const img=document.createElement('img'); img.className='r1-banner-main'; img.alt=b.title||'Banner R1'; img.src=src;
         img.onerror=function(){if(this.dataset.fallback)return;this.dataset.fallback='1';this.src='./banner-r1.jpg';};
-        slide.appendChild(img);
+        slide.appendChild(bg); slide.appendChild(img);
         if(b.link) slide.onclick=()=>window.open(b.link,'_blank','noopener,noreferrer');
         slides.appendChild(slide);
         const dot=document.createElement('button'); dot.className='r1-central-dot'+(i===0?' active':''); dot.type='button'; dot.onclick=(ev)=>{ev.stopPropagation();showCentralBanner(i);}; dots.appendChild(dot);
       });
-      const prev=document.createElement('button'); prev.className='r1-central-arrow prev'; prev.type='button'; prev.setAttribute('aria-label','Banner anterior'); prev.innerHTML='‹'; prev.onclick=()=>centralBannerPrev(); const next=document.createElement('button'); next.className='r1-central-arrow next'; next.type='button'; next.setAttribute('aria-label','Próximo banner'); next.innerHTML='›'; next.onclick=()=>centralBannerNext(); slides.appendChild(prev); slides.appendChild(next); box.appendChild(slides); window._r1CentralIndex=0; repairCentralBanners();
+      const prev=document.createElement('button'); prev.className='r1-central-arrow prev'; prev.type='button'; prev.setAttribute('aria-label','Banner anterior'); prev.innerHTML='‹'; prev.onclick=()=>centralBannerPrev(); const next=document.createElement('button'); next.className='r1-central-arrow next'; next.type='button'; next.setAttribute('aria-label','Próximo banner'); next.innerHTML='›'; next.onclick=()=>centralBannerNext(); slides.appendChild(prev); slides.appendChild(next); if(banners.length>1) slides.appendChild(dots); box.appendChild(slides); window._r1CentralIndex=0; repairCentralBanners();
       clearInterval(window._r1CentralTimer); if(banners.length>1) window._r1CentralTimer=setInterval(()=>showCentralBanner((window._r1CentralIndex+1)%banners.length),6000);
     }
 
@@ -3544,6 +3644,7 @@
       const total=slides.length;
       window._r1CentralIndex=((index % total)+total)%total;
       slides.forEach((x,i)=>x.classList.toggle('active',i===window._r1CentralIndex));
+      document.querySelectorAll('.r1-central-dot').forEach((x,i)=>x.classList.toggle('active',i===window._r1CentralIndex));
     }
     function centralBannerPrev(){ showCentralBanner((window._r1CentralIndex||0)-1); }
     function centralBannerNext(){ showCentralBanner((window._r1CentralIndex||0)+1); }
@@ -3624,7 +3725,7 @@
         .filter(p => {
           if (window.r1ActiveFilter === "aberto") return !!p.open;
           if (window.r1ActiveFilter === "entrega") return !!p.delivery && !String(p.delivery).toLowerCase().includes("não");
-          if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return d.includes("grátis")||d.includes("gratis")||fee===0; }
+          if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return p.deliveryType==='free'||d.includes("grátis")||d.includes("gratis")||fee===0; }
           if (window.r1ActiveFilter === "r1entrega") return String(p.delivery||"").toLowerCase().includes("r1") || p.usesR1Delivery === true;
           if (window.r1ActiveFilter === "ofertas") return (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
           return true;
@@ -3659,7 +3760,7 @@
             <div class="store-meta">
               <span>◷ ${escHtml(p.time)}</span>
               <span>Min: ${money(p.minOrder || 0)}</span>
-              <b>🏍️ ${escHtml(p.delivery)}</b>
+              <b>🏍️ ${escHtml(r1StoreDeliveryLabel(p))}</b>
             </div>
           </div>
         </article>`;
@@ -4082,7 +4183,7 @@
         if (!document.getElementById("cCity").value) document.getElementById("cCity").value = savedClient.city || "Assis - SP";
       }
       if (currentPartner) {
-        document.getElementById("storeDeliveryFeeDisplay").textContent = `Taxa: ${currentPartner.delivery || 'R$ 7,00'}`;
+        document.getElementById("storeDeliveryFeeDisplay").textContent = 'Taxa: ' + r1StoreDeliveryLabel(currentPartner);
       }
       chooseOrderType("entrega");
       renderCart();
@@ -4110,12 +4211,206 @@
       if (typeof renderCart === "function" && cart.length) renderCart();
     }
 
+    /* v14: taxa de entrega — mínimo da plataforma, fixa, por km ou grátis */
+    function r1DeliveryRule(){
+      const c = (db && db.config) || {};
+      const min = Number(c.baseDeliveryFee) > 0 ? Number(c.baseDeliveryFee) : 8;
+      const km = Number(c.baseDeliveryKm) > 0 ? Number(c.baseDeliveryKm) : 4;
+      const extra = Number(c.extraKmFee) > 0 ? Number(c.extraKmFee) : 0.9;
+      return { minFee: min, includedKm: km, perKm: extra };
+    }
+    /* v15: adicional noturno automático (22:00-05:59, +25% mín. R$ 2) */
+    function r1NightRule(){
+      const c = (db && db.config) || {};
+      const hour = (v, d) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 && n <= 23 ? n : d; };
+      const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };
+      return {
+        enabled: c.nightFeeEnabled !== false,
+        startHour: hour(c.nightFeeStartHour, 22),
+        endHour: hour(c.nightFeeEndHour, 6),
+        percent: num(c.nightFeePercent, 25),
+        minExtra: num(c.nightFeeMinExtra, 2)
+      };
+    }
+    function r1IsNightTime(date, rule){
+      const r = rule || r1NightRule();
+      if (!r.enabled || r.startHour === r.endHour) return false;
+      const d = (date && typeof date.getHours === 'function') ? date : new Date();
+      const mins = d.getHours() * 60 + d.getMinutes();
+      const start = r.startHour * 60, end = r.endHour * 60;
+      return start < end ? (mins >= start && mins < end) : (mins >= start || mins < end);
+    }
+    function r1NightExtra(baseFee, date, rule){
+      const base = Number(baseFee) || 0;
+      if (base <= 0 || !r1IsNightTime(date, rule)) return 0;
+      const r = rule || r1NightRule();
+      return Math.round(Math.max(base * r.percent / 100, r.minExtra) * 100) / 100;
+    }
+    function r1ApplyNightFee(baseFee, date, rule){
+      const base = Number(baseFee) || 0;
+      return Math.round((base + r1NightExtra(base, date, rule)) * 100) / 100;
+    }
+    function r1ParseMoney(raw){
+      if (typeof raw === 'number') return raw;
+      const n = parseFloat(String(raw || '').replace(/[^0-9,.-]/g,'').replace(/\.(?=.*\.)/g,'').replace(',','.'));
+      return Number.isFinite(n) ? n : NaN;
+    }
+    function r1FeeForKm(km, rule){
+      const r = rule || r1DeliveryRule();
+      const d = Math.max(0, Number(km) || 0);
+      return Math.round((r.minFee + Math.max(0, d - r.includedKm) * r.perKm) * 100) / 100;
+    }
+    function r1StoreDeliveryMode(p){
+      if (!p) return 'fixed';
+      if (p.deliveryType === 'free') return 'free';
+      if (p.deliveryType === 'dynamic' || p.deliveryType === 'km') return 'km';
+      const d = String(p.delivery || '').toLowerCase();
+      if (d.includes('grátis') || d.includes('gratis')) return 'free';
+      const fee = (p.deliveryFee !== undefined && p.deliveryFee !== null && p.deliveryFee !== '') ? Number(p.deliveryFee) : r1ParseMoney(p.delivery);
+      if (fee === 0) return 'free';
+      return 'fixed';
+    }
+    function r1FixedFee(p){
+      const r = r1DeliveryRule();
+      const fee = (p && p.deliveryFee !== undefined && p.deliveryFee !== null && p.deliveryFee !== '') ? Number(p.deliveryFee) : r1ParseMoney(p && p.delivery);
+      return Math.max(r.minFee, Number.isFinite(fee) ? fee : r.minFee);
+    }
+    function r1StoreDeliveryLabel(p){
+      const r = r1DeliveryRule(), mode = r1StoreDeliveryMode(p);
+      if (mode === 'free') return 'Entrega grátis';
+      const night = r1IsNightTime() ? ' 🌙' : '';
+      if (mode === 'km') return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r.minFee)) + night;
+      return money(r1ApplyNightFee(r1FixedFee(p))) + night;
+    }
+    function r1CustomerAddressKey(){
+      const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+      return [g('cStreet'), g('cNumber'), g('cNeighborhood'), g('cCity')].join('|').toLowerCase();
+    }
+    function r1CalcKey(){
+      return currentPartner ? (currentPartner.id + '::' + r1CustomerAddressKey()) : '';
+    }
+    function r1BaseDeliveryFeeValue(){
+      if (orderType !== 'entrega' || !currentPartner) return 0;
+      const mode = r1StoreDeliveryMode(currentPartner);
+      if (mode === 'free') return 0;
+      if (mode === 'km') {
+        const calc = window._r1FeeCalc;
+        if (calc && calc.key === r1CalcKey() && calc.status === 'ok') return calc.fee;
+        r1ScheduleDeliveryCalc();
+        return r1DeliveryRule().minFee;
+      }
+      return r1FixedFee(currentPartner);
+    }
     function getDeliveryFeeValue(){
-      if(orderType !== 'entrega' || !currentPartner) return 0;
-      const raw=currentPartner.delivery;
-      if(typeof raw==='number') return raw;
-      const n=parseFloat(String(raw||'0').replace(/[^0-9,.-]/g,'').replace(/\.(?=.*\.)/g,'').replace(',','.'));
-      return Number.isFinite(n)?n:0;
+      return r1ApplyNightFee(r1BaseDeliveryFeeValue());
+    }
+    function r1DeliveryFeeLabel(fee){
+      if (orderType !== 'entrega' || !currentPartner) return 'Retirada: sem taxa';
+      const mode = r1StoreDeliveryMode(currentPartner);
+      if (mode === 'free') return 'Taxa de entrega: Grátis (promoção da loja)';
+      const nightNote = (r1IsNightTime() && fee > 0) ? ' (inclui adicional noturno 🌙)' : '';
+      if (mode === 'km') {
+        const calc = window._r1FeeCalc;
+        if (calc && calc.key === r1CalcKey() && calc.status === 'ok')
+          return 'Entrega ' + money(fee) + ' · ' + calc.km.toFixed(1).replace('.', ',') + ' km' + nightNote;
+        if (calc && calc.key === r1CalcKey() && calc.status === 'loading')
+          return 'Entrega: calculando distância… (mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ')' + nightNote;
+        return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ' até ' + r1DeliveryRule().includedKm + ' km' + nightNote;
+      }
+      return 'Entrega ' + money(fee) + nightNote;
+    }
+    function r1FetchJson(url, ms){
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 6000) : null;
+      return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .finally(() => { if (timer) clearTimeout(timer); });
+    }
+    function r1GeoCacheGet(k){
+      try { const c = JSON.parse(localStorage.getItem('r1_geo_cache_v14') || '{}'); return c[k] || null; } catch (e) { return null; }
+    }
+    function r1GeoCacheSet(k, v){
+      try {
+        const c = JSON.parse(localStorage.getItem('r1_geo_cache_v14') || '{}');
+        c[k] = v;
+        const keys = Object.keys(c);
+        if (keys.length > 80) keys.slice(0, keys.length - 80).forEach(x => delete c[x]);
+        localStorage.setItem('r1_geo_cache_v14', JSON.stringify(c));
+      } catch (e) {}
+    }
+    async function r1Geocode(query){
+      const key = 'geo::' + query.toLowerCase();
+      const hit = r1GeoCacheGet(key);
+      if (hit) return hit;
+      const cfg = (db && db.config) || {};
+      let pt = null;
+      if (cfg.mapProvider === 'mapbox' && cfg.mapApiKey) {
+        try {
+          const j = await r1FetchJson('https://api.mapbox.com/geocoding/v5/mapbox.places/' + encodeURIComponent(query) + '.json?limit=1&country=br&access_token=' + encodeURIComponent(cfg.mapApiKey));
+          const f = j && j.features && j.features[0];
+          if (f && f.center) pt = { lng: f.center[0], lat: f.center[1] };
+        } catch (e) {}
+      }
+      if (!pt) {
+        const j = await r1FetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=' + encodeURIComponent(query));
+        if (j && j[0]) pt = { lat: Number(j[0].lat), lng: Number(j[0].lon) };
+      }
+      if (pt && Number.isFinite(pt.lat) && Number.isFinite(pt.lng)) { r1GeoCacheSet(key, pt); return pt; }
+      throw new Error('endereço não localizado');
+    }
+    async function r1RouteKm(a, b){
+      const key = 'route::' + [a.lat, a.lng, b.lat, b.lng].map(x => Number(x).toFixed(5)).join(',');
+      const hit = r1GeoCacheGet(key);
+      if (hit && Number.isFinite(hit.km)) return hit.km;
+      const cfg = (db && db.config) || {};
+      let km = null;
+      if (cfg.mapProvider === 'mapbox' && cfg.mapApiKey) {
+        try {
+          const j = await r1FetchJson('https://api.mapbox.com/directions/v5/mapbox/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false&access_token=' + encodeURIComponent(cfg.mapApiKey));
+          if (j && j.routes && j.routes[0]) km = j.routes[0].distance / 1000;
+        } catch (e) {}
+      }
+      if (km === null) {
+        const j = await r1FetchJson('https://router.project-osrm.org/route/v1/driving/' + a.lng + ',' + a.lat + ';' + b.lng + ',' + b.lat + '?overview=false');
+        if (j && j.routes && j.routes[0]) km = j.routes[0].distance / 1000;
+      }
+      if (km === null || !Number.isFinite(km)) throw new Error('rota não calculada');
+      km = Math.round(km * 10) / 10;
+      r1GeoCacheSet(key, { km });
+      return km;
+    }
+    function r1ScheduleDeliveryCalc(){
+      if (!currentPartner || orderType !== 'entrega' || r1StoreDeliveryMode(currentPartner) !== 'km') return;
+      const streetEl = document.getElementById('cStreet'), numEl = document.getElementById('cNumber');
+      if (!streetEl || !streetEl.value.trim() || !numEl || !numEl.value.trim()) return;
+      const key = r1CalcKey();
+      if (window._r1FeeCalc && window._r1FeeCalc.key === key && window._r1FeeCalc.status !== 'error') return;
+      clearTimeout(window._r1FeeTimer);
+      window._r1FeeTimer = setTimeout(() => { r1CalcDeliveryKm(key); }, 700);
+    }
+    async function r1CalcDeliveryKm(key){
+      const partner = currentPartner;
+      if (!partner) return;
+      window._r1FeeCalc = { key, status: 'loading' };
+      if (typeof renderCart === 'function' && cart.length) renderCart();
+      try {
+        const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+        const city = g('cCity') || 'Assis - SP';
+        const customerQ = [g('cStreet') + ', ' + g('cNumber'), g('cNeighborhood'), city, 'Brasil'].filter(Boolean).join(', ');
+        const storeCity = (partner.cityName || city);
+        const storeQ = [partner.address || '', storeCity, 'Brasil'].filter(Boolean).join(', ');
+        const storePt = (Number.isFinite(Number(partner.lat)) && Number.isFinite(Number(partner.lng)) && partner.lat && partner.lng)
+          ? { lat: Number(partner.lat), lng: Number(partner.lng) }
+          : await r1Geocode(storeQ);
+        const custPt = await r1Geocode(customerQ);
+        const km = await r1RouteKm(storePt, custPt);
+        if (key !== r1CalcKey()) return;
+        window._r1FeeCalc = { key, status: 'ok', km, fee: r1FeeForKm(km) };
+      } catch (e) {
+        if (key !== r1CalcKey()) return;
+        window._r1FeeCalc = { key, status: 'error', fee: r1DeliveryRule().minFee };
+      }
+      if (typeof renderCart === 'function' && cart.length) renderCart();
     }
 
     function renderCart() {
@@ -4125,8 +4420,11 @@
       const minVal = currentPartner?.minOrder || 0;
       
       document.getElementById("cartTotal").textContent = money(t);
+      const r1FeeEl = document.getElementById("r1BtnFee"); if (r1FeeEl) r1FeeEl.textContent = orderType === 'entrega' ? money(fee) : 'Grátis (retirada)';
+      const r1TotEl = document.getElementById("r1BtnTotal"); if (r1TotEl) r1TotEl.textContent = money(t);
+      const r1EtaEl = document.getElementById("r1BtnEta"); if (r1EtaEl) r1EtaEl.textContent = orderType === 'entrega' ? ('🕐 Chega em ' + ((currentPartner && currentPartner.time) || '35 a 45 minutos')) : '🏪 Retirada no balcão da loja';
       const feeEl=document.getElementById('cartDeliveryFee');
-      if(feeEl) feeEl.textContent=orderType==='entrega' ? `Taxa de entrega: ${money(fee)}` : 'Retirada: sem taxa';
+      if(feeEl) feeEl.textContent=r1DeliveryFeeLabel(fee);
 
       const warnEl = document.getElementById("minOrderWarning");
       if (t < minVal) {
@@ -4220,15 +4518,32 @@
       window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddress)}`, "_blank", "noopener,noreferrer");
     }
 
+    let r1SendingOrder = false;
+    function r1OrderBtnState(state, label) {
+      const b = document.getElementById("r1SendBtn"), l = document.getElementById("r1SendLabel");
+      if (!b || !l) return;
+      b.classList.remove("is-sending", "is-done", "is-error");
+      if (state) b.classList.add(state);
+      l.textContent = label || "Finalizar pedido";
+      b.disabled = (state === "is-sending");
+    }
+    function r1OrderBtnError(msg) {
+      r1OrderBtnState("is-error", "⚠️ Tentar de novo");
+      toast(msg);
+      setTimeout(() => { if (!r1SendingOrder) r1OrderBtnState("", "Finalizar pedido"); }, 2400);
+    }
     function sendOrder() {
-      if (!currentPartner || !cart.length) return toast("Adicione produtos ao pedido.");
+      if (r1SendingOrder) return;
+      if (!currentPartner || !cart.length) return r1OrderBtnError("Adicione produtos ao pedido.");
       const minVal = currentPartner?.minOrder || 0;
       const subtotal = cart.reduce((a, x) => a + x.qty * x.price, 0);
-      const deliveryFee = getDeliveryFeeValue();
+      const baseDeliveryFee = r1BaseDeliveryFeeValue();
+      const deliveryFee = r1ApplyNightFee(baseDeliveryFee);
+      const nightExtra = Math.round((deliveryFee - baseDeliveryFee) * 100) / 100;
       const total = subtotal + deliveryFee;
 
       if (subtotal < minVal) {
-        return toast(`⚠️ O valor total (${money(total)}) não atinge o mínimo de ${money(minVal)}.`);
+        return r1OrderBtnError(`⚠️ O valor total (${money(total)}) não atinge o mínimo de ${money(minVal)}.`);
       }
 
       const name = document.getElementById("cName").value.trim();
@@ -4241,8 +4556,8 @@
       const note = document.getElementById("cNote").value.trim();
       const pay = document.getElementById("cPayment").value;
 
-      if (!name || !phone) return toast("Preencha seu nome e WhatsApp.");
-      if (orderType === "entrega" && (!street || !num)) return toast("Informe Rua e Número para entrega.");
+      if (!name || !phone) return r1OrderBtnError("Preencha seu nome e WhatsApp.");
+      if (orderType === "entrega" && (!street || !num)) return r1OrderBtnError("Informe Rua e Número para entrega.");
 
       const fullAddress = `${street}, ${num} - ${neighborhood}, ${city} (CEP: ${cep})`;
 
@@ -4284,7 +4599,7 @@
       lines.push(`💰 *TOTAL DOS PRODUTOS:* ${money(subtotal)}`);
       
       if (orderType === "entrega") {
-        lines.push(`🏍️ *Taxa de Entrega:* ${money(deliveryFee)}`);
+        lines.push(`🏍️ *Taxa de Entrega:* ${deliveryFee === 0 ? 'Grátis (promoção da loja)' : money(deliveryFee)}${(window._r1FeeCalc && window._r1FeeCalc.status === 'ok' && window._r1FeeCalc.key === r1CalcKey()) ? ' (' + window._r1FeeCalc.km.toFixed(1).replace('.', ',') + ' km)' : ''}${nightExtra > 0 ? ' (inclui adicional noturno 🌙 de ' + money(nightExtra) + ')' : ''}`);
         lines.push(`💰 *TOTAL DO PEDIDO:* ${money(total)}`);
         if (pay === "Cartão na entrega") {
           lines.push(`💳 *Retorno Maquininha (50%):* Sim (Adicional para retorno do motoboy à loja)`);
@@ -4351,7 +4666,13 @@
         total: total,
         payment: pay,
         delivery: orderType === "entrega" ? delivery : "Balcão",
-        deliveryFeeText: currentPartner.delivery || "R$ 8,00",
+        deliveryFeeText: deliveryFee === 0 && orderType === "entrega" ? "Entrega grátis" : money(deliveryFee) + (nightExtra > 0 ? " (inclui adicional noturno 🌙)" : ""),
+        deliveryFeeValue: deliveryFee,
+        deliveryBaseFeeValue: orderType === "entrega" ? baseDeliveryFee : 0,
+        deliveryNightExtra: orderType === "entrega" ? nightExtra : 0,
+        deliveryNightActive: orderType === "entrega" && nightExtra > 0,
+        deliveryDistanceKm: (window._r1FeeCalc && window._r1FeeCalc.status === "ok" && window._r1FeeCalc.key === r1CalcKey()) ? window._r1FeeCalc.km : null,
+        deliveryMode: orderType === "entrega" ? r1StoreDeliveryMode(currentPartner) : "retirada",
         commissionVal: commissionVal,
         commissionText: commissionText,
         planType: currentPartner.plan || "flex",
@@ -4373,28 +4694,34 @@
       save();
 
       if (!storePhoneClean || storePhoneClean.length < 12) {
-        toast("A loja ainda não possui um WhatsApp válido cadastrado.");
-        return;
+        return r1OrderBtnError("A loja ainda não possui um WhatsApp válido cadastrado.");
       }
       const whatsappUrl = `https://wa.me/${storePhoneClean}?text=${encodeURIComponent(fullMessageText)}`;
+      // Abre o WhatsApp já no clique (sem timeout) para o navegador não bloquear;
+      // a animação da motinha roda em paralelo nesta tela.
       const whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       if (!whatsappWindow) {
-        toast("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");
-        return;
+        return r1OrderBtnError("O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente.");
       }
-      
+      r1SendingOrder = true;
+      r1OrderBtnState("is-sending", "Enviando pedido...");
       cart = [];
       localStorage.removeItem('r1_cart'); localStorage.removeItem('r1_cart_store'); cartStoreId=null;
       updateCart();
-      closeModal("cartModal");
-      closeModal("catalogModal");
-
       document.getElementById("cNote").value = "";
       document.getElementById("cashAmount").value = "";
       document.getElementById("changeResult").textContent = "";
-
-      toast("✅ Pedido gerado com sucesso!");
-      openClientTracking(id);
+      setTimeout(() => {
+        r1OrderBtnState("is-done", "✅ Pedido enviado!");
+        toast("✅ Pedido gerado com sucesso!");
+        setTimeout(() => {
+          r1SendingOrder = false;
+          r1OrderBtnState("", "Finalizar pedido");
+          closeModal("cartModal");
+          closeModal("catalogModal");
+          openClientTracking(id);
+        }, 700);
+      }, 2050);
     }
 
     function openClientTracking(orderId) {
@@ -4406,11 +4733,11 @@
 
       const badge = document.getElementById("trackStatusBadge");
       const desc = document.getElementById("trackStatusDesc");
-      badge.textContent = order.status || "Novo";
+      badge.textContent = r1StatusLabel(order);
 
       const etaTxt = order.eta || order.etaText || "";
       if (order.status === "Em Preparo") {
-        desc.textContent = "👨‍🍳 Pedido aceito! A loja está preparando." + (etaTxt ? " Previsão: " + etaTxt + "." : "");
+        desc.innerHTML = (order.motoboyId ? "✅ Motoboy aceitou e está a caminho da loja para retirar seu pedido." : (order.motoboyCalledAt ? "🔔 A loja chamou o motoboy — aguardando um aceitar." : "👨‍🍳 Pedido aceito! A loja está preparando.")) + (order.readyAt ? ' <span class="r1-countdown" data-ready-countdown="' + order.id + '">' + r1FmtCountdown(new Date(order.readyAt).getTime() - Date.now()) + '</span>' : (etaTxt ? " Previsão: " + escHtml(etaTxt) + "." : ""));
         badge.className = "status";
       } else if (order.status === "Despachado") {
         desc.textContent = "🛵 Seu pedido saiu para entrega!" + (etaTxt ? " Previsão: " + etaTxt + "." : "");
@@ -4537,6 +4864,7 @@
       o.motoboyName = moto.nick || moto.name;
       o.motoboyPhone = moto.phone;
       o.status = "Em Preparo";
+      o.motoboyAcceptedAt = new Date().toISOString();
       save();
 
       closeModal("orderDecisionModal");
@@ -4544,7 +4872,7 @@
       loggedMotoboyId = moto.id;
       openAdminPanel();
       motoboyTab("Minhas Entregas");
-      toast("🎉 Corrida assumida com sucesso!");
+      toast("✅ Corrida assumida! Vá até a loja retirar — ainda não é entrega.");
     }
 
     function quickDeclineOrder(orderId) {
@@ -4727,7 +5055,7 @@
       if (adminMode === "central") {
         document.getElementById("adminTitle").textContent = db.config.appName || "Central R1";
         document.getElementById("adminSubtitle").textContent = "Gestão total, mapa de frota, parceiros e finanças";
-        tabs = ["Visão geral", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades", "Rotas de Entrega"];
+        tabs = ["Visão geral", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
       } else if (adminMode === "store") {
         document.getElementById("adminTitle").textContent = "Painel do Lojista";
         document.getElementById("adminSubtitle").textContent = "Produtos, pedidos, mapa e dados da loja";
@@ -4804,7 +5132,7 @@
             <button class="btn outline" style="margin-top:10px;" onclick="downloadBackup()">💾 Baixar backup dos dados</button>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v12 · imagens sem cortar + tamanhos de referência</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v15 · adicional noturno automático (22h às 5h59) + taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -5076,7 +5404,7 @@
                 <div class="order-card-history" style="background:#fff;">
                   <div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding-bottom:6px;margin-bottom:6px;">
                     <b>${o.id} - ${o.storeName}</b>
-                    <span class="status ${o.status === 'Despachado' ? 'warning' : (o.status === 'Entregue' ? '' : 'closed')}">${o.status}</span>
+                    <span class="status ${o.status === 'Despachado' ? 'warning' : (o.status === 'Entregue' ? '' : 'closed')}">${r1StatusLabel(o)}</span>
                   </div>
                   <div><b>Cliente:</b> ${o.customerName} (${o.customerPhone})</div>
                   <div><b>Endereço:</b> ${o.customerAddress}</div>
@@ -5088,16 +5416,17 @@
                     <button class="btn dark" style="font-size:12px;padding:8px;" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.customerAddress)}', '_blank')">
                       📍 Abrir no GPS / Waze
                     </button>
-                    ${o.status !== 'Despachado' && o.status !== 'Entregue' ? `
+                    ${o.status === 'Em Preparo' ? `
                       <button class="btn warning" style="font-size:12px;padding:8px;" onclick="motoboySetDispatched('${o.id}')">
-                        🛵 Iniciar Rota (A Caminho)
+                        🛵 Peguei o pedido na loja — sair para entrega
                       </button>
                     ` : ''}
                     ${o.status === 'Despachado' ? `
                       <button class="btn green" style="font-size:12px;padding:8px;" onclick="motoboySetDelivered('${o.id}')">
-                        ✓ Confirmar Entrega Realizada
+                        ✓ Entreguei ao cliente
                       </button>
                     ` : ''}
+                    ${o.status === 'Entregue' ? '<span class="hint">✅ Entrega concluída</span>' : ''}
                     <button class="btn red" style="font-size:11px;padding:6px;width:auto;" onclick="motoboyHideOrder('${o.id}')" title="Ocultar do meu histórico">
                       ✕ Ocultar
                     </button>
@@ -5218,9 +5547,10 @@
         o.motoboyName = m.nick || m.name;
         o.motoboyPhone = m.phone;
         o.status = "Em Preparo";
+        o.motoboyAcceptedAt = new Date().toISOString();
         save();
         motoboyTab("Minhas Entregas");
-        toast(`Corrida ${orderId} aceita com sucesso!`);
+        toast(`✅ Corrida ${orderId} aceita! Vá até a loja retirar — ainda não é entrega.`);
       }
     }
 
@@ -5266,8 +5596,9 @@
 
     function motoboySetDispatched(orderId) {
       const o = (db.orders || []).find(x => x.id === orderId);
-      if (o) {
+      if (o && o.status === "Em Preparo" && o.motoboyId) {
         o.status = "Despachado";
+        o.dispatchedAt = new Date().toISOString();
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition((pos) => {
             o.motoboyLat = pos.coords.latitude;
@@ -5283,8 +5614,9 @@
 
     function motoboySetDelivered(orderId) {
       const o = (db.orders || []).find(x => x.id === orderId);
-      if (o) {
+      if (o && o.status === "Despachado") {
         o.status = "Entregue";
+        o.deliveredAt = new Date().toISOString();
         save();
         motoboyTab("Minhas Entregas");
         toast("🎉 Entrega concluída com sucesso!");
@@ -5440,15 +5772,14 @@
         </div>
 
         <div class="panel">
-          <h3>🗺️ 2. Módulo de Mapas & Cálculo de Distância (Frete)</h3>
+          <h3>🗺️ 2. Taxa de entrega da plataforma (mínimo + por km)</h3><p class="hint">Regra padrão: <b>mínimo R$ 8,00 até 4 km</b>; passou disso, soma o valor por km extra até a casa do cliente. Loja pode usar taxa fixa (nunca abaixo do mínimo), por km automático ou entrega grátis em promoção. Sem chave do Mapbox, o cálculo usa OpenStreetMap/OSRM grátis.</p>
           <div class="form">
             <div class="field">
               <label>Provedor de Mapas Ativo</label>
               <select id="apiMapProvider">
-                <option value="none" ${c.mapProvider === 'none' ? 'selected' : ''}>Desativado (Usar apenas Taxa Fixa das Lojas)</option>
+                <option value="osrm" ${(!c.mapProvider || c.mapProvider === 'osrm' || c.mapProvider === 'none') ? 'selected' : ''}>OpenStreetMap / OSRM (grátis, sem chave — padrão)</option>
                 <option value="mapbox" ${c.mapProvider === 'mapbox' ? 'selected' : ''}>Mapbox API (Recomendado / Gratuito 100k req)</option>
-                <option value="osrm" ${c.mapProvider === 'osrm' ? 'selected' : ''}>OpenRouteService / OSRM (100% Gratuito sem cartão)</option>
-                <option value="google" ${c.mapProvider === 'google' ? 'selected' : ''}>Google Maps Distance Matrix API</option>
+                                <option value="google" ${c.mapProvider === 'google' ? 'selected' : ''}>Google Maps Distance Matrix API</option>
               </select>
             </div>
             <div class="field">
@@ -5457,16 +5788,39 @@
             </div>
             <div style="display:grid;grid-template-columns: 1fr 1fr 1fr;gap:8px;">
               <div class="field">
-                <label>Km Base</label>
+                <label>Km inclusos no mínimo</label>
                 <input id="apiBaseKm" type="number" value="${c.baseDeliveryKm || 4}">
               </div>
               <div class="field">
-                <label>Taxa Base (R$)</label>
-                <input id="apiBaseFee" type="number" step="0.5" value="${c.baseDeliveryFee || 7.00}">
+                <label>Taxa mínima (R$)</label>
+                <input id="apiBaseFee" type="number" step="0.5" value="${c.baseDeliveryFee || 8.00}">
               </div>
               <div class="field">
-                <label>Km Adicional (R$)</label>
-                <input id="apiExtraKm" type="number" step="0.1" value="${c.extraKmFee || 0.80}">
+                <label>Valor por km extra (R$)</label>
+                <input id="apiExtraKm" type="number" step="0.1" value="${c.extraKmFee || 0.90}">
+              </div>
+            </div>
+            <h4 style="margin:14px 0 4px;">🌙 Adicional noturno (automático)</h4>
+            <p class="hint">Das <b>22:00 às 05:59</b> a taxa ganha adicional de <b>+25%</b>, com mínimo de <b>+R$ 2,00</b> (vale o maior). Às <b>06:00</b> volta sozinho ao valor do dia. Vale para taxa fixa e por km; entrega grátis de promoção continua grátis para o cliente (a loja banca a corrida).</p>
+            <div class="field">
+              <label style="display:flex;gap:8px;align-items:center;"><input id="apiNightEnabled" type="checkbox" ${c.nightFeeEnabled !== false ? 'checked' : ''} style="width:auto;"> Adicional noturno ligado</label>
+            </div>
+            <div style="display:grid;grid-template-columns: 1fr 1fr 1fr 1fr;gap:8px;">
+              <div class="field">
+                <label>Começa (hora)</label>
+                <input id="apiNightStart" type="number" min="0" max="23" step="1" value="${c.nightFeeStartHour ?? 22}">
+              </div>
+              <div class="field">
+                <label>Termina (hora)</label>
+                <input id="apiNightEnd" type="number" min="0" max="23" step="1" value="${c.nightFeeEndHour ?? 6}">
+              </div>
+              <div class="field">
+                <label>Adicional (%)</label>
+                <input id="apiNightPercent" type="number" min="0" step="1" value="${c.nightFeePercent ?? 25}">
+              </div>
+              <div class="field">
+                <label>Mínimo do adicional (R$)</label>
+                <input id="apiNightMin" type="number" min="0" step="0.5" value="${c.nightFeeMinExtra ?? 2}">
               </div>
             </div>
           </div>
@@ -5508,8 +5862,15 @@
       db.config.mapProvider = document.getElementById("apiMapProvider").value;
       db.config.mapApiKey = document.getElementById("apiMapKey").value.trim();
       db.config.baseDeliveryKm = Number(document.getElementById("apiBaseKm").value) || 4;
-      db.config.baseDeliveryFee = Number(document.getElementById("apiBaseFee").value) || 7.00;
-      db.config.extraKmFee = Number(document.getElementById("apiExtraKm").value) || 0.80;
+      db.config.baseDeliveryFee = Number(document.getElementById("apiBaseFee").value) || 8.00;
+      db.config.extraKmFee = Number(document.getElementById("apiExtraKm").value) || 0.90;
+      const _nightOn = document.getElementById("apiNightEnabled"); if (_nightOn) db.config.nightFeeEnabled = _nightOn.checked;
+      const _hour = (id, d) => { const e = document.getElementById(id); const n = e ? Math.floor(Number(e.value)) : NaN; return Number.isFinite(n) && n >= 0 && n <= 23 ? n : d; };
+      const _num = (id, d) => { const e = document.getElementById(id); const n = e ? Number(e.value) : NaN; return Number.isFinite(n) && n >= 0 ? n : d; };
+      db.config.nightFeeStartHour = _hour("apiNightStart", 22);
+      db.config.nightFeeEndHour = _hour("apiNightEnd", 6);
+      db.config.nightFeePercent = _num("apiNightPercent", 25);
+      db.config.nightFeeMinExtra = _num("apiNightMin", 2);
 
       db.config.aiProvider = document.getElementById("apiAiProvider").value;
       db.config.aiApiKey = document.getElementById("apiAiKey").value.trim();
@@ -6575,7 +6936,7 @@ Cheddar | 3,00"></textarea>
                 <div style="margin-top:4px;color:#555;"><b>Itens:</b> ${(o.items || []).map(it => `${it.qty}x ${it.name}`).join(", ")}</div>
                 
                 <div class="ord-actions">
-                  <div class="ord-status">Status: <span class="status ${o.status === 'Despachado' ? 'warning' : (o.status === 'Entregue' || o.status === 'Em Preparo' ? '' : 'closed')}" style="font-size:12px;padding:3px 10px;">${o.status === 'Novo' || !o.status ? '🟡 Novo — aguardando aceite' : (o.status === 'Em Preparo' ? '👨‍🍳 Em preparo' : (o.status === 'Despachado' ? '🛵 Saiu para entrega' : (o.status === 'Recusado' ? '❌ Recusado' : '✅ Entregue')))}</span>${o.eta ? ` <small style="color:#666;">previsão ${o.eta}</small>` : ""}</div>
+                  <div class="ord-status">Status: <span class="status ${o.status === 'Despachado' ? 'warning' : (o.status === 'Entregue' || o.status === 'Em Preparo' ? '' : 'closed')}" style="font-size:12px;padding:3px 10px;">${r1StatusLabel(o)}</span>${o.status === 'Em Preparo' && o.readyAt ? ` <span class="r1-countdown" data-ready-countdown="${o.id}" title="Tempo até ficar pronto">${r1FmtCountdown(new Date(o.readyAt).getTime() - Date.now())}</span>` : (o.eta ? ` <small style="color:#666;">previsão ${o.eta}</small>` : "")}</div>
                   ${(!o.status || o.status === 'Novo') ? `
                     <div class="field" style="margin:0;"><label style="font-size:12px;">Tempo de preparo (o motoboy é chamado 10 min antes de ficar pronto)</label>
                       <select id="eta_${o.id}">${[15,20,30,40,50,60].map(t => `<option value="${t}" ${t===30?'selected':''}>${t} minutos de preparo</option>`).join("")}</select></div>
@@ -6583,7 +6944,7 @@ Cheddar | 3,00"></textarea>
                   : (o.status === 'Em Preparo' ? (o.delivery === 'R1' ? r1CallButtons(o, isCentral)
                     : (o.delivery === 'Balcão' ? `<div class="ord-row"><button class="btn green" onclick="updateOrderStatus('${o.id}', 'Entregue', ${isCentral})">✓ Pronto e retirado</button></div>`
                     : `<div class="ord-row"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Saiu para entrega</button></div>`))
-                  : (o.status === 'Despachado' ? `<div class="ord-row"><button class="btn green" onclick="updateOrderStatus('${o.id}', 'Entregue', ${isCentral})">✓ Marcar como entregue</button></div>`
+                  : (o.status === 'Despachado' ? (o.delivery === 'R1' && o.motoboyId ? `<p class="hint">🛵 Saiu para entrega com ${escHtml(o.motoboyName || 'o motoboy')} — aguardando ele confirmar a entrega ao cliente.</p><div class="ord-row"><button class="btn outline" onclick="updateOrderStatus('${o.id}', 'Entregue', ${isCentral})">Marcar como entregue (só se já entregou)</button></div>` : `<div class="ord-row"><button class="btn green" onclick="updateOrderStatus('${o.id}', 'Entregue', ${isCentral})">✓ Marcar como entregue</button></div>`)
                   : (o.status === 'Recusado' ? `<div class="ord-done" style="background:#fdecea;color:#b3261e;">❌ Pedido recusado${o.rejectReason ? ': ' + o.rejectReason : ''}</div>` : `<div class="ord-done">✅ Pedido concluído</div>`)))}
                   <div class="ord-row ${o.delivery === 'Balcão' ? 'c2' : 'c3'}">
                     ${o.delivery === 'Balcão' ? '' : `<button class="btn dark" onclick="openClientTracking('${o.id}')">📍 Mapa</button>`}
@@ -6884,9 +7245,37 @@ Cheddar | 3,00"></textarea>
       } catch (e) { console.warn("FCM:", e); return null; }
     }
 
+    /* ===== v13: status claros + relógio de preparo ===== */
+    function r1StatusLabel(o) {
+      if (!o || !o.status || o.status === "Novo") return "🟡 Novo — aguardando aceite da loja";
+      if (o.status === "Em Preparo") {
+        if (o.motoboyId) return "✅ Motoboy aceitou — a caminho da loja";
+        if (o.motoboyCalledAt) return "🔔 Motoboy chamado — aguardando aceitar";
+        return "👨‍🍳 Em preparo";
+      }
+      if (o.status === "Despachado") return "🛵 Saiu para entrega";
+      if (o.status === "Entregue") return "✅ Entregue";
+      if (o.status === "Recusado") return "❌ Recusado";
+      return o.status;
+    }
+    function r1FmtCountdown(ms) {
+      if (!isFinite(ms)) return "--:--";
+      if (ms <= 0) return "⏰ Pronto!";
+      const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60;
+      return "⏱️ " + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+    setInterval(() => {
+      document.querySelectorAll("[data-ready-countdown]").forEach(el => {
+        const o = (db.orders || []).find(x => String(x.id) === String(el.dataset.readyCountdown));
+        if (!o || !o.readyAt) return;
+        const ms = new Date(o.readyAt).getTime() - Date.now();
+        el.textContent = r1FmtCountdown(ms);
+        el.classList.toggle("done", ms <= 0);
+      });
+    }, 1000);
     function r1CallButtons(o, isCentral) {
-      if (o.motoboyId) return `<div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn outline" disabled>✅ Motoboy a caminho</button></div>`;
-      if (o.motoboyCalledAt) return `<div class="ord-row c2"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Despachar</button><button class="btn green" onclick="shareOrderToMotoboysGroup('${o.id}')">📢 Reforçar no grupo WhatsApp</button></div><p class="hint">🔔 Motoboys chamados ${o.calledEarly ? '(adiantado pelo lojista) ' : ''}— aguardando um aceitar.</p>`;
+      if (o.motoboyId) return `<p class="hint" style="background:#e8f7ee;border:1px solid #9fd8b4;border-radius:10px;padding:8px;">✅ <b>${escHtml(o.motoboyName || "Motoboy")}</b> aceitou a corrida e está a caminho da loja. Quando entregar o pedido na mão dele, toque abaixo — aí sim vira <b>saiu para entrega</b> (ainda não é entregue).</p><div class="ord-row"><button class="btn warning" onclick="updateOrderStatus('${o.id}', 'Despachado', ${isCentral})">🛵 Entreguei ao motoboy — saiu para entrega</button></div>`;
+      if (o.motoboyCalledAt) return `<p class="hint">🔔 Motoboys chamados ${o.calledEarly ? '(adiantado pelo lojista) ' : ''}— aguardando um aceitar. O despacho só libera depois que um motoboy aceitar.</p><div class="ord-row c2"><button class="btn outline" disabled>⏳ Aguardando motoboy aceitar</button><button class="btn green" onclick="shareOrderToMotoboysGroup('${o.id}')">📢 Reforçar no grupo WhatsApp</button></div>`;
       const callAt = o.callMotoboyAt ? new Date(o.callMotoboyAt).getTime() : 0;
       const mins = Math.ceil((callAt - Date.now())/60000);
       if (callAt && mins > 0) return `<p class="hint" style="background:#fff8e6;border:1px solid #f0d48a;border-radius:10px;padding:8px;">👨‍🍳 Pedido em preparo (${o.prepMinutes || ''} min). O botão de chamar o motoboy fica <b>travado de propósito</b> e destrava sozinho <b>10 min antes de ficar pronto</b>, pra ele não chegar e ficar esperando na porta. Se ficar pronto antes, use o botão verde abaixo.</p><div class="ord-row"><button class="btn outline" disabled>🔒 Chamar motoboy em <span data-call-countdown="${o.id}">${mins}</span> min</button></div><div class="ord-row"><button class="btn green" onclick="r1CallMotoboy('${o.id}', true, ${isCentral})">✅ Pedido já ficou pronto — chamar agora</button></div>`;
@@ -6944,12 +7333,16 @@ Cheddar | 3,00"></textarea>
     }, 20000);
     function updateOrderStatus(orderId, newStatus, isCentral) {
       const o = (db.orders || []).find(x => x.id === orderId);
-      if (o) {
-        o.status = newStatus;
-        save();
-        renderReportsManager(document.getElementById("adminBody"), isCentral);
-        toast(`Status atualizado para: ${newStatus}`);
+      if (!o) return;
+      if (newStatus === "Despachado" && o.delivery === "R1" && !o.motoboyId) {
+        return toast("⏳ Ainda não dá para despachar: nenhum motoboy aceitou a corrida. Chame o motoboy e aguarde o aceite.");
       }
+      o.status = newStatus;
+      if (newStatus === "Despachado") o.dispatchedAt = new Date().toISOString();
+      if (newStatus === "Entregue") o.deliveredAt = new Date().toISOString();
+      save();
+      renderReportsManager(document.getElementById("adminBody"), isCentral);
+      toast("Status: " + r1StatusLabel(o));
     }
 
     function storeAcceptOrder(orderId, isCentral) {
@@ -7094,8 +7487,9 @@ Cheddar | 3,00"></textarea>
             <div class="field">
               <label>Modelo de Frete da Loja</label>
               <select id="editDeliveryType">
-                <option value="fixed" ${p.deliveryType === 'fixed' ? 'selected' : ''}>Taxa Fixa Padrão</option>
-                <option value="dynamic" ${p.deliveryType === 'dynamic' ? 'selected' : ''}>Cálculo por Km / Perímetro (Mapbox/GPS)</option>
+                <option value="fixed" ${(!p.deliveryType || p.deliveryType === 'fixed') ? 'selected' : ''}>Taxa fixa (mínimo da plataforma)</option>
+                <option value="dynamic" ${p.deliveryType === 'dynamic' ? 'selected' : ''}>Por km automático (mín. R$ 8 até 4 km + km extra)</option>
+                <option value="free" ${p.deliveryType === 'free' ? 'selected' : ''}>Entrega grátis (promoção — a loja paga a corrida)</option>
               </select>
             </div>
 
@@ -7185,8 +7579,8 @@ Cheddar | 3,00"></textarea>
               <input value="${p.address}" id="editAddress">
             </div>
             <div class="field">
-              <label>Taxa de entrega padrão</label>
-              <input value="${p.delivery || 'R$ 7,00'}" id="editDelivery">
+              <label>Taxa de entrega fixa (R$) — mínimo da plataforma</label><small class="hint">Vale no modo taxa fixa. Abaixo do mínimo não salva. No modo grátis, quem paga a corrida do motoboy é a loja — e de madrugada (22h às 5h59) a corrida tem adicional noturno automático, então custa mais para a loja.</small>
+              <input value="${p.delivery || 'R$ 8,00'}" id="editDelivery">
             </div>
             <div class="field">
               <label>Tempo estimado</label>
@@ -7208,6 +7602,11 @@ Cheddar | 3,00"></textarea>
     function saveStoreData() {
       const p = getTargetPartner();
       if (!p) return;
+      const _dtype = document.getElementById("editDeliveryType").value;
+      const _dfee = r1ParseMoney(document.getElementById("editDelivery").value);
+      if (_dtype === "fixed" && (!Number.isFinite(_dfee) || _dfee < r1DeliveryRule().minFee)) {
+        return toast("⚠️ Taxa fixa abaixo do mínimo da plataforma (" + money(r1DeliveryRule().minFee) + "). Ajuste o valor ou use entrega grátis em promoção.");
+      }
       p.name = document.getElementById("editStoreName").value.trim();
       p.owner = document.getElementById("editStoreOwner").value.trim();
       p.document = document.getElementById("editStoreDoc").value.trim();
@@ -7219,7 +7618,7 @@ Cheddar | 3,00"></textarea>
       p.pixType = document.getElementById("editPixType").value;
       p.pixKey = document.getElementById("editPixKey").value.trim();
       p.address = document.getElementById("editAddress").value.trim();
-      p.delivery = document.getElementById("editDelivery").value.trim();
+      p.delivery = _dtype === "free" ? "Entrega grátis" : (_dtype === "dynamic" ? "Por km (mín. " + money(r1DeliveryRule().minFee) + ")" : money(_dfee));
       p.time = document.getElementById("editTime").value.trim();
       p.logo = document.getElementById("editStoreLogo").value.trim() || p.logo || "";
       p.open = document.getElementById("editOpen").value === "true";
