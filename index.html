@@ -1611,6 +1611,48 @@ img{max-width:100%}
 .catalog-cover .cover-media .r1-img-fallback{height:100%}
 .prod-media img,.store-mini .img img{object-fit:cover;object-position:center}
 </style>
+
+<style>
+/* v22: logo QUADRADINHA igual ícone de app (pedido dele) */
+.logo{width:48px;height:48px;border-radius:12px;background:#0d0f12;overflow:hidden;padding:0;box-sizing:border-box;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.logo img,.logo img.r1-art,.logo img.custom-logo{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center;background:transparent!important;padding:0!important;transform:none!important;display:block}
+.r1-footer-brand img,.r1-footer-brand img.r1-art{width:56px;height:56px;object-fit:cover;object-position:center;border-radius:14px;background:#0d0f12;padding:0;margin:0;box-sizing:border-box}
+@media (max-width:420px){.logo{width:44px;height:44px;border-radius:11px}}
+/* v22: animação visível, fases */
+.r1-send-btn.is-sending .r1-send-label{opacity:1;place-items:start end;padding:10px 18px 0 0;font-size:15px}
+.r1-send-btn.is-sending .r1-send-moto{animation-duration:2.6s}
+.r1-send-btn.is-sending .r1-send-beam,.r1-send-btn.is-sending .r1-send-lines,.r1-send-btn.is-sending .r1-send-smoke{animation-duration:2.6s}
+@keyframes r1PkgDrop{0%{opacity:0;transform:translateY(-40px)}55%{opacity:1;transform:translateY(2px)}75%{opacity:1;transform:translateY(8px) scale(.75)}100%{opacity:0;transform:translateY(12px) scale(.6)}}
+</style>
+
+<style>
+/* v22 ajuste: motinha VISIVEL parada no botao + arte de loja inteira sem corte */
+.r1-send-moto{left:5%;bottom:18px;width:132px;opacity:1;transform:translateX(0);animation:r1MotoIdle .22s ease-in-out infinite alternate}
+.r1-send-label{left:138px;right:10px;padding-bottom:14px}
+.r1-send-pkg{left:calc(5% + 6px);bottom:80px}
+.r1-send-beam{left:calc(5% + 122px)}
+.r1-send-smoke{left:calc(5% + 2px)}
+.r1-send-btn.is-sending .r1-send-label{left:0;right:0;padding:10px 18px 0 0}
+.r1-send-btn.is-done .r1-send-label{left:0;right:0;padding:0}
+.r1-send-btn.is-done .r1-send-moto{opacity:0;animation:none}
+.r1-send-btn.is-error .r1-send-label{left:138px;right:0;padding:0 18px 14px 0}
+@keyframes r1MotoIdle{from{transform:translateY(0)}to{transform:translateY(-1px)}}
+@keyframes r1MotoGo{0%{opacity:1;transform:translateX(0)}22%{transform:translate(1px,-1px)}36%{transform:translate(-1px,0)}50%{transform:translate(1px,-1px)}62%{transform:translateX(8px)}100%{opacity:1;transform:translateX(52vw)}}
+@media (max-width:420px){.r1-send-moto{width:116px;left:4%}.r1-send-label{left:122px;font-size:18px}.r1-send-btn.is-error .r1-send-label{left:122px}.r1-send-pkg{left:calc(4% + 4px);bottom:74px}.r1-send-beam{left:calc(4% + 106px)}}
+@media (prefers-reduced-motion:reduce){.r1-send-moto{animation:none}}
+/* Cards/oferta/capa/produto: arte com texto/telefone NUNCA corta - contain inteiro sobre fundo desfocado */
+.store-card.opa .opa-img .opa-main,.store-card.opa .opa-img.fill-mode .opa-main{object-fit:contain!important;object-position:center}
+#promos .promo-img{background:#14161a}
+#promos .promo-img img{object-fit:contain!important;object-position:center}
+.catalog-cover .cover-media.has-banner{background:#14161a}
+.catalog-cover .cover-media.has-banner img{object-fit:contain!important;object-position:center}
+.prod-media img,.store-mini .img img,.r1-pinned img{object-fit:contain!important;object-position:center;background:#f4f5f7}
+/* v22 FINAL: logo do topo EXATAMENTE quadrada, sem esticar, sem borda branca */
+#headerAppLogo.logo{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;min-height:48px!important;max-height:48px!important;aspect-ratio:1/1!important;flex:0 0 48px!important;border:0!important;border-radius:12px!important;background:#0d0f12!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;box-shadow:none!important}
+#headerAppLogo.logo img{width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;min-height:48px!important;max-height:48px!important;aspect-ratio:1/1!important;object-fit:cover!important;object-position:center!important;border:0!important;padding:0!important;margin:0!important;background:#0d0f12!important;transform:none!important;display:block!important}
+.r1-footer-brand img{width:56px!important;height:56px!important;aspect-ratio:1/1!important;object-fit:cover!important;border:0!important;padding:0!important}
+@media (max-width:420px){#headerAppLogo.logo{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;min-height:44px!important;max-height:44px!important;flex-basis:44px!important;border-radius:11px!important}#headerAppLogo.logo img{width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;min-height:44px!important;max-height:44px!important}}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -1628,7 +1670,7 @@ img{max-width:100%}
     <header class="top">
       <div class="topline">
         <div class="brand">
-          <div class="logo" id="headerAppLogo" onclick="handleSecretLogoClick()" title="R1"><img class="r1-art" src="./r1-logo.png" alt="R1" onerror="this.style.display='none'"></div>
+          <div class="logo" id="headerAppLogo" onclick="handleSecretLogoClick()" title="R1"><img class="r1-art" width="48" height="48" src="./r1-logo-quadrada.png" alt="R1" onerror="this.style.display='none'"></div>
           <div>
             <h1 id="headerAppTitle">R1 SHOP</h1>
             <small id="headerAppSubtitle">Marketplace Oficial</small>
@@ -1769,7 +1811,7 @@ img{max-width:100%}
     </section>
 
     <footer class="r1-footer">
-      <div class="r1-footer-brand"><img class="r1-art" src="./r1-logo.png" alt="R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
+      <div class="r1-footer-brand"><img class="r1-art" src="./r1-logo-quadrada.png" alt="R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
       <div class="r1-footer-links">
         <button type="button" onclick="openModal('partnerModal')">Quero ser Parceiro</button>
         <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
@@ -3214,8 +3256,9 @@ img{max-width:100%}
       document.getElementById("headerAppTitle").textContent = c.appName || "R1 SHOP";
       document.getElementById("headerAppSubtitle").textContent = c.appSubtitle || "Marketplace Oficial";
       const logoEl = document.getElementById("headerAppLogo");
-      const customLogo = (typeof c.appLogo === "string" && (c.appLogo.startsWith("https://") || c.appLogo.startsWith("data:image/") || c.appLogo.startsWith("blob:")) && !c.appLogo.includes("photo-1541781774459")) ? c.appLogo : "";
-      logoEl.innerHTML = `<img class="${customLogo ? 'custom-logo' : 'r1-art'}" src="${escHtml(customLogo || "./r1-logo.png")}" alt="R1" onerror="this.onerror=null;this.className='r1-art';this.src='./r1-logo.png';">`;
+      // v22: topo sempre com a arte R1 recortada e bonita (igual splash).
+      // A logomarca customizada quadrada/fundo branco ficava cortada com branco sobrando.
+      logoEl.innerHTML = `<img class="r1-art" src="./r1-logo-quadrada.png" alt="R1" onerror="this.onerror=null;this.src='./r1-logo.png';">`;
     }
 
     function r1ValidImg(src){
@@ -3270,7 +3313,8 @@ img{max-width:100%}
       try{
         const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth/img.naturalHeight : 0;
         const box = img.closest(".opa-img");
-        if(box) box.classList.toggle("fill-mode", r >= 1.35);
+        // v22 ajuste: na duvida contain - arte de loja tem texto/telefone e nao pode fatiar laterais.
+        if(box) box.classList.remove("fill-mode");
       }catch(e){}
     }
     function r1OpaImg(p){
@@ -4817,20 +4861,15 @@ img{max-width:100%}
 
       const whatsappUrl = `https://wa.me/${storePhoneClean}?text=${encodeURIComponent(fullMessageText)}`;
 
-      // v18: animação primeiro, envio depois.
-      // 1) Reserva a janela AGORA, ainda dentro do clique, para o navegador
-      //    não bloquear a abertura do WhatsApp depois da animação.
-      //    (sem "noopener" aqui: com ele alguns navegadores retornam null)
+      // v22: animação VISÍVEL primeiro, WhatsApp depois.
+      // NÃO reservar janela: no Android/PWA o window.open("", "_blank") abre
+      // aba/app em primeiro plano na hora e rouba a tela antes da animação
+      // (era por isso que ia direto pro WhatsApp sem ver a motinha).
       r1SendingOrder = true;
-      let whatsappWindow = null;
-      try { whatsappWindow = window.open("", "_blank"); } catch (e) { whatsappWindow = null; }
-      if (whatsappWindow) {
-        try { whatsappWindow.opener = null; } catch (e) {}
-        try {
-          whatsappWindow.document.write("<title>Preparando seu pedido...</title><body style=\"font-family:sans-serif;background:#0c0c0e;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center\"><div><div style=\"font-size:44px\">\uD83C\uDFCD\uFE0F</div><p>Preparando seu pedido...</p></div></body>");
-          whatsappWindow.document.close();
-        } catch (e) {}
-      }
+      const r1BtnEl = document.getElementById("r1SendBtn");
+      if (r1BtnEl && r1BtnEl.scrollIntoView) { try { r1BtnEl.scrollIntoView({block:"center", behavior:"smooth"}); } catch(e){} }
+      const r1OldFb = document.getElementById("r1WhatsFallback");
+      if (r1OldFb) r1OldFb.style.display = "none";
 
       // Salvar uma única vez (anti-duplo-clique via r1SendingOrder + esta trava)
       let r1OrderSaved = false;
@@ -4849,32 +4888,27 @@ img{max-width:100%}
         document.getElementById("changeResult").textContent = "";
       };
 
-      // 2) Animação completa e visível: pacote cai no baú, motor ligado,
-      //    farol acende, moto sai, "Pedido enviado!".
+      // 2) Animação completa e visível na tela do app (~2,6s):
+      //    pacote cai no baú, motor ligado, farol acende, moto sai.
       const r1Reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      r1OrderBtnState("is-sending", "Enviando pedido...");
+      r1OrderBtnState("is-sending", "Preparando seu pedido...");
       setTimeout(() => {
         r1OrderBtnState("is-done", "✅ Pedido enviado!");
         setTimeout(() => {
-          // 3) Só agora navega a janela reservada para o WhatsApp do lojista.
-          if (whatsappWindow && !whatsappWindow.closed) {
-            try { whatsappWindow.location.href = whatsappUrl; } catch (e) { whatsappWindow = null; }
-          } else {
-            whatsappWindow = null;
-          }
-          // 4) Salva o pedido uma única vez e abre o rastreio.
+          // 3) Salva uma única vez e SÓ AGORA tenta abrir o WhatsApp.
           r1SaveOrderOnce();
           r1SendingOrder = false;
           toast("✅ Pedido gerado com sucesso!");
+          let whatsappWindow = null;
+          try { whatsappWindow = window.open(whatsappUrl, "_blank", "noopener,noreferrer"); } catch (e) { whatsappWindow = null; }
           if (whatsappWindow) {
             r1OrderBtnState("", "Finalizar pedido");
             closeModal("cartModal");
             closeModal("catalogModal");
             openClientTracking(id);
           } else {
-            // Fallback (popup bloqueado ou janela fechada durante a animação,
-            // comum em PWA instalado): botão de toque do usuário abre o
-            // WhatsApp sem bloqueio. O pedido já está salvo.
+            // Navegador segurou a abertura automática (comum fora do clique):
+            // botão verde grande — o toque do cliente nunca é bloqueado.
             r1OrderBtnState("", "Finalizar pedido");
             let fb = document.getElementById("r1WhatsFallback");
             if (!fb) {
@@ -4882,17 +4916,18 @@ img{max-width:100%}
               fb.id = "r1WhatsFallback";
               fb.target = "_blank";
               fb.rel = "noopener noreferrer";
-              fb.style.cssText = "display:block;text-align:center;background:#16a34a;color:#fff;font-weight:800;padding:16px;border-radius:999px;margin:10px 0;text-decoration:none";
+              fb.style.cssText = "display:block;text-align:center;background:#16a34a;color:#fff;font-weight:900;font-size:17px;padding:18px;border-radius:999px;margin:10px 0;text-decoration:none;box-shadow:0 8px 24px rgba(22,163,74,.4)";
               const btn = document.getElementById("r1SendBtn");
               if (btn && btn.parentNode) btn.parentNode.insertBefore(fb, btn.nextSibling);
             }
             fb.href = whatsappUrl;
-            fb.textContent = "📲 Abrir WhatsApp e enviar o pedido";
+            fb.textContent = "📲 Enviar pedido no WhatsApp";
             fb.style.display = "block";
-            toast("Toque no botão verde para abrir o WhatsApp e enviar.");
+            if (fb.scrollIntoView) { try { fb.scrollIntoView({block:"center", behavior:"smooth"}); } catch(e){} }
+            toast("Toque no botão verde para enviar no WhatsApp.");
           }
-        }, r1Reduced ? 150 : 500);
-      }, r1Reduced ? 250 : 2050);
+        }, r1Reduced ? 150 : 600);
+      }, r1Reduced ? 250 : 2600);
     }
 
     function openClientTracking(orderId) {
