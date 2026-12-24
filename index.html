@@ -1738,6 +1738,29 @@ table{display:block;max-width:100%;overflow-x:auto}
 pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
 
 
+
+/* ===== v24: rodape profissional leve aprovado, sem remover nenhum item ===== */
+.r1-footer{margin:26px 0 0!important;padding:24px 20px 22px!important;border:0!important;border-top:3px solid #d9233e!important;border-radius:0!important;background:#fff!important;color:#171a20!important;text-align:left!important;box-shadow:none!important;max-width:100%;box-sizing:border-box}
+.r1-footer-brand{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;min-width:0}
+.r1-footer-brand img,.r1-footer-brand img.r1-art{width:54px!important;height:54px!important;min-width:54px;aspect-ratio:1/1!important;object-fit:cover!important;object-position:center;border:0!important;border-radius:14px;background:#0d0f12;padding:0!important;margin:0!important;box-sizing:border-box;flex:0 0 auto}
+.r1-footer-brand b{display:block;font-size:19px!important;line-height:1.15;letter-spacing:.01em;color:#171a20}
+.r1-footer-brand small{display:block;margin-top:3px;color:#5b6270!important;font-size:14.5px!important;line-height:1.35}
+.r1-footer-partner{margin-top:20px;width:100%;min-height:52px;border:0;border-radius:14px;background:#d9233e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px;box-sizing:border-box}
+.r1-footer-partner:hover{background:#c51f37}.r1-footer-partner:active{background:#b91c32}
+.r1-footer-partner svg{width:21px;height:21px;flex:0 0 auto;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.r1-footer-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.r1-footer-links button{min-width:0;min-height:54px;border:1px solid #e0e4ea;background:#f7f8fa;color:#242933;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;line-height:1.2;overflow-wrap:break-word}
+.r1-footer-links button:hover{background:#eef0f4}.r1-footer-links button:active{background:#eceef2}
+.r1-footer-links svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:#d9233e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.r1-footer-copy{display:block;margin-top:20px;padding-top:16px;border-top:1px solid #e6e9ee;text-align:center;color:#6a7280!important;font-size:13px!important;line-height:1.5}
+.r1-footer-copy b{color:#3c434f}
+@media (min-width:760px){
+ .r1-footer{padding:30px 34px 26px!important}
+ .r1-footer-grid{display:flex;align-items:center;justify-content:space-between;gap:28px}
+ .r1-footer-partner{width:auto;margin-top:0;padding:12px 26px;white-space:nowrap}
+ .r1-footer-links{max-width:520px;margin:18px auto 0}
+}
+@media (max-width:360px){.r1-footer{padding-left:14px!important;padding-right:14px!important}.r1-footer-brand b{font-size:17px!important}.r1-footer-links button{font-size:13px}}
 </style></head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -1896,14 +1919,16 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     </section>
 
     <footer class="r1-footer">
-      <div class="r1-footer-brand"><img class="r1-art" src="./r1-logo-quadrada.png" alt="R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
-      <div class="r1-footer-links">
-        <button type="button" onclick="openModal('partnerModal')">Quero ser Parceiro</button>
-        <button type="button" onclick="openModal('termsModal')">Termos de Uso</button>
-        <button type="button" onclick="openModal('privacyModal')">Privacidade</button>
-        <button type="button" onclick="sharePlatform()">Compartilhar</button>
+      <div class="r1-footer-grid">
+        <div class="r1-footer-brand"><img class="r1-art" src="./r1-logo-quadrada.png" alt="Logo R1" loading="lazy" onerror="this.style.display='none'"><div><b>R1 SHOP DELIVERY</b><small>Peça local. Receba rápido.</small></div></div>
+        <button class="r1-footer-partner" type="button" onclick="openModal('partnerModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 5.6 4h12.8L20 10.5"/><path d="M4 10.5V20h16v-9.5"/><path d="M9.5 20v-5h5v5"/><path d="M4 10.5a2.6 2.6 0 0 0 5.2 0 2.7 2.7 0 0 0 5.6 0 2.6 2.6 0 0 0 5.2 0"/></svg>Quero ser Parceiro</button>
       </div>
-      <small class="r1-footer-copy">© <span id="r1FooterYear">2026</span> R1 SHOP DELIVERY · Marketplace local da Equipe R1</small>
+      <div class="r1-footer-links">
+        <button type="button" onclick="openModal('termsModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Termos de Uso</button>
+        <button type="button" onclick="openModal('privacyModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8.4-7 10-4-1.6-7-5-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg>Privacidade</button>
+        <button type="button" onclick="sharePlatform()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.3 10.8 6.9-4M8.3 13.2l6.9 4"/></svg>Compartilhar</button>
+      </div>
+      <small class="r1-footer-copy">© <span id="r1FooterYear">2026</span> <b>R1 SHOP DELIVERY</b><br>Marketplace local da Equipe R1</small>
     </footer>
 
     <button id="fab" class="fab hidden" onclick="openCart()">
