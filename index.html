@@ -2885,7 +2885,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const put = (col, id, data) => jobs.push(fsDb.collection(col).doc(String(id)).set(data).catch(e => console.warn("Erro ao gravar", col, id, e && e.code)));
       const del = (col, id) => jobs.push(fsDb.collection(col).doc(String(id)).delete().catch(e => console.warn("Erro ao apagar", col, id, e && e.code)));
 
-      if (role === "central" || role === "store") {
+      if ((role === "central" || role === "store") && r1GuardMainData()) {
         jobs.push(fsDb.collection("marketplace").doc("main_data").set(v2PublicDb()).catch(e => console.warn("Erro main_data", e && e.code)));
       }
 
@@ -3221,6 +3221,102 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const box = document.getElementById("aiMsgs"); if (box) box.scrollTop = box.scrollHeight;
     }
 
+
+    /* ===== TRAVA ANTI-SEED (v25): nunca sobrescrever a vitrine da nuvem com exemplo ===== */
+    let r1CloudLoaded = false;
+    let r1CloudPartnerCount = null;
+    let r1AllowShrinkOnce = false;
+    function r1IsSeedDb(d) {
+      const ps = (d && d.partners) || [];
+      return ps.length === 1 && String(ps[0].name || "") === "Pudim da Claudinha";
+    }
+    function r1IsLoggedIn() { return !!(adminMode || loggedPartnerId || loggedMotoboyId || (V2 && V2.uid)); }
+    function r1GuardMainData() {
+      if (r1IsSeedDb(db)) { console.warn("Trava v25: banco de exemplo nao grava na nuvem."); return false; }
+      if (!r1CloudLoaded) { console.warn("Trava v25: nuvem ainda nao carregou, gravacao aguardando."); return false; }
+      const n = (db.partners || []).length;
+      if (r1CloudPartnerCount != null && n < r1CloudPartnerCount && !r1AllowShrinkOnce) {
+        if (adminMode === "central") {
+          if (!confirm("Atencao: a nuvem tem " + r1CloudPartnerCount + " lojas e este aparelho tem " + n + ". Gravar mesmo assim e apagar as que faltam?")) return false;
+          r1AllowShrinkOnce = true;
+        } else {
+          console.warn("Trava v25: aparelho com menos lojas que a nuvem nao grava a vitrine.");
+          return false;
+        }
+      }
+      return true;
+    }
+    function r1VisitorMergeSave() {
+      // Visitante sem login: nunca grava vitrine. So acrescenta pedido/cadastro/cliente na nuvem.
+      const ref = fsDb.collection("marketplace").doc("main_data");
+      const union = (cloudArr, localArr) => {
+        const out = Array.isArray(cloudArr) ? cloudArr.slice() : [];
+        const ids = new Set(out.map(x => String(x && (x.id != null ? x.id : (x.regId || "")))));
+        (localArr || []).forEach(x => { const id = String(x && (x.id != null ? x.id : (x.regId || ""))); if (id && !ids.has(id)) { out.push(x); ids.add(id); } });
+        return out;
+      };
+      return fsDb.runTransaction(async tx => {
+        const doc = await tx.get(ref);
+        if (!doc.exists || !doc.data()) return; // nuvem vazia: visitante nao cria vitrine
+        const cloud = doc.data();
+        cloud.orders = union(cloud.orders, db.orders);
+        cloud.clients = union(cloud.clients, db.clients);
+        cloud.pending = union(cloud.pending, db.pending);
+        cloud.pendingMotoboys = union(cloud.pendingMotoboys, db.pendingMotoboys);
+        (cloud.partners || []).forEach(cp => {
+          const lp = (db.partners || []).find(x => String(x.id) === String(cp.id));
+          if (lp && Array.isArray(lp.reviews)) {
+            const seen = new Set((cp.reviews || []).map(r => JSON.stringify(r)));
+            cp.reviews = (cp.reviews || []).concat(lp.reviews.filter(r => !seen.has(JSON.stringify(r))));
+          }
+        });
+        tx.set(ref, cloud);
+      }).catch(e => console.warn("Visitante: gravacao segura falhou", e && e.code));
+    }
+
+    /* ===== RESTAURACAO DAS 9 LOJAS (v25) ===== */
+    const R1_RESTORE_PARTNERS = [
+      {id:9001,name:"Pastel & Cia",category:"Alimentação",profileType:"cardapio",kind:"lanchonete",address:"",whatsapp:"",categories:[{name:"HOT DOG",products:[{id:"r9001p1",name:"Hot Dog Simples",desc:"",price:15,isPromo:true,image:"",paused:false}]}]},
+      {id:9002,name:"Motoboy Particular",category:"Serviços",profileType:"perfil",kind:"servicos",address:"",whatsapp:"",categories:[]},
+      {id:9003,name:"Pastel Quentinho da Hora",category:"Alimentação",profileType:"cardapio",kind:"lanchonete",address:"",whatsapp:"",categories:[]},
+      {id:9004,name:"Motoboy Express",category:"Serviços",profileType:"perfil",kind:"servicos",address:"",whatsapp:"",categories:[]},
+      {id:9005,name:"Delícias da Gaby",category:"Alimentação",profileType:"cardapio",kind:"",address:"",whatsapp:"",categories:[]},
+      {id:9006,name:"Almoço Mineiro",category:"Alimentação",profileType:"perfil",kind:"restaurante",address:"R. Vivaldo Teixeira de Carvalho, 141",whatsapp:"",categories:[]},
+      {id:9007,name:"Advocacia & Consultoria Jurídica",category:"Escritório de Advocacia",profileType:"perfil",kind:"advocacia",address:"R. Floriano Peixoto, 777",whatsapp:"",categories:[]},
+      {id:9008,name:"Silverius Store",category:"Loja",profileType:"catalogo",kind:"loja",address:"",whatsapp:"5518998165086",categories:[]},
+      {id:9009,name:"Mensageira da Mata",category:"Serviços",profileType:"perfil",kind:"servicos",address:"",whatsapp:"",categories:[]}
+    ];
+    function r1RestoreStores() {
+      if (adminMode !== "central") return toast("Somente a Central pode restaurar as lojas.");
+      const existing = new Set((db.partners || []).map(x => String(x.name || "").toLowerCase()));
+      const missing = R1_RESTORE_PARTNERS.filter(x => !existing.has(x.name.toLowerCase()));
+      if (!missing.length) return toast("As 9 lojas ja estao na vitrine. Nada a restaurar.");
+      if (!confirm("Restaurar " + missing.length + " lojas na vitrine? Os dados atuais nao serao apagados. WhatsApp, endereco, foto e cardapio que faltam voce completa depois em Parceiros & Planos.")) return;
+      missing.forEach(x => {
+        db.partners.push(Object.assign({
+          owner:"",document:"",username:"",pixType:"Celular",pixKey:x.whatsapp || "",
+          lat:-22.6580,lng:-50.4180,cityId:"assis-sp",plan:"fundador",monthlyFee:49.90,
+          deliveryType:"fixed",status:"approved",paymentStatus:"paid",open:true,blocked:false,
+          delivery:"R$ 8,00",time:"25 - 40 min",minOrder:0,
+          socials:{instagram:"",facebook:"",youtube:""},acceptedPayments:["Pix","Dinheiro"],
+          logo:"",banner:"",statuses:[],reviews:[]
+        }, JSON.parse(JSON.stringify(x))));
+      });
+      // Remove a loja de exemplo se ela estiver sozinha na vitrine
+      if ((db.partners || []).length > missing.length) {
+        db.partners = db.partners.filter(x => String(x.name || "") !== "Pudim da Claudinha");
+      }
+      if (!db.config.cities.some(c => c.id === "paraguacu-paulista-sp")) {
+        db.config.cities.push({id:"paraguacu-paulista-sp",name:"Paraguaçu Paulista",uf:"SP",status:"active"});
+      }
+      if (db.config.appSubtitle === "Marketplace Oficial") db.config.appSubtitle = "DELIVERY";
+      r1AllowShrinkOnce = true;
+      save();
+      renderHome();
+      centralTab("Visão geral");
+      toast("Lojas restauradas: " + missing.length + ". Agora baixe o backup dos dados.");
+    }
+
     async function save() {
       try { const sz = JSON.stringify(db).length; if (sz > 900000) toast("⚠️ Banco quase cheio (" + Math.round(sz / 10486) + "% do limite). Reduza imagens ou vídeos."); } catch (e) {}
       ensureDbIntegrity();
@@ -3235,6 +3331,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }
 
       if (isFirebaseReady && fsDb) {
+        if (!r1IsLoggedIn()) { if (r1CloudLoaded && !r1IsSeedDb(db)) r1VisitorMergeSave(); return; }
+        if (!r1GuardMainData()) return;
         fsDb.collection("marketplace").doc("main_data").set(db)
           .then(() => {
             console.log("✅ Nuvem sincronizada!");
@@ -3263,6 +3361,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (isFirebaseReady && fsDb) {
         v2Init();
         fsDb.collection("marketplace").doc("main_data").onSnapshot((doc) => {
+          r1CloudLoaded = true;
+          r1CloudPartnerCount = (doc.exists && doc.data() && Array.isArray(doc.data().partners)) ? doc.data().partners.length : 0;
           if (doc.exists && doc.data() && doc.data().partners && doc.data().partners.length > 0) {
             if (V2.on) {
               const keep = { orders: db.orders, clients: db.clients, motoboys: db.motoboys, pending: db.pending, pendingMotoboys: db.pendingMotoboys };
@@ -3275,7 +3375,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
             renderHome();
           } else {
-            save();
+            console.warn("Trava v25: nuvem vazia, nenhuma gravacao automatica.");
           }
         }, (err) => {
           console.warn("Aviso Firestore:", err);
@@ -5464,9 +5564,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <h3>Central Administrativa R1</h3>
             <p class="hint">Gestão completa e modular de lojas, mapa de frota ao vivo, clientes, entregadores e relatórios financeiros auditados.</p>
             <button class="btn outline" style="margin-top:10px;" onclick="downloadBackup()">💾 Baixar backup dos dados</button>
+            <button class="btn" style="margin-top:10px;background:#d9233e;color:#fff;" onclick="r1RestoreStores()">Restaurar as 9 lojas</button>
+            <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v20 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v25 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
