@@ -428,9 +428,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    let r1CloudCount = null;
+    function r1SeedOnly(){ const ps=(db&&db.partners)||[]; return ps.length===1 && String(ps[0].name||'')==='Pudim da Claudinha'; }
     function saveDb() {
       try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
-      if (fsDb) {
+      if (fsDb && loggedMoto && !r1SeedOnly() && (r1CloudCount==null || (db.partners||[]).length>=r1CloudCount)) {
         const pub = JSON.parse(JSON.stringify(db));
         if (pub.config) delete pub.config.aiApiKey;
         (pub.partners || []).forEach(x => { delete x.pass; delete x.username; });
@@ -443,7 +445,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (fsDb) {
         fsDb.collection("marketplace").doc("main_data").onSnapshot(doc => {
           if (doc.exists && doc.data()) {
-            db = doc.data();
+            db = doc.data(); r1CloudCount = Array.isArray(db.partners) ? db.partners.length : 0;
             try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
             if (loggedMoto) renderCurrentTab();
           }
