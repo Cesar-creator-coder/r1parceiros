@@ -1984,6 +1984,16 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-size-card b{display:block;font-size:14px;line-height:1.3}
 .r1-size-card strong{display:block;margin:4px 0;color:#c71f38;font-size:17px;line-height:1.2;white-space:nowrap}
 .r1-size-card span{display:block;color:#5b6270;font-size:13px;line-height:1.4}
+.r1-img-page{display:grid;gap:12px}
+.r1-img-card{border:1px solid #e2e6ec;border-radius:16px;background:#fff;padding:14px;min-width:0}
+.r1-img-card h4{margin:0 0 4px;font-size:16px}
+.r1-img-card .r1-img-size{color:#c71f38;font-weight:900;font-size:15px}
+.r1-img-card .file-preview{height:130px;margin-top:8px}
+.r1-img-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.r1-img-actions .btn{width:auto;min-height:44px;padding:10px 14px}
+.r1-opt{display:inline-block;background:#eef6ee;color:#1d6b35;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800;margin-left:6px}
+@media(max-width:560px){.r1-img-actions .btn{flex:1 1 140px}}
+
 .file-preview{border-radius:14px;overflow:hidden;background:#f7f8fa}
 #adminTabs{padding:10px 2px 12px}
 #adminTabs .tab{min-height:50px;border-radius:14px;font-size:13.5px;padding:9px 12px}
@@ -2921,10 +2931,19 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </div>
         <div class="field">
           <label>Logo / Foto da Loja — 512 × 512 px, quadrada 1:1</label>
-          <small class="hint">Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar. Depois, no painel, você envia a capa horizontal (1200 × 500 px) que vira a foto grande do card.</small>
+          <small class="hint">Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar. Logo e capa são opcionais no cadastro e podem ser trocadas depois no painel, na página de imagens.</small>
           <input id="pLogoUrl" placeholder="Cole o link da imagem (https://...)" oninput="previewDirect('pLogoUrl', 'partnerPreview')">
-          <input type="file" accept="image/*" onchange="previewUpload(this, 'partnerPreview', 'pLogoUrl', 400)">
+          <input type="file" accept="image/*" onchange="previewUpload(this, 'partnerPreview', 'pLogoUrl', 512)">
           <div id="partnerPreview" class="file-preview">Prévia da Logo</div>
+          <button type="button" class="btn outline" style="margin-top:8px;" onclick="r1ClearImage('pLogoUrl','partnerPreview')">Remover logo</button>
+        </div>
+        <div class="field">
+          <label>Capa da loja (opcional) — 1200 × 500 px, horizontal 12:5</label>
+          <small class="hint">Foto grande do card e topo do cardápio. Pode deixar vazio e colocar depois no painel.</small>
+          <input id="pBannerUrl" placeholder="Cole o link da imagem (https://...)" oninput="previewDirect('pBannerUrl', 'partnerBannerPreview')">
+          <input type="file" accept="image/*" onchange="previewUpload(this, 'partnerBannerPreview', 'pBannerUrl', 1200, 0.72)">
+          <div id="partnerBannerPreview" class="file-preview">Prévia da Capa</div>
+          <button type="button" class="btn outline" style="margin-top:8px;" onclick="r1ClearImage('pBannerUrl','partnerBannerPreview')">Remover capa</button>
         </div>
         <button class="btn green" onclick="submitPartner()">Enviar cadastro para análise</button>
         <p class="hint">A Central R1 fará a aprovação no painel administrativo.</p>
@@ -3926,6 +3945,61 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           ${card("Status / vídeo","1080 × 1920 px","Vertical 9:16, celular em pé. Vídeo até 700 KB.")}
         </div>
       </details>`;
+    }
+
+    function r1ClearImage(inputId, previewId){
+      const i=document.getElementById(inputId); if(i) i.value="";
+      const p=document.getElementById(previewId); if(p) p.innerHTML="Sem imagem. Pode deixar vazio, é opcional.";
+      toast("Imagem removida deste campo. Salve para confirmar.");
+    }
+    function r1ImgFieldHtml(o){
+      const val=escHtml(o.value||"");
+      const prev=o.value?`<img src="${val}" alt="Prévia" onerror="this.parentElement.textContent='Imagem não carregou'">`:"Sem imagem. Pode deixar vazio, é opcional.";
+      return `<div class="r1-img-card">
+        <h4>${o.title}<span class="r1-opt">Opcional</span></h4>
+        <div class="r1-img-size">${o.size}</div>
+        <small class="hint">${o.desc}</small>
+        <div class="field" style="margin-top:10px;"><label>Colar link da imagem</label>
+        <input id="${o.id}" value="${val}" placeholder="https://exemplo.com/imagem.jpg" oninput="previewDirect('${o.id}', '${o.preview}')"></div>
+        <div class="field"><label>Ou subir do celular</label>
+        <input type="file" accept="${o.accept||'image/*'}" onchange="previewUpload(this, '${o.preview}', '${o.id}', ${o.maxDim||800}, ${o.quality||0.72})">
+        <div id="${o.preview}" class="file-preview">${prev}</div></div>
+        <div class="r1-img-actions"><button type="button" class="btn outline" onclick="r1ClearImage('${o.id}','${o.preview}')">Remover imagem</button></div>
+      </div>`;
+    }
+    function r1ImagesPageHtml(p, ctx){
+      const pre = ctx==="central" ? "adminImg" : "imgPage";
+      const bannerCard = ctx==="central"
+        ? `<div class="r1-img-card"><h4>Banner da Central<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1200 × 450 px</div><small class="hint">Horizontal 8:3. Carrossel no topo da tela inicial. Subir do celular ou colar link, remover e trocar ficam na aba Banners Central, que continua igual.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="centralTab('Banners Central')">Abrir Banners Central</button></div></div>`
+        : `<div class="r1-img-card"><h4>Banner da Central<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1200 × 450 px</div><small class="hint">Horizontal 8:3. Este banner é da plataforma e quem coloca é a Central. Para divulgar sua loja, use a capa e o status aqui.</small></div>`;
+      const prodAction = ctx==="central" ? "centralTab('Produtos da Loja')" : "storeTab('Cardápio')";
+      const statusAction = ctx==="central" ? "centralTab('Status & Vídeos 9:16')" : "storeTab('Vídeos & Capa')";
+      return `<div class="r1-img-page">
+        ${r1ImgFieldHtml({title:"Logo / foto da loja",size:"512 × 512 px, quadrada 1:1",desc:"Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar.",id:pre+"Logo",preview:pre+"LogoPreview",value:p.logo||"",maxDim:512})}
+        ${r1ImgFieldHtml({title:"Capa da loja",size:"1200 × 500 px, horizontal 12:5",desc:"Foto grande do card na vitrine e topo do cardápio.",id:pre+"Banner",preview:pre+"BannerPreview",value:p.banner||"",maxDim:1200})}
+        ${bannerCard}
+        <div class="r1-img-card"><h4>Foto do produto<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">800 × 800 px, quadrada 1:1</div><small class="hint">Cada produto tem sua foto no cardápio, com subir do celular ou colar link, remover e trocar. Nada mudou lá.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="${prodAction}">Abrir produtos</button></div></div>
+        <div class="r1-img-card"><h4>Status / vídeo<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1080 × 1920 px, vertical 9:16</div><small class="hint">Celular em pé, vídeo até 700 KB. Não precisa colocar para salvar o resto: status vazio nunca barra. Publicar, remover e trocar ficam na aba de status, que continua igual.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="${statusAction}">Abrir status e vídeo</button></div></div>
+      </div>
+      <p class="hint" style="margin-top:10px;">Tudo opcional: salve só o que preencheu. Campo vazio não barra o salvamento.</p>`;
+    }
+    function renderStoreImagesPage(container, isCentral){
+      const p=getTargetPartner(); if(!p) return;
+      container.innerHTML=`<div class="panel"><h3>Imagens da loja: ${escHtml(p.name||"")}</h3>
+      <p class="r1-panel-guide"><b>Tudo num lugar só.</b> Cada imagem com tamanho identificado, subir do celular ou colar link, remover e trocar. Tudo opcional, salvar nunca trava por campo vazio.</p>
+      ${isCentral?`<div class="field"><label>Loja</label><select onchange="changeCentralPartner(this.value, 'Imagens')">${(db.partners||[]).map(s=>`<option value="${s.id}" ${s.id===p.id?'selected':''}>${escHtml(s.name||"")}</option>`).join("")}</select></div>`:""}
+      ${r1ImagesPageHtml(p, isCentral?"central":"store")}
+      <div class="r1-save-bar"><button type="button" class="btn red" onclick="saveStoreImagesPage(${isCentral?"true":"false"})">Salvar imagens</button></div></div>`;
+    }
+    function saveStoreImagesPage(isCentral){
+      const p=getTargetPartner(); if(!p) return;
+      const pre=isCentral?"adminImg":"imgPage";
+      const logo=document.getElementById(pre+"Logo"), banner=document.getElementById(pre+"Banner");
+      if(logo) p.logo=logo.value.trim();
+      if(banner) p.banner=banner.value.trim();
+      save(); renderHome();
+      toast("Imagens salvas. O que ficou vazio pode colocar depois.");
+      const body=document.getElementById("adminBody"); if(body) renderStoreImagesPage(body, !!isCentral);
     }
     function previewDirect(inputId, previewId) {
       const val = document.getElementById(inputId).value.trim();
@@ -6160,20 +6234,20 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (adminMode === "central") {
         document.getElementById("adminTitle").textContent = db.config.appName || "Central R1";
         document.getElementById("adminSubtitle").textContent = "Gestão total, mapa de frota, parceiros e finanças";
-        tabs = ["Visão geral", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
+        tabs = ["Visão geral", "Imagens", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
       } else if (adminMode === "store") {
         document.getElementById("adminTitle").textContent = "Painel do Lojista";
         document.getElementById("adminSubtitle").textContent = "Produtos, pedidos, mapa e dados da loja";
         const sp = getTargetPartner();
         const menuLabel = (sp && sp.profileType === "catalogo") ? "Catálogo" : "Cardápio";
-        tabs = ["Início", "Pedidos", menuLabel, "Vídeos & Capa", "Minha Loja"];
+        tabs = ["Início", "Pedidos", menuLabel, "Imagens", "Vídeos & Capa", "Minha Loja"];
       } else {
         document.getElementById("adminTitle").textContent = "Painel do Entregador R1";
         document.getElementById("adminSubtitle").textContent = "Corridas disponíveis, entregas e repasses";
         tabs = ["Corridas Abertas", "Minhas Entregas", "Extrato Pix & PDF", "Meu Perfil"];
       }
         
-      const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Módulos & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Rotas de Entrega":"🛵","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
+      const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Imagens":"🖼️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Módulos & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Rotas de Entrega":"🛵","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
       document.getElementById("adminTabs").innerHTML = tabs.map((t, i) => `
         <button class="tab ${i === 0 ? 'active' : ''}" data-tab="${t}" onclick="adminTab('${t}', this, true)">${tabIcons[t]||'•'} ${t}</button>
       `).join("");
@@ -6259,6 +6333,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             </div>
           </div>
         `;
+      } else if (tab === "Imagens") {
+        renderStoreImagesPage(body, true);
       } else if (tab === "Mapa ao Vivo & Frota") {
         renderCentralFleetMap(body);
       } else if (tab === "Identidade & App") {
@@ -7094,7 +7170,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         ${r1PaymentPanelHtml(p, "admin-pay-check")}
         <h4>7. Promoção, cupom, combo ou entrega grátis</h4>
         ${r1PromoPanelHtml(p)}
-        <h4>8. Tamanhos das imagens</h4>
+        <h4>8. Imagens da loja, tudo num lugar só</h4>
+        ${r1ImagesPageHtml(p, "central")}
         ${r1ImageSizesHtml()}
         <div class="r1-save-bar"><button class="btn red" onclick="savePartnerDetailsFromAdmin(${p.id})">Salvar Alterações da Loja</button></div>
       `;
@@ -7120,6 +7197,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.hoursText = (document.getElementById("adminEditStoreHours")?.value || "").trim().slice(0, 400);
       if (document.querySelector(".admin-pay-check")) p.acceptedPayments = r1ReadPaymentPanel("admin-pay-check");
       r1ReadPromoPanel(p);
+      const _al=document.getElementById("adminImgLogo"), _ab=document.getElementById("adminImgBanner");
+      if(_al) p.logo=_al.value.trim();
+      if(_ab) p.banner=_ab.value.trim();
 
       save();
       renderHome();
@@ -7253,6 +7333,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.trialEndsAt = new Date(Date.now() + 90*24*3600000).toISOString();
       p.deliveryType = "fixed";
       p.logo = p.logo || "";
+      p.banner = p.banner || "";
       p.document = p.document || "";
       p.pixType = "Celular";
       p.pixKey = p.whatsapp;
@@ -7325,6 +7406,8 @@ ${r1ImageSizesHtml()}
       } else if (tab === "Categorias") {
         renderCategoriesManager(body);
         addMenuSubtabs(body, "categorias");
+      } else if (tab === "Imagens") {
+        renderStoreImagesPage(body, false);
       } else if (tab === "Vídeos & Capa" || tab === "Status 9:16 & Capa") {
         renderStatusMediaManager(body, false);
       } else if (tab === "Pedidos" || tab === "Relatório de Vendas") {
@@ -8814,20 +8897,14 @@ Cheddar | 3,00"></textarea>
               </div>
             </div>
             </div>
-            <h4>6. Imagens da loja</h4>
-            <div class="field">
-              <button type="button" class="btn outline" onclick="storeTab('Vídeos & Capa')">Enviar a capa da loja (1200 × 500 px)</button>
-              <small class="hint">A logo (512 × 512 px) é enviada logo abaixo. A capa (1200 × 500 px, horizontal) é a foto grande do card na vitrine e do topo do cardápio/catálogo.</small>
-            </div>
-            <div class="field">
-              <label>Logomarca da Loja (Link direto URL) — 512 × 512 px, quadrada 1:1</label>
-              <small class="hint">Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar.</small>
-              <input value="${p.logo || ''}" id="editStoreLogo" placeholder="https://exemplo.com/minha-logo.jpg" oninput="previewDirect('editStoreLogo', 'storeLogoPreview')">
-            </div>
-            <div class="field">
-              <label>Ou faça Upload da Foto/Logo (512 × 512 px, quadrada 1:1)</label>
-              <input type="file" accept="image/*" onchange="previewUpload(this, 'storeLogoPreview', 'editStoreLogo', 400)">
-              <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(r1StoreImg(p,false), p.name)}</div>
+            <h4>6. Imagens da loja, tudo num lugar só</h4>
+            <p class="hint">Tudo opcional. Subir do celular ou colar link, remover e trocar. Salvar nunca trava por campo vazio, nem por status ou vídeo.</p>
+            <div class="r1-img-page">
+            ${r1ImgFieldHtml({title:"Logo / foto da loja",size:"512 × 512 px, quadrada 1:1",desc:"Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar.",id:"editStoreLogo",preview:"storeLogoPreview",value:p.logo||"",maxDim:512})}
+            ${r1ImgFieldHtml({title:"Capa da loja",size:"1200 × 500 px, horizontal 12:5",desc:"Foto grande do card na vitrine e topo do cardápio.",id:"editStoreBanner",preview:"storeBannerPreview",value:p.banner||"",maxDim:1200})}
+            <div class="r1-img-card"><h4>Banner da Central<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1200 × 450 px, horizontal 8:3</div><small class="hint">Banner da plataforma, quem coloca é a Central.</small></div>
+            <div class="r1-img-card"><h4>Foto do produto<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">800 × 800 px, quadrada 1:1</div><small class="hint">Cada produto tem sua foto no cardápio, subir ou link, remover e trocar.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="storeTab('Cardápio')">Abrir produtos</button></div></div>
+            <div class="r1-img-card"><h4>Status / vídeo<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1080 × 1920 px, vertical 9:16</div><small class="hint">Vídeo até 700 KB. Vazio nunca barra salvar.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="storeTab('Vídeos & Capa')">Abrir status e vídeo</button></div></div>
             </div>
             <h4>7. Pedido mínimo, Pix, endereço e entrega</h4>
             <div class="field">
@@ -8905,7 +8982,8 @@ Cheddar | 3,00"></textarea>
       p.address = document.getElementById("editAddress").value.trim();
       p.delivery = _dtype === "free" ? "Entrega grátis" : (_dtype === "dynamic" ? "Por km (mín. " + money(r1DeliveryRule().minFee) + ")" : money(_dfee));
       p.time = document.getElementById("editTime").value.trim();
-      p.logo = document.getElementById("editStoreLogo").value.trim() || p.logo || "";
+      p.logo = document.getElementById("editStoreLogo").value.trim();
+      const _sb=document.getElementById("editStoreBanner"); if(_sb) p.banner=_sb.value.trim();
       p.open = document.getElementById("editOpen").value === "true";
       p.hoursText = (document.getElementById("editHoursText")?.value || "").trim().slice(0, 400);
       r1ReadPromoPanel(p);
@@ -9075,6 +9153,7 @@ Cheddar | 3,00"></textarea>
       const termsAccepted = document.getElementById("pTerms")?.checked;
       const plan = "fundador";
       const logo = document.getElementById("pLogoUrl").value.trim() || "";
+      const banner = document.getElementById("pBannerUrl")?.value.trim() || "";
 
       if (!name || !owner || !whats || !address) return toast("Preencha os campos obrigatórios.");
       if (!termsAccepted) return toast("Aceite os Termos do Lojista para enviar o cadastro.");
@@ -9109,6 +9188,7 @@ Cheddar | 3,00"></textarea>
         termsAcceptedAt: new Date().toISOString(),
         plan: plan,
         logo: logo,
+        banner: banner,
         statuses: [],
         blocked: false,
         lat: -22.6580,
