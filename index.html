@@ -1761,7 +1761,114 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
  .r1-footer-links{max-width:520px;margin:18px auto 0}
 }
 @media (max-width:360px){.r1-footer{padding-left:14px!important;padding-right:14px!important}.r1-footer-brand b{font-size:17px!important}.r1-footer-links button{font-size:13px}}
-</style></head>
+
+<style>
+/* v26: pagina da loja estilo aprovado (capa menor, logo redonda, ofertas menores,
+   mais vendidos foto a direita, informações, avaliações). So apresentacao. */
+.catalog-cover .cover-media.has-banner{height:148px;aspect-ratio:auto}
+.catalog-cover .cover-media.logo-only{height:110px}
+.store-head{display:flex;gap:12px;align-items:center;padding:0 16px;margin-top:-26px;position:relative;z-index:2}
+.store-head-logo{width:72px;height:72px;flex:0 0 72px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-items:center}
+.store-head-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.store-head-logo .r1-img-fallback{border-radius:50%}
+.store-head-logo .r1-img-fallback b{font-size:24px}
+.store-head-logo .r1-img-fallback small{display:none}
+.store-head-txt{min-width:0;padding-top:26px}
+.catalog-cover .store-head-txt h2{margin:0 0 2px;font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.catalog-cover .store-head-txt p{margin:0;color:#cbd0d6;font-size:13px;line-height:1.4}
+.store-promo-strip{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#0a7a3c,#12a150);color:#fff}
+.store-promo-strip b{font-size:16px}
+.store-promo-strip p{margin:3px 0 0;font-size:13.5px;line-height:1.4}
+.store-promo-code{display:inline-block;margin-top:7px;background:#fff;color:#0a7a3c;font-weight:900;border-radius:8px;padding:4px 10px;font-size:14px;letter-spacing:1px}
+.store-block h3{font-size:18px}
+.store-mini{flex:0 0 132px}
+.store-mini .img{width:132px;height:132px}
+.store-mini h4{font-size:13.5px}
+.store-top-row{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid #eee;cursor:pointer}
+.store-top-row:last-child{border-bottom:0}
+.store-top-txt{flex:1;min-width:0}
+.store-top-txt h4{margin:0 0 3px;font-size:15.5px;line-height:1.25}
+.store-top-txt p{margin:0 0 5px;color:var(--muted);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.store-top-txt .price{font-weight:900;color:#0a7a3c;font-size:15px}
+.store-top-rank{color:#e0263f;font-weight:900;font-size:12.5px}
+.store-top-img{width:96px;height:96px;flex:0 0 96px;border-radius:14px;overflow:hidden;background:#f4f5f7;position:relative}
+.store-top-img img{width:100%;height:100%;object-fit:cover}
+.store-info-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+.store-info-row:last-child{border-bottom:0}
+.store-info-ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#fff1f3;color:#d9233e;display:grid;place-items:center}
+.store-info-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.store-info-row h4{margin:0 0 3px;font-size:15.5px}
+.store-info-row p{margin:0;color:#444;font-size:13.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.store-map{width:100%;height:180px;border:0;border-radius:14px;margin-top:8px;background:#eef1f4}
+.pay-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.pay-flag{font-size:12.5px;font-weight:900;border:1px solid #d8dce2;border-radius:8px;padding:5px 9px;background:#fff;color:#1d2129}
+.pay-flag.visa{color:#1a1f71}.pay-flag.mastercard{color:#c1272d}.pay-flag.elo{color:#007a5e}
+.pay-flag.hipercard{color:#b02a30}.pay-flag.ticket{color:#d9233e}.pay-flag.alelo{color:#007a5e}.pay-flag.pluxee{color:#5b2d8e}
+.r1-review-score{display:flex;gap:16px;align-items:center;margin:6px 0 12px}
+.r1-review-score b{font-size:40px;line-height:1}
+.r1-review-bars{flex:1;display:grid;gap:4px}
+.r1-review-bars i{display:block;height:8px;border-radius:99px;background:#eceef1;overflow:hidden}
+.r1-review-bars i em{display:block;height:100%;background:#f5b301;border-radius:99px}
+@media (max-width:420px){.store-head-logo{width:64px;height:64px;flex-basis:64px}.store-top-img{width:84px;height:84px;flex-basis:84px}.catalog-cover .cover-media.has-banner{height:128px}}
+</style>
+</style><style>
+/* ===== v27: vitrine inicial aprovada na previa (banner/ofertas menores,
+   parceiros com logo menor). Somente apresentacao da tela inicial;
+   nenhuma funcionalidade removida e trava anti-apagamento intacta. ===== */
+.app-banners{padding:12px 14px 0}
+.r1-central-slides{height:118px;aspect-ratio:auto;border-radius:16px}
+.r1-promo-carousel{margin:12px 14px 0;height:118px;border-radius:16px}
+.r1-promo-copy{padding:14px 16px}.r1-promo-copy strong{font-size:19px}
+.r1-categories{gap:7px;padding:12px 14px 2px}
+.r1-category{min-width:68px;border-radius:16px;padding:9px 5px 8px;font-size:12.5px}
+.r1-category span{width:46px;height:46px;border-radius:16px;margin-bottom:5px}
+.r1-category span svg{width:25px;height:25px}
+.section{padding:0 14px}
+.section-title{margin:16px 0 9px}.section-title h2{font-size:19px}
+#promos{gap:12px;padding-bottom:6px}
+#promos .promo{flex:0 0 132px;width:132px;min-width:132px;max-width:132px;border-radius:16px;padding:8px}
+#promos .promo-img{height:104px;aspect-ratio:auto;border-radius:12px;background:linear-gradient(135deg,#d90412,#700008)}
+#promos .promo-img img{object-fit:contain}
+#promos .promo-off{top:auto;left:auto;right:6px;bottom:6px;background:#159947;border-radius:999px;padding:3px 7px;font-size:12px}
+#promos .promo-plus{display:none}
+#promos .promo small.r1-from{display:block;color:#159947;font-size:12.5px;margin-top:7px}
+#promos .promo .price{color:#159947;font-size:18px;font-weight:900;line-height:1.25}
+#promos .promo .price s{color:#888;font-size:13px;font-weight:600;margin-left:4px}
+#promos .promo h3{font-size:14px;line-height:1.3;margin:3px 0 2px}
+#promos .promo>small{font-size:12.5px}
+.status-container{padding:8px 14px 0}
+.status-item{min-width:64px}.status-ring{width:58px;height:58px}
+.status-name{max-width:64px;font-size:12.5px}
+.stores{gap:10px}
+.store-card.opa{display:flex;align-items:center;gap:12px;padding:11px;border-radius:16px}
+.store-card.opa .opa-img{width:62px;height:62px;flex:0 0 62px;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#d90412,#700008)}
+.store-card.opa .opa-img .opa-bg{display:none}
+.store-card.opa .opa-img .opa-main{object-fit:contain}
+.store-card.opa .opa-img.logo-mode .opa-main{object-fit:contain;background:#fff}
+.store-card.opa .opa-body{flex:1;min-width:0;padding:0}
+.store-card.opa h3{font-size:16px;margin:0 0 3px;overflow-wrap:anywhere}
+.store-card.opa .address{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-card.opa .store-meta{font-size:12.5px;flex-wrap:wrap}
+.opa-live{top:2px;left:2px;font-size:12px;padding:1px 4px}
+.opa-off{top:2px;right:2px;font-size:12px;padding:1px 4px}
+#serviceDirectorySection{margin:16px 0 18px!important;border-radius:18px}
+#serviceDirectoryCards .service-card{min-height:0}
+#serviceDirectoryCards .service-card .promo-img{aspect-ratio:4/3}
+.r1-filterbar{padding:12px 14px 2px}
+.bottom-nav{width:min(1180px,100%)}
+@media(min-width:700px){
+ .r1-central-slides,.r1-promo-carousel{height:140px}
+ #promos .promo{flex-basis:150px;width:150px;min-width:150px;max-width:150px}
+ #promos .promo-img{height:118px}
+ .stores{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){
+ .r1-category{min-width:62px}
+ .store-card.opa{gap:10px;padding:10px}
+ .store-card.opa .opa-img{width:56px;height:56px;flex-basis:56px}
+}
+</style>
+</head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
     <div class="r1SplashInner">
@@ -1818,7 +1925,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     <div class="r1-citybar">
       <div>📍 <select id="r1CitySelect" onchange="setR1City(this.value)" style="border:0;background:transparent;font-weight:900;font-size:13px;color:var(--text);"><option>Carregando cidades...</option></select><small>Mostrando parceiros da cidade escolhida</small></div>
-      <span id="r1CityStatus" style="font-size:12.5px;color:var(--muted);">Cidade ativa</span>
+      <span id="r1CityStatus" hidden aria-hidden="true" style="display:none;"></span>
     </div>
     <!-- BANNERS DA CENTRAL -->
     <div class="app-banners hidden" id="appBannersBox"></div>
@@ -4051,7 +4158,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if(select) select.innerHTML=cities.map(c=>`<option value="${escHtml(c.id)}" ${active&&c.id===active.id?'selected':''}>${escHtml(c.name)} - ${escHtml(c.uf)}</option>`).join('') || '<option value="assis-sp">Assis - SP</option>';
       renderPartnerCityOptions(cities, active);
       const status=document.getElementById('r1CityStatus');
-      if(status) status.textContent = cities.length>1 ? cities.length+' cidades ativas' : 'Cidade ativa';
+      if(status){ status.textContent=''; status.hidden=true; status.style.display='none'; }
     }
     function renderPartnerCityOptions(cities, active){
       const sel=document.getElementById('pCityId'); if(!sel) return;
@@ -4093,7 +4200,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           if (window.r1ActiveFilter === "entrega") return !!p.delivery && !String(p.delivery).toLowerCase().includes("não");
           if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return p.deliveryType==='free'||d.includes("grátis")||d.includes("gratis")||fee===0; }
           if (window.r1ActiveFilter === "r1entrega") return String(p.delivery||"").toLowerCase().includes("r1") || p.usesR1Delivery === true;
-          if (window.r1ActiveFilter === "ofertas") return (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
+          if (window.r1ActiveFilter === "ofertas") return r1PromoAtiva(p) && (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
           return true;
         })
         .filter(p => {
@@ -4110,11 +4217,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
       document.getElementById("storeCount").textContent = `${partners.length} lojas`;
       document.getElementById("stores").innerHTML = partners.map(p => {
-        const bp = r1BestPromo(p);
+        const bp = r1PromoAtiva(p) ? r1BestPromo(p) : null;
         return `
         <article class="store-card opa" onclick="openCatalog(${p.id})">
           <div class="opa-img ${r1StoreImg(p,true) ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
-            ${r1IsLive(p) ? '<span class="opa-live">🔴 AO VIVO</span>' : ''}
+            ${r1IsLive(p) ? '<span class="opa-live">AO VIVO</span>' : ''}
             ${bp && bp.off ? `<span class="opa-off">-${bp.off}%</span>` : ''}
           </div>
           <div class="opa-body">
@@ -4135,7 +4242,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
       renderServiceDirectory();
       let promo = [];
-      (db.partners || []).filter(p => p.status === "approved" && !p.blocked && (!getR1ActiveCity() || p.cityId === getR1ActiveCity().id)).forEach(p => {
+      (db.partners || []).filter(p => p.status === "approved" && !p.blocked && r1PromoAtiva(p) && (!getR1ActiveCity() || p.cityId === getR1ActiveCity().id)).forEach(p => {
         (p.categories || []).forEach(c => {
           (c.products || []).forEach(x => {
             if (x.isPromo && !x.paused) {
@@ -4151,11 +4258,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("promos").innerHTML = promo.map(x => `
         <div class="promo" onclick="openPromoOffer(${x.partner}, ${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
           <div class="promo-img">${renderMedia(r1ValidImg(x.image || x.imageUrl || x.photo || x.img) || r1StoreImg((db.partners||[]).find(pp=>pp.id===x.partner), true), (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
-            ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">🔥 OFERTA</span>`}
+            ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">OFERTA</span>`}
             <span class="promo-plus">+</span>
           </div>
-          <h3>${escHtml(x.name)}</h3>
+          <small class="r1-from">a partir de</small>
           <div class="price">${money(x.price)}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
+          <h3>${escHtml(x.name)}</h3>
           <small style="color:var(--muted)">${escHtml(x.store)}</small>
         </div>
       `).join("") || '<p style="color:var(--muted);padding:10px;">Nenhum produto em promoção no momento.</p>';
@@ -4266,6 +4374,61 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return badges.map(b=>`<span class="pay-badge ${b[2]}">${window.r1SvgIcon?r1SvgIcon(b[0]):''}${b[1]}</span>`).join('');
     }
 
+
+    /* v26: promoção/cupom/combo/entrega grátis só aparecem se o LOJISTA ativar
+       no painel da loja (p.promo.active). Sem ativação, ofertas e cupons ficam
+       escondidos para o cliente. Nenhum desconto do aplicativo. */
+    function r1PromoAtiva(p){ return !!(p && p.promo && p.promo.active); }
+    function r1PromoStripHtml(p){
+      if(!r1PromoAtiva(p)) return "";
+      const pr = p.promo || {};
+      const tipos = {cupom:"Cupom de desconto da loja", combo:"Combo promocional da loja", "entrega-gratis":"Entrega grátis da loja", promocao:"Promoção da loja"};
+      const titulo = String(pr.title || tipos[pr.type] || tipos.promocao).trim();
+      const texto = String(pr.text || "").trim();
+      const codigo = String(pr.code || "").trim();
+      return `<div class="store-promo-strip"><b>${escHtml(titulo)}</b>${texto ? `<p>${escHtml(texto)}</p>` : ""}${codigo ? `<span class="store-promo-code">${escHtml(codigo)}</span>` : ""}</div>`;
+    }
+    function r1StoreInfoHtml(p, accepted){
+      const flags = (accepted || []).filter(x => /visa|master|elo|hiper|ticket|alelo|pluxee|sodexo|vr/i.test(String(x)));
+      const flagHtml = flags.length ? `<div class="pay-flags">${flags.map(f => `<span class="pay-flag ${escHtml(String(f).toLowerCase().replace(/[^a-z]/g,""))}">${escHtml(f)}</span>`).join("")}</div>` : "";
+      const horarios = String(p.hoursText || "").trim() || (p.open24h ? "Aberto 24 horas" : (p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado: " + p.time : ""));
+      const addr = String(p.address || "").trim();
+      const mapQ = encodeURIComponent((p.name || "") + " " + addr);
+      const ic = (n) => window.r1SvgIcon ? window.r1SvgIcon(n) : "";
+      return `<section id="storeInfo" class="panel" style="margin-top:14px;">
+        <h3>Informações da loja</h3>
+        <div class="store-info-row"><div class="store-info-ic">${ic("clock")}</div><div><h4>Horário de funcionamento</h4><p>${escHtml(horarios)}</p></div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div><h4>Formas de pagamento</h4><div class="payment-badges-list" style="margin:0;">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}</div></div>
+        ${addr ? `<div class="store-info-row"><div class="store-info-ic">${ic("pin")}</div><div style="flex:1;min-width:0;"><h4>Endereço</h4><p>${escHtml(addr)}</p><iframe class="store-map" loading="lazy" title="Mapa da loja" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe><p style="margin-top:7px;"><a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener noreferrer" style="font-weight:900;color:#d9233e;">Abrir no mapa</a></p></div></div>` : ""}
+        <div class="store-info-row"><div class="store-info-ic">${ic("money")}</div><div><h4>Pedido mínimo</h4><p>${money(p.minOrder || 0)}${p.delivery ? " · Entrega: " + escHtml(r1StoreDeliveryLabel(p)) : ""}</p></div></div>
+      </section>`;
+    }
+    function r1PromoPanelHtml(p){
+      const pr = (p && p.promo) || {};
+      const sel = (v) => pr.type === v ? "selected" : "";
+      return `<h4 style="margin:14px 0 4px;">Promoção da loja (opcional)</h4>
+        <p class="hint">Ofertas, cupom, combo e entrega grátis ficam escondidos para o cliente. Só aparecem se você ativar aqui. O desconto é da loja, nunca do aplicativo.</p>
+        <div class="field"><label>Ativar promoção da loja</label>
+          <select id="editPromoActive"><option value="false" ${!pr.active ? "selected" : ""}>Não, manter escondido</option><option value="true" ${pr.active ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
+        <div class="field"><label>Tipo de promoção</label>
+          <select id="editPromoType"><option value="promocao" ${sel("promocao")}>Promoção</option><option value="cupom" ${sel("cupom")}>Cupom de desconto</option><option value="combo" ${sel("combo")}>Combo</option><option value="entrega-gratis" ${sel("entrega-gratis")}>Entrega grátis</option></select>
+          <small class="hint">Entrega grátis: para não cobrar a taxa, escolha também Entrega grátis no Modelo de Frete da Loja.</small></div>
+        <div class="field"><label>Título da promoção</label><input id="editPromoTitle" maxlength="60" value="${escHtml(pr.title || "")}" placeholder="Ex: Combo do dia"></div>
+        <div class="field"><label>Texto da promoção</label><input id="editPromoText" maxlength="140" value="${escHtml(pr.text || "")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
+        <div class="field"><label>Código do cupom (se for cupom)</label><input id="editPromoCode" maxlength="24" value="${escHtml(pr.code || "")}" placeholder="Ex: PASTEL10"></div>`;
+    }
+    function r1ReadPromoPanel(p){
+      const a = document.getElementById("editPromoActive");
+      if(!a) return;
+      p.promo = {
+        active: a.value === "true",
+        type: document.getElementById("editPromoType").value,
+        title: document.getElementById("editPromoTitle").value.trim().slice(0, 60),
+        text: document.getElementById("editPromoText").value.trim().slice(0, 140),
+        code: document.getElementById("editPromoCode").value.trim().toUpperCase().slice(0, 24)
+      };
+    }
+
     function openCatalog(id) {
       currentPartner = db.partners.find(p => p.id === id);
       if (!currentPartner || currentPartner.blocked) {
@@ -4302,8 +4465,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("catalogContent").innerHTML = `
         <div class="catalog-cover">
           <div class="cover-media ${r1StoreImg(currentPartner,true) ? 'has-banner' : 'logo-only'}">${renderMedia(r1StoreImg(currentPartner,true), currentPartner.name)}</div>
-          <h2>${currentPartner.name}</h2>
-          <p>${escHtml(currentPartner.category)} · ${escHtml(currentPartner.address)}</p>
+          <div class="store-head">
+            <div class="store-head-logo">${renderMedia(r1StoreImg(currentPartner,false), currentPartner.name)}</div>
+            <div class="store-head-txt">
+              <h2>${escHtml(currentPartner.name)}</h2>
+              <p>${escHtml(currentPartner.category)} · Mínimo ${money(currentPartner.minOrder || 0)} · ${r1StarsHtml(currentPartner)}</p>
+            </div>
+          </div>
           
           <div class="catalog-badges">
             <span class="catalog-badge" style="background:${currentPartner.open ? 'var(--green)' : 'var(--primary)'}">
@@ -4345,20 +4513,30 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             cats.forEach(c => (c.products || []).forEach(x => { if (x.name === e[0] && !x.paused) prod = x; }));
             return prod;
           }).filter(Boolean);
+          const promoOn = r1PromoAtiva(cp);
           const card = (x, rank) => {
             const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-mini" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
               <div class="img">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
               <h4>${escHtml(x.name)}</h4>
-              <div class="price">${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
+              <div class="price">${off ? `<small>a partir de</small> ` : ""}${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
             </div>`;
           };
-          const chips = [promos.length ? `<button class="store-chip" onclick="scrollStoreTo('storeOffers')">🔥 Ofertas</button>` : "", top.length ? `<button class="store-chip" onclick="scrollStoreTo('storeTop')">⭐ Mais pedidos</button>` : ""]
-            .concat(cats.map((c, i) => (c.products||[]).some(x=>!x.paused) ? `<button class="store-chip" onclick="scrollStoreCat(${i})">${escHtml(c.name)}</button>` : "")).join("");
+          const topRow = (x, rank) => {
+            const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
+            return `<div class="store-top-row" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
+              <div class="store-top-txt"><span class="store-top-rank">${rank}º mais vendido</span><h4>${escHtml(x.name)}</h4>${x.desc ? `<p>${escHtml(x.desc)}</p>` : ""}<div class="price">${money(Number(x.price))}${off && promoOn ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div></div>
+              <div class="store-top-img">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}</div>
+            </div>`;
+          };
+          const chips = [(promoOn && promos.length) ? `<button class="store-chip" onclick="scrollStoreTo('storeOffers')">Ofertas</button>` : "", top.length ? `<button class="store-chip" onclick="scrollStoreTo('storeTop')">Mais vendidos</button>` : ""]
+            .concat(cats.map((c, i) => (c.products||[]).some(x=>!x.paused) ? `<button class="store-chip" onclick="scrollStoreCat(${i})">${escHtml(c.name)}</button>` : ""))
+            .concat([`<button class="store-chip" onclick="scrollStoreTo('storeInfo')">Informações</button>`, `<button class="store-chip" onclick="scrollStoreTo('storeReviews')">Avaliações</button>`]).join("");
           return `
+            ${r1PromoStripHtml(cp)}
             <div class="store-chips">${chips}</div>
-            ${promos.length ? `<section id="storeOffers" class="store-block"><h3>🔥 Ofertas</h3><div class="store-hscroll">${promos.map(x => card(x, 0)).join("")}</div></section>` : ""}
-            ${top.length ? `<section id="storeTop" class="store-block"><h3>⭐ Mais pedidos</h3><div class="store-hscroll">${top.map((x, i) => card(x, i + 1)).join("")}</div></section>` : ""}`;
+            ${(promoOn && promos.length) ? `<section id="storeOffers" class="store-block"><h3>Ofertas da loja</h3><div class="store-hscroll">${promos.map(x => card(x, 0)).join("")}</div></section>` : ""}
+            ${top.length ? `<section id="storeTop" class="store-block"><h3>Mais vendidos</h3>${top.map((x, i) => topRow(x, i + 1)).join("")}</section>` : ""}`;
         })()}
         <div class="catalog-cats">
           ${(currentPartner.categories || []).map((c, ci) => !(c.products||[]).some(x=>!x.paused) ? "" : `
@@ -4371,7 +4549,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 ${(c.products || []).map(x => `
                   <article class="product ${x.paused ? 'paused' : ''}">
                     <div>
-                      ${x.isPromo ? `<span class="tag-highlight">🔥 PROMOÇÃO</span><br>` : ''}
+                      ${(x.isPromo && r1PromoAtiva(currentPartner)) ? `<span class="tag-highlight">PROMOÇÃO DA LOJA</span><br>` : ''}
                       <h3>${escHtml(x.name)} ${x.paused ? '<small style="color:red">(Pausado)</small>' : ''}</h3>
                       <p>${escHtml(x.desc || "")}</p>
                       <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
@@ -4386,6 +4564,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             </section>
           `).join("") || '<div class="panel">Nenhuma categoria cadastrada ainda.</div>'}
         </div>
+        ${r1StoreInfoHtml(currentPartner, accepted)}
         ${r1ReviewsHtml(currentPartner)}
       `;
 
@@ -6409,6 +6588,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Pedido Mínimo (R$)</label>
           <input id="adminEditStoreMinOrder" type="number" step="0.01" value="${p.minOrder || 15}">
         </div>
+        <div class="field">
+          <label>Horários de funcionamento (um por linha)</label>
+          <textarea id="adminEditStoreHours" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${escHtml(p.hoursText || "")}</textarea>
+        </div>
+        ${r1PromoPanelHtml(p)}
+        ${r1ImageSizesHtml()}
         <button class="btn red" onclick="savePartnerDetailsFromAdmin(${p.id})">Salvar Alterações da Loja</button>
       `;
       openModal("partnerDetailsModal");
@@ -6430,6 +6615,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.pixKey = document.getElementById("adminEditStorePix").value.trim();
       p.delivery = document.getElementById("adminEditStoreDelivery").value.trim();
       p.minOrder = Number(document.getElementById("adminEditStoreMinOrder").value) || 0;
+      p.hoursText = (document.getElementById("adminEditStoreHours")?.value || "").trim().slice(0, 400);
+      r1ReadPromoPanel(p);
 
       save();
       renderHome();
@@ -7462,8 +7649,10 @@ Cheddar | 3,00"></textarea>
     function r1ReviewsHtml(p) {
       const s = r1ReviewSummary(p);
       const list = (Array.isArray(p.reviews) ? p.reviews : []).slice(0, 10);
-      return `<div class="panel" style="margin-top:14px;">
-        <h3>⭐ Avaliações da loja ${s.count ? `— ${s.avg.toFixed(1).replace(".", ",")} de 5 (${s.count})` : ""}</h3>
+      const dist = [5,4,3,2,1].map(n => s.count ? Math.round(((p.reviews||[]).filter(r => Math.round(Number(r.stars)||0) === n).length / s.count) * 100) : 0);
+      return `<div class="panel" id="storeReviews" style="margin-top:14px;">
+        <h3>Avaliações da loja</h3>
+        ${s.count ? `<div class="r1-review-score"><div><b>${s.avg.toFixed(1).replace(".", ",")}</b><div>${r1StarsHtml(p)}</div><small>${s.count} ${s.count === 1 ? "avaliação" : "avaliações"}</small></div><div class="r1-review-bars">${dist.map(d => `<i><em style="width:${d}%"></em></i>`).join("")}</div></div>` : ""}
         ${list.map(r => `<div class="r1-review"><b>${"⭐".repeat(Math.max(1, Math.min(5, Number(r.stars) || 5)))}</b> ${escHtml(r.name || "Cliente R1")}${r.comment ? `<br>${escHtml(r.comment)}` : ""}</div>`).join("") || '<p class="hint">Ainda não há avaliações. Seja o primeiro!</p>'}
         <div class="form" style="margin-top:10px;">
           <label><b>Avalie esta loja</b></label>
@@ -8023,6 +8212,13 @@ Cheddar | 3,00"></textarea>
               <input value="${p.time || '25 - 40 min'}" id="editTime">
             </div>
             <div class="field">
+              <label>Horários de funcionamento (um por linha)</label>
+              <textarea id="editHoursText" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${escHtml(p.hoursText || "")}</textarea>
+              <small class="hint">Aparece em Informações na página da loja.</small>
+            </div>
+            ${r1PromoPanelHtml(p)}
+            ${r1ImageSizesHtml()}
+            <div class="field">
               <label>Status de Funcionamento</label>
               <select id="editOpen">
                 <option value="true" ${p.open ? 'selected' : ''}>Aberto para pedidos</option>
@@ -8058,6 +8254,8 @@ Cheddar | 3,00"></textarea>
       p.time = document.getElementById("editTime").value.trim();
       p.logo = document.getElementById("editStoreLogo").value.trim() || p.logo || "";
       p.open = document.getElementById("editOpen").value === "true";
+      p.hoursText = (document.getElementById("editHoursText")?.value || "").trim().slice(0, 400);
+      r1ReadPromoPanel(p);
 
       p.socials = {
         instagram: document.getElementById("editStoreInsta").value.trim(),
