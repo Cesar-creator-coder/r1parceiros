@@ -4764,7 +4764,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     function r1PaymentBadgesHtml(accepted){
       const list=(accepted||[]).map(x=>String(x));
       const explicitCard=r1PayHas(list,/cr[eé]dito|d[eé]bito/i);
-      const legacyCard=!explicitCard && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
+      const legacyCard=!explicitCard && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper|amex|american/i));
       const brands=legacyCard;
       const badges=[];
       if(r1PayHas(list,/^pix$/i)) badges.push(['pix','<span class="pay-pix-mark">◆</span> Pix','pay-pix']);
@@ -4772,14 +4772,14 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if(r1PayHas(list,/d[eé]bito/i) || legacyCard || brands) badges.push(['card','Débito','']);
       if(r1PayHas(list,/dinheiro/i)) badges.push(['cash','Dinheiro','']);
       if(r1PayHas(list,/vale|ticket|alelo|pluxee|sodexo|^vr$/i)) badges.push(['receipt','Vale refeição','']);
-      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|cart|cr[eé]dito|d[eé]bito|alelo|sodexo|ticket|pluxee|^vr$|vale/i.test(x))
+      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|amex|american|cart|cr[eé]dito|d[eé]bito|alelo|sodexo|ticket|pluxee|^vr$|vale/i.test(x))
         .forEach(x=>badges.push(['check',escHtml(x),'']));
       if(!badges.length) badges.push(['check','Consulte a loja','']);
       return badges.map(b=>`<span class="pay-badge ${b[2]}">${b[0]==='pix'?'':(window.r1SvgIcon?r1SvgIcon(b[0]):'')}${b[1]}</span>`).join('');
     }
     function r1PayFlagsHtml(accepted){
       const list=(accepted||[]).map(x=>String(x));
-      const defs=[[/visa/i,'visa','VISA'],[/master/i,'mastercard','<span class="mc-circles"><i></i><i></i></span>Mastercard'],
+      const defs=[[/amex|american/i,'amex','AMEX'],[/visa/i,'visa','VISA'],[/master/i,'mastercard','<span class="mc-circles"><i></i><i></i></span>Mastercard'],
         [/elo/i,'elo','elo'],[/hiper/i,'hipercard','Hipercard'],[/ticket/i,'ticket','Ticket'],
         [/alelo/i,'alelo','Alelo'],[/pluxee/i,'pluxee','Pluxee'],[/sodexo/i,'sodexo','Sodexo'],[/^vr$/i,'vr','VR']];
       const flags=defs.filter(d=>r1PayHas(list,d[0]));
@@ -4787,11 +4787,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
     function r1PaymentPanelHtml(p, cls){
       const list=((p && p.acceptedPayments) || []).map(x=>String(x));
-      const legacyCard=!r1PayHas(list,/cr[eé]dito|d[eé]bito/i) && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
+      const legacyCard=!r1PayHas(list,/cr[eé]dito|d[eé]bito/i) && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper|amex|american/i));
       const legacyVale=r1PayHas(list,/ticket|alelo|pluxee|sodexo|^vr$/i);
       const groups=[
         ["Formas de pagamento",[["Pix",r1PayHas(list,/^pix$/i)],["Cartão de crédito",r1PayHas(list,/cr[eé]dito/i)||legacyCard],["Cartão de débito",r1PayHas(list,/d[eé]bito/i)||legacyCard],["Dinheiro",r1PayHas(list,/dinheiro/i)],["Vale refeição",r1PayHas(list,/vale/i)||legacyVale]]],
-        ["Bandeiras de cartão",[["Visa",r1PayHas(list,/visa/i)],["Mastercard",r1PayHas(list,/master/i)],["Elo",r1PayHas(list,/elo/i)],["Hipercard",r1PayHas(list,/hiper/i)]]],
+        ["Bandeiras de cartão",[["Amex",r1PayHas(list,/amex|american/i)],["Visa",r1PayHas(list,/visa/i)],["Mastercard",r1PayHas(list,/master/i)],["Elo",r1PayHas(list,/elo/i)],["Hipercard",r1PayHas(list,/hiper/i)]]],
         ["Bandeiras de vale refeição",[["Ticket Refeição",r1PayHas(list,/ticket/i)],["Alelo",r1PayHas(list,/alelo/i)],["Pluxee",r1PayHas(list,/pluxee/i)],["Sodexo",r1PayHas(list,/sodexo/i)],["VR",r1PayHas(list,/^vr$/i)]]]
       ];
       return `<p class="hint">Marque somente o que a loja aceita. O cliente vê cada forma e bandeira identificada, com ícone, em Informações na página da loja. Se marcar cartão, marque também as bandeiras aceitas.</p>
@@ -4868,48 +4868,50 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const defs={
         pix:['pay-pix','<span class="pay-pix-mark">◆</span> Pix'],
         dinheiro:['','Dinheiro'],
-        credito:['','Crédito'],
-        debito:['','Débito'],
-        vale:['','Vale refeição']
+        credito:['','Cartão de crédito'],
+        debito:['','Cartão de débito'],
+        vale:['','Vale-refeição']
       };
       const icons={dinheiro:'cash',credito:'card',debito:'card',vale:'receipt'};
       if(defs[key]) return `<span class="pay-badge ${defs[key][0]}">${icons[key] && window.r1SvgIcon ? r1SvgIcon(icons[key]) : ""}${defs[key][1]}</span>`;
       return `<span class="pay-badge">${window.r1SvgIcon ? r1SvgIcon("check") : ""}${escHtml(key)}</span>`;
     }
     function r1PayFlagBadgeHtml(key){
+      /* v40: selo da bandeira + nome ao lado, como na previa aprovada. */
       const defs={
-        visa:['visa','VISA'],
-        mastercard:['mastercard','<span class="mc-circles"><i></i><i></i></span>Mastercard'],
-        elo:['elo','elo'],
-        hipercard:['hipercard','Hipercard'],
-        ticket:['ticket','Ticket'],
-        alelo:['alelo','Alelo'],
-        pluxee:['pluxee','Pluxee'],
-        sodexo:['sodexo','Sodexo'],
-        vr:['vr','VR']
+        amex:['amex','AMEX','Amex'],
+        elo:['elo','elo','Elo'],
+        hipercard:['hipercard','Hipercard','Hipercard'],
+        mastercard:['mastercard','<span class="mc-circles"><i></i><i></i></span>','Mastercard'],
+        visa:['visa','VISA','Visa'],
+        ticket:['ticket','Ticket','Ticket Refeição'],
+        alelo:['alelo','alelo','Alelo Refeição'],
+        pluxee:['pluxee','X','Pluxee Refeição'],
+        sodexo:['sodexo','Sodexo','Sodexo'],
+        vr:['vr','VR','VR']
       };
-      const d=defs[key]; return d ? `<span class="pay-flag ${d[0]}">${d[1]}</span>` : "";
+      const d=defs[key]; return d ? `<span class="pay-flag-item"><span class="pay-selo ${d[0]}" aria-hidden="true">${d[1]}</span>${d[2]}</span>` : "";
     }
     function r1AcceptedPayKeys(accepted){
       const list=(accepted||[]).map(x=>String(x));
       const explicitCard=r1PayHas(list,/cr[eé]dito|d[eé]bito/i);
-      const legacyCard=!explicitCard && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
+      const legacyCard=!explicitCard && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper|amex|american/i));
       const keys=[];
       if(r1PayHas(list,/^pix$/i)) keys.push("pix");
       if(r1PayHas(list,/dinheiro/i)) keys.push("dinheiro");
       if(r1PayHas(list,/cr[eé]dito/i)||legacyCard) keys.push("credito");
       if(r1PayHas(list,/d[eé]bito/i)||legacyCard) keys.push("debito");
       if(r1PayHas(list,/vale|ticket|alelo|pluxee|sodexo|^vr$/i)) keys.push("vale");
-      [["visa",/visa/i],["mastercard",/master/i],["elo",/elo/i],["hipercard",/hiper/i],
+      [["amex",/amex|american/i],["visa",/visa/i],["mastercard",/master/i],["elo",/elo/i],["hipercard",/hiper/i],
        ["ticket",/ticket/i],["alelo",/alelo/i],["pluxee",/pluxee/i],["sodexo",/sodexo/i],["vr",/^vr$/i]
       ].forEach(d=>{ if(r1PayHas(list,d[1])) keys.push(d[0]); });
-      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|cart|cr[eé]dito|d[eé]bito|alelo|sodexo|ticket|pluxee|^vr$|vale/i.test(x))
+      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|amex|american|cart|cr[eé]dito|d[eé]bito|alelo|sodexo|ticket|pluxee|^vr$|vale/i.test(x))
         .forEach(x=>keys.push(x));
       return keys;
     }
     function r1PayMiniHtml(accepted){
       const keys=r1AcceptedPayKeys(accepted);
-      const defs={pix:["#00a99d","Pix"],visa:["#1a1f71","VISA"],ticket:["#d71920","Ticket"],
+      const defs={pix:["#00a99d","Pix"],visa:["#1a1f71","VISA"],ticket:["#d71920","Ticket"],amex:["#2e77bc","AMEX"],
         mastercard:["#c1272d","Master"],elo:["#b58900","elo"],hipercard:["#b5121b","Hiper"],
         alelo:["#007a3d","Alelo"],pluxee:["#5b2d90","Pluxee"],dinheiro:["#555","Dinheiro"]};
       const chosen=["pix","visa","ticket"].filter(k=>keys.includes(k));
@@ -4930,25 +4932,27 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         : today.value === "Sem horário cadastrado" ? "Horário de funcionamento: sem horário cadastrado para hoje"
         : "Horário de funcionamento: Hoje " + (today.value.match(/\d{1,2}:\d{2}/) || [today.value])[0];
       const hoursDetail = `<div class="info-hours">${week.map((d,i)=>`<div class="info-hour-row${i===todayIdx ? " today" : ""}"><span>${d.day}${i===todayIdx ? " (hoje)" : ""}</span><span>${escHtml(d.value)}</span></div>`).join("")}</div>${(week.notes||[]).length ? `<p class="info-hours-note">${week.notes.map(n=>escHtml(n)).join("<br>")}</p>` : ""}`;
+      /* v40: Na entrega so os TIPOS (Pix, Dinheiro, credito, debito, vale);
+         bandeiras somente nas caixas cinzas de cada tipo, e somente as que
+         o lojista marcou no painel. Sem bandeira duplicada/misturada e sem
+         pagamento online. */
       const keys = r1AcceptedPayKeys(accepted);
-      const flagKeys = ["visa","mastercard","elo","hipercard","ticket","alelo","pluxee","sodexo","vr"];
-      const badgeFor = (k) => flagKeys.includes(k) ? r1PayFlagBadgeHtml(k) : r1PayBadgeHtml(k);
-      let summaryKeys = ["pix","dinheiro","visa","mastercard","elo"].filter(k=>keys.includes(k));
-      if(!summaryKeys.length) summaryKeys = keys.slice();
-      const shown = new Set(summaryKeys);
-      const rest = keys.filter(k=>!shown.has(k));
-      const group = (label, groupKeys) => groupKeys.length
-        ? `<p class="pay-group-label">${label}</p><div class="pay-badges-big">${groupKeys.map(badgeFor).join("")}</div>` : "";
-      const cardKeys = rest.filter(k=>["credito","debito","hipercard"].includes(k));
-      const valeKeys = rest.filter(k=>["vale","ticket","alelo","pluxee","sodexo","vr"].includes(k));
-      const otherKeys = rest.filter(k=>!cardKeys.includes(k) && !valeKeys.includes(k));
-      const cardLabel = keys.includes("credito") && keys.includes("debito") ? "Cartão de crédito e débito"
-        : keys.includes("credito") ? "Cartão de crédito" : "Cartão de débito";
+      const typeKeys = ["pix","dinheiro","credito","debito","vale"].filter(k=>keys.includes(k));
+      const flagKeys = ["amex","elo","hipercard","mastercard","visa","ticket","alelo","pluxee","sodexo","vr"];
+      const otherKeys = keys.filter(k=>!typeKeys.includes(k) && !flagKeys.includes(k));
+      const marked = (arr) => arr.filter(k=>keys.includes(k));
+      const creditBrands = keys.includes("credito") ? marked(["amex","elo","hipercard","mastercard","visa"]) : [];
+      let debitBrands = keys.includes("debito") ? marked(["elo","mastercard","visa"]) : [];
+      if(keys.includes("debito") && !keys.includes("credito") && !debitBrands.length)
+        debitBrands = marked(["amex","elo","hipercard","mastercard","visa"]);
+      const valeBrands = keys.includes("vale") ? marked(["ticket","alelo","pluxee","sodexo","vr"]) : [];
+      const payBox = (label, brandKeys) => brandKeys.length
+        ? `<div class="pay-box"><h5>${label}</h5><div class="pay-box-flags">${brandKeys.map(r1PayFlagBadgeHtml).join("")}</div></div>` : "";
       const payDetail = [
-        group(cardLabel, cardKeys),
-        group("Vale refeição", valeKeys),
-        group("Outras formas", otherKeys)
-      ].filter(Boolean).join("") || `<p>Só aparecem as formas e bandeiras que o lojista marcou no painel.</p>`;
+        payBox("Cartão de crédito", creditBrands),
+        payBox("Cartão de débito", debitBrands),
+        payBox("Vale-refeição", valeBrands)
+      ].filter(Boolean).join("");
       const addr = String(p.address || "").trim();
       const mapQ = encodeURIComponent((p.name || "") + " " + addr);
       const deliveryTxt = [p.delivery ? "Taxa de entrega: " + r1StoreDeliveryLabel(p) : "", p.time ? "Tempo estimado: " + p.time : ""].filter(Boolean).join(" · ");
@@ -4960,10 +4964,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </div></div>
         <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div style="flex:1;min-width:0;">
           <div class="info-row-head"><div><h4>Formas de pagamento</h4></div>
-          <button type="button" class="info-toggle" aria-expanded="false" onclick="r1ToggleStoreInfo('storePayDetail', this)"><span data-toggle-label>Ver mais</span></button></div>
+          ${payDetail ? `<button type="button" class="info-toggle" aria-expanded="false" onclick="r1ToggleStoreInfo('storePayDetail', this)"><span data-toggle-label>Ver mais</span></button>` : ""}</div>
           <p class="pay-group-label">Na entrega</p>
-          <div class="pay-badges-big">${summaryKeys.length ? summaryKeys.map(badgeFor).join("") : r1PayBadgeHtml("Consulte a loja")}</div>
-          <div id="storePayDetail" class="info-detail" hidden>${payDetail}</div>
+          <div class="pay-badges-big">${(typeKeys.length || otherKeys.length) ? typeKeys.concat(otherKeys).map(r1PayBadgeHtml).join("") : r1PayBadgeHtml("Consulte a loja")}</div>
+          ${payDetail ? `<div id="storePayDetail" class="info-detail" hidden>${payDetail}</div>` : ""}
         </div></div>
         <div class="store-info-row"><div class="store-info-ic">${ic("pin")}</div><div style="flex:1;min-width:0;"><h4>Endereço</h4><p>${escHtml(addr || "Endereço não cadastrado")}</p>${addr ? `<iframe class="store-map" loading="lazy" title="Mapa da loja" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe><p style="margin-top:7px;"><a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener noreferrer" style="font-weight:900;color:#d9233e;">Abrir no mapa</a></p>` : ""}</div></div>
         <div class="store-info-row"><div class="store-info-ic">${ic("moto")}</div><div style="flex:1;min-width:0;"><h4>Entrega da loja</h4><p>Entrega realizada diretamente pela loja, com motoboy parceiro R1.${deliveryTxt ? `<br>${escHtml(deliveryTxt)}` : ""}</p></div></div>
@@ -9561,6 +9565,29 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
 #storeViewMenu .catalog-cover .cover-media.has-banner img,#storeViewMenu .catalog-cover .cover-media.has-banner video{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;display:block}
 #storeViewMenu .store-card-top{margin-top:0!important;border-radius:0!important}
 @media(max-width:420px){#storeViewMenu .catalog-cover .cover-media.has-banner{height:auto!important;aspect-ratio:12/5}}
+</style>
+<style id="r1-v40-pagamento">
+/* v40: Formas de pagamento como na previa aprovada (sem online).
+   Na entrega: tipos identificados. Bandeiras so nas caixas cinzas
+   de credito, debito e vale, selo + nome, texto legivel. */
+.store-page .pay-box{background:#f6f6f6;border-radius:16px;padding:16px 18px 18px;margin-top:14px}
+.store-page .pay-box h5{font-size:16px;font-weight:600;color:#6b6b6b;margin:0 0 14px}
+.store-page .pay-box-flags{display:flex;flex-wrap:wrap;gap:13px 24px}
+.store-page .pay-flag-item{display:inline-flex;align-items:center;gap:9px;font-size:16.5px;color:#555;min-height:38px;line-height:1.2}
+.store-page .pay-selo{flex:none;width:46px;height:30px;border-radius:6px;display:inline-grid;place-items:center;font-weight:800;line-height:1;overflow:hidden;font-size:12px}
+.store-page .pay-selo.amex{background:#2e77bc;color:#fff;font-size:12px;letter-spacing:.04em}
+.store-page .pay-selo.elo{background:#00332e;color:#fff;font-size:13px;font-weight:700}
+.store-page .pay-selo.hipercard{background:#fff;border:1px solid #e3e3e3;color:#b5121b;font-size:12px;font-style:italic;width:auto;min-width:46px;padding:0 6px}
+.store-page .pay-selo.mastercard{background:#161616}
+.store-page .pay-selo.visa{background:#1a1f71;color:#fff;font-size:13px;font-style:italic;letter-spacing:.05em}
+.store-page .pay-selo.ticket{background:#e2001a;color:#fff;font-size:12px;font-style:italic}
+.store-page .pay-selo.alelo{background:#007a5e;color:#fff;font-size:12px;font-weight:700}
+.store-page .pay-selo.pluxee{background:#22c55e;color:#052e16;font-size:17px;font-weight:900}
+.store-page .pay-selo.sodexo{background:#fff;border:1px solid #e3e3e3;color:#c4002b;font-size:12px;width:auto;min-width:46px;padding:0 6px}
+.store-page .pay-selo.vr{background:#00843d;color:#fff;font-size:13px}
+.store-page .pay-selo .mc-circles i{width:17px;height:17px}
+.store-page .pay-selo .mc-circles i+i{margin-left:-7px}
+@media(max-width:380px){.store-page .pay-box{padding:14px 14px 16px}.store-page .pay-box-flags{gap:12px 16px}.store-page .pay-flag-item{font-size:15.5px}}
 </style>
 </body>
 </html>
