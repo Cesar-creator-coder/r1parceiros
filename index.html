@@ -3873,21 +3873,21 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return (typeof src === "string" && (src.startsWith("https://") || src.startsWith("data:image/") || src.startsWith("blob:")) && !src.includes("photo-1541781774459")) ? src : "";
     }
     function r1PickImg(a, b){ return r1ValidImg(a) || r1ValidImg(b) || ""; }
-    // v21: qualquer imagem REAL da loja serve em todos os setores antes das iniciais.
-    // Ordem: campo preferido, outros campos da loja, foto de produto, banner da Central com o nome da loja.
+    // v38: campos de imagem SEPARADOS, sem confundir.
+    // Logo (512x512) so no lugar da logo; capa (1200x500) so como capa;
+    // banner da Central so no carrossel; foto de produto so no produto.
+    // Sem logo = iniciais da loja (nunca capa/banner/produto no lugar).
     function r1NormTxt(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
-    function r1StoreImg(p, preferBanner){
+    function r1StoreLogo(p){
       if(!p) return "";
-      const fields = preferBanner ? [p.banner,p.cover,p.logo,p.image,p.photo,p.avatar,p.img,p.imageUrl]
-                                  : [p.logo,p.avatar,p.banner,p.cover,p.image,p.photo,p.img,p.imageUrl];
-      for(const f of fields){ const v=r1ValidImg(f); if(v) return v; }
-      for(const c of (p.categories||[])){ for(const x of (c.products||[])){ const v=r1ValidImg(x && (x.image||x.imageUrl||x.photo||x.img)); if(v) return v; } }
-      const name=r1NormTxt(p.name);
-      if(name.length>=5 && typeof db!=="undefined" && db.config && Array.isArray(db.config.banners)){
-        for(const b of db.config.banners){ const t=r1NormTxt(b && b.title); const v=r1ValidImg(b && b.image);
-          if(v && t && (t.includes(name) || name.includes(t))) return v; }
-      }
-      return "";
+      return r1ValidImg(p.logo) || r1ValidImg(p.avatar) || "";
+    }
+    function r1StoreCover(p){
+      if(!p) return "";
+      return r1ValidImg(p.banner) || r1ValidImg(p.cover) || "";
+    }
+    function r1StoreImg(p, preferBanner){
+      return preferBanner ? r1StoreCover(p) : r1StoreLogo(p);
     }
     function r1Initials(name){
       const parts = String(name || "R1").trim().split(/\s+/).filter(Boolean);
@@ -3926,11 +3926,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }catch(e){}
     }
     function r1OpaImg(p){
-      const safe = r1StoreImg(p, true);
+      const safe = r1StoreLogo(p);
       if(!safe) return r1FallbackHtml((p && p.name) || "R1 SHOP");
       const esc = escHtml(safe);
       const label = escHtml((p && p.name) || "R1 SHOP");
-      return `<img class="opa-bg" src="${esc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()"><img class="opa-main" src="${esc}" alt="${label}" loading="lazy" decoding="async" data-fallback="${label}" onload="r1FitOpa(this)" onerror="r1ImgError(this)">`;
+      return `<img class="opa-main" src="${esc}" alt="${label}" loading="lazy" decoding="async" data-fallback="${label}" onload="r1FitOpa(this)" onerror="r1ImgError(this)">`;
     }
     function r1ImageSizesHtml(){
       const card=(t,size,desc)=>`<div class="r1-size-card"><b>${t}</b><strong>${size}</strong><span>${desc}</span></div>`;
@@ -3976,7 +3976,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const statusAction = ctx==="central" ? "centralTab('Status & Vídeos 9:16')" : "storeTab('Vídeos & Capa')";
       return `<div class="r1-img-page">
         ${r1ImgFieldHtml({title:"Logo / foto da loja",size:"512 × 512 px, quadrada 1:1",desc:"Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar.",id:pre+"Logo",preview:pre+"LogoPreview",value:p.logo||"",maxDim:512})}
-        ${r1ImgFieldHtml({title:"Capa da loja",size:"1200 × 500 px, horizontal 12:5",desc:"Foto grande do card na vitrine e topo do cardápio.",id:pre+"Banner",preview:pre+"BannerPreview",value:p.banner||"",maxDim:1200})}
+        ${r1ImgFieldHtml({title:"Capa da loja",size:"1200 × 500 px, horizontal 12:5",desc:"Foto grande do topo do cardápio. No card da vitrine aparece a logo.",id:pre+"Banner",preview:pre+"BannerPreview",value:p.banner||"",maxDim:1200})}
         ${bannerCard}
         <div class="r1-img-card"><h4>Foto do produto<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">800 × 800 px, quadrada 1:1</div><small class="hint">Cada produto tem sua foto no cardápio, com subir do celular ou colar link, remover e trocar. Nada mudou lá.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="${prodAction}">Abrir produtos</button></div></div>
         <div class="r1-img-card"><h4>Status / vídeo<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1080 × 1920 px, vertical 9:16</div><small class="hint">Celular em pé, vídeo até 700 KB. Não precisa colocar para salvar o resto: status vazio nunca barra. Publicar, remover e trocar ficam na aba de status, que continua igual.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="${statusAction}">Abrir status e vídeo</button></div></div>
@@ -4179,7 +4179,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("statusList").innerHTML = stores.map(p => `
         <div class="status-item" onclick="${hasStory(p) ? `openStatusStories(${p.id})` : `openCatalog(${p.id})`}">
           <div class="status-ring ${hasStory(p) ? '' : 'plain'}">
-            <div class="status-avatar">${renderMedia(r1StoreImg(p,false), p.name)}</div>
+            <div class="status-avatar">${renderMedia(r1StoreLogo(p), p.name)}</div>
           </div>
           <span class="status-name">${escHtml(p.name)}</span>
         </div>
@@ -4195,7 +4195,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       activeStoryIndex = 0;
 
       document.getElementById("storyHeaderTitle").textContent = p.name;
-      document.getElementById("storyHeaderAvatar").innerHTML = renderMedia(r1StoreImg(p,false), p.name);
+      document.getElementById("storyHeaderAvatar").innerHTML = renderMedia(r1StoreLogo(p), p.name);
       
       const modal = document.getElementById("statusStoryModal");
       modal.classList.add("show");
@@ -4482,7 +4482,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
       const itemsHtml = activePartners.map(p => `
         <div class="ticker-item" onclick="openCatalog(${p.id})">
-          <div class="ticker-logo">${renderMedia(r1StoreImg(p,false), p.name)}</div>
+          <div class="ticker-logo">${renderMedia(r1StoreLogo(p), p.name)}</div>
           <span>${escHtml(p.name)}</span>
           <span class="ticker-sep">|</span>
         </div>
@@ -4566,7 +4566,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         const bp = r1BestPromo(p);
         return `
         <article class="store-card opa" onclick="openCatalog(${p.id})">
-          <div class="opa-img ${r1StoreImg(p,true) ? 'has-cover' : 'logo-mode'}">${r1OpaImg(p)}
+          <div class="opa-img ${r1StoreLogo(p) ? 'logo-mode' : 'no-logo'}">${r1OpaImg(p)}
             ${r1IsLive(p) ? '<span class="opa-live">AO VIVO</span>' : ''}
             ${bp && bp.off ? `<span class="opa-off">-${bp.off}%</span>` : ''}
           </div>
@@ -4603,7 +4603,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (promoSection) promoSection.classList.toggle("hidden", promo.length === 0);
       document.getElementById("promos").innerHTML = promo.map(x => `
         <div class="promo" onclick="openPromoOffer(${x.partner}, ${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-          <div class="promo-img">${renderMedia(r1ValidImg(x.image || x.imageUrl || x.photo || x.img) || r1StoreImg((db.partners||[]).find(pp=>pp.id===x.partner), true), (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
+          <div class="promo-img">${renderMedia(r1ValidImg(x.image || x.imageUrl || x.photo || x.img) || r1StoreLogo((db.partners||[]).find(pp=>pp.id===x.partner)), (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
             ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">OFERTA</span>`}
             <span class="promo-plus">+</span>
           </div>
@@ -4632,7 +4632,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       section.classList.remove('hidden');
       const expanded=!!window.r1ShowAllServices;
       const list=expanded?all:all.slice(0,6);
-      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreImg(p,false), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
+      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
       const button=document.getElementById('serviceSeeAllBtn');
       if(button){button.hidden=all.length<=6;button.innerHTML=expanded?'Mostrar menos <span aria-hidden="true">⌃</span>':'Ver todos <span aria-hidden="true">›</span>'; }
     }
@@ -5032,10 +5032,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("catalogContent").innerHTML = `
         <div id="storeViewMenu">
         <div class="catalog-cover">
-          <div class="cover-media ${r1StoreImg(currentPartner,true) ? 'has-banner' : 'logo-only'}">${renderMedia(r1StoreImg(currentPartner,true), currentPartner.name)}</div>
+          <div class="cover-media ${r1StoreCover(currentPartner) ? 'has-banner' : 'no-cover'}">${r1StoreCover(currentPartner) ? renderMedia(r1StoreCover(currentPartner), currentPartner.name) : ''}</div>
           <div class="store-card-top">
             <div class="store-head">
-              <div class="store-head-logo">${renderMedia(r1StoreImg(currentPartner,false), currentPartner.name)}</div>
+              <div class="store-head-logo">${renderMedia(r1StoreLogo(currentPartner), currentPartner.name)}</div>
               <div class="store-head-txt">
                 <button type="button" class="store-name-btn" onclick="r1OpenStorePage('info')" aria-label="Ver informações e avaliações da loja">
                   <h2>${escHtml(currentPartner.name)}</h2>
@@ -5069,7 +5069,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           const card = (x, rank) => {
             const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-mini" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-              <div class="img">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
+              <div class="img">${renderMedia(r1ValidImg(x.image) || r1StoreLogo(currentPartner), x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
               <h4>${escHtml(x.name)}</h4>
               <div class="price">${off ? `<small>a partir de</small> ` : ""}${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
             </div>`;
@@ -5078,7 +5078,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-top-row" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
               <div class="store-top-txt"><span class="store-top-rank">${rank}º mais vendido</span><h4>${escHtml(x.name)}</h4>${x.desc ? `<p>${escHtml(x.desc)}</p>` : ""}<div class="price">${money(Number(x.price))}${off && promoOn ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div></div>
-              <div class="store-top-img">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}</div>
+              <div class="store-top-img">${renderMedia(r1ValidImg(x.image) || r1StoreLogo(currentPartner), x.name)}</div>
             </div>`;
           };
           const chips = [(promoOn && promos.length) ? `<button class="store-chip" onclick="scrollStoreTo('storeOffers')">Ofertas</button>` : "", top.length ? `<button class="store-chip" onclick="scrollStoreTo('storeTop')">Mais vendidos</button>` : ""]
@@ -5107,7 +5107,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                       <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:center;">
-                      <div class="prod-media">${renderMedia(r1ValidImg(x.image) || r1StoreImg(currentPartner,false), x.name)}</div>
+                      <div class="prod-media">${renderMedia(r1ValidImg(x.image) || r1StoreLogo(currentPartner), x.name)}</div>
                       ${!x.paused ? `<button class="add" onclick='${((x.addons||[]).length || (x.sizes||[]).length) ? `openProductOptions(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')},${JSON.stringify(x.addons||[])},${JSON.stringify(x.sizes||[])},${x.isPromo ? 'true' : 'false'})` : `addCart(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')})`}' >+</button>` : ''}
                     </div>
                   </article>
@@ -8901,7 +8901,7 @@ Cheddar | 3,00"></textarea>
             <p class="hint">Tudo opcional. Subir do celular ou colar link, remover e trocar. Salvar nunca trava por campo vazio, nem por status ou vídeo.</p>
             <div class="r1-img-page">
             ${r1ImgFieldHtml({title:"Logo / foto da loja",size:"512 × 512 px, quadrada 1:1",desc:"Aparece na vitrine, nos status e no topo da loja, inteira e sem cortar.",id:"editStoreLogo",preview:"storeLogoPreview",value:p.logo||"",maxDim:512})}
-            ${r1ImgFieldHtml({title:"Capa da loja",size:"1200 × 500 px, horizontal 12:5",desc:"Foto grande do card na vitrine e topo do cardápio.",id:"editStoreBanner",preview:"storeBannerPreview",value:p.banner||"",maxDim:1200})}
+            ${r1ImgFieldHtml({title:"Capa da loja",size:"1200 × 500 px, horizontal 12:5",desc:"Foto grande do topo do cardápio. No card da vitrine aparece a logo.",id:"editStoreBanner",preview:"storeBannerPreview",value:p.banner||"",maxDim:1200})}
             <div class="r1-img-card"><h4>Banner da Central<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1200 × 450 px, horizontal 8:3</div><small class="hint">Banner da plataforma, quem coloca é a Central.</small></div>
             <div class="r1-img-card"><h4>Foto do produto<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">800 × 800 px, quadrada 1:1</div><small class="hint">Cada produto tem sua foto no cardápio, subir ou link, remover e trocar.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="storeTab('Cardápio')">Abrir produtos</button></div></div>
             <div class="r1-img-card"><h4>Status / vídeo<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1080 × 1920 px, vertical 9:16</div><small class="hint">Vídeo até 700 KB. Vazio nunca barra salvar.</small><div class="r1-img-actions"><button type="button" class="btn outline" onclick="storeTab('Vídeos & Capa')">Abrir status e vídeo</button></div></div>
@@ -9530,5 +9530,27 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
   };
 })();
 </script>
+<style id="r1-v38-logo">
+/* v38: logo 512x512 inteira, sem corte e sem fundo vermelho, em todos os lugares.
+   Capa so como capa; banner da Central so no carrossel. */
+.store-card.opa .opa-img{background:#fff!important;border:1px solid #e8ebef;box-sizing:border-box}
+.store-card.opa .opa-img .opa-bg{display:none!important}
+.store-card.opa .opa-img .opa-main{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;background:#fff!important;display:block;transform:none!important}
+.store-card.opa .opa-img.no-logo{background:linear-gradient(135deg,#191c21,#330d14)!important;border:0}
+.store-card.opa .opa-img .r1-img-fallback{position:absolute;inset:0}
+.store-card.opa .opa-img .r1-img-fallback b{font-size:22px}
+.store-card.opa .opa-img .r1-img-fallback small{display:none}
+#storeViewMenu .store-head-logo{background:#fff!important}
+#storeViewMenu .store-head-logo img,.store-head-logo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;background:#fff!important;padding:11%!important;box-sizing:border-box!important;border-radius:50%}
+.store-head-logo .r1-img-fallback{border-radius:50%}
+.status-avatar,.ticker-logo,.story-header-avatar,.floating-story-avatar{background:#fff!important}
+.status-avatar img,.ticker-logo img,.story-header-avatar img,.floating-story-avatar img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;background:#fff!important;padding:11%!important;box-sizing:border-box!important;border-radius:50%}
+#serviceDirectoryCards .service-card .promo-img{background:#fff!important}
+#serviceDirectoryCards .service-card .promo-img img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;background:#fff!important}
+#promos .promo-img{background:#f4f5f7!important}
+.catalog-cover .cover-media.no-cover{height:132px;background:linear-gradient(135deg,#191c21 0%,#3a0d16 55%,#7a1020 100%)}
+.catalog-cover .cover-media.has-banner{background:#14161a}
+.catalog-cover .cover-media.has-banner img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;display:block}
+</style>
 </body>
 </html>
