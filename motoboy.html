@@ -298,7 +298,74 @@ table{display:block;max-width:100%;overflow-x:auto}
 pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
 
 
-</style></head>
+</style>
+<style>
+/* ===== v31: paineis organizados, claros e responsivos =====
+   Mesmas funcoes e mesmos campos. Secoes numeradas, titulos grandes,
+   toque confortavel, nada fora do esquadro, sem emoji na tela. */
+.panel{border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(18,20,23,.05)}
+.panel h3{font-size:19px;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}
+.panel h4{font-size:16px;line-height:1.3}
+.form{gap:14px}
+.field{min-width:0}
+.field label{font-size:14px!important;line-height:1.35;margin-bottom:6px;color:#242933}
+.field input,.field select,.field textarea{box-sizing:border-box;width:100%;min-height:50px;padding:12px 13px;border:1.5px solid #d7dce3;border-radius:13px;background:#fff;color:#171a20;font-size:16px;line-height:1.35}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(217,35,62,.18);border-color:#d9233e}
+.field input[type=file]{padding:11px;background:#f7f8fa;font-size:14px}
+.field-checkbox{min-height:52px;border-radius:13px;font-size:14.5px}
+.field-checkbox input{width:22px;height:22px;flex:0 0 auto;accent-color:#d9233e}
+.hint,small.hint{font-size:13px!important;line-height:1.5;color:#5b6270}
+.btn{min-height:50px;border-radius:14px;font-size:15px;padding:12px 16px}
+.r1-panel-guide{margin:0 0 16px;padding:13px 14px;border:1px solid #f0c9cf;border-left:5px solid #d9233e;border-radius:14px;background:#fff8f9;color:#3c434f;font-size:14px;line-height:1.5}
+.r1-panel-guide b{color:#171a20}
+.r1-section{border:1px solid #e2e6ec;border-radius:17px;background:#fbfbfc;padding:16px;margin:0 0 14px;min-width:0}
+.r1-section:last-child{margin-bottom:0}
+.r1-section-head{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e8ebef}
+.r1-section-num{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d9233e;color:#fff;font-size:16px;font-weight:900}
+.r1-section-head h4{margin:1px 0 3px!important;font-size:17px!important;color:#171a20}
+.r1-section-head p{margin:0;color:#5b6270;font-size:13.5px;line-height:1.45}
+.r1-section .form{gap:13px}
+.r1-save-bar{position:sticky;bottom:0;z-index:4;margin:16px -4px -4px;padding:12px 4px 4px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%)}
+.r1-save-bar .btn{box-shadow:0 8px 20px rgba(217,35,62,.22)}
+.r1-pay-groups{display:grid;gap:14px}
+.r1-pay-group h5{margin:0 0 8px;font-size:14px;color:#3c434f}
+.r1-pay-choice{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;background:transparent!important;border:0!important;padding:0!important}
+.r1-pay-choice label{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:1.5px solid #dfe4eb;border-radius:13px;background:#fff;font-size:14.5px!important;font-weight:800;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+.r1-pay-choice input{width:22px;height:22px;flex:0 0 auto;accent-color:#d9233e}
+.r1-pay-choice label:has(input:checked){border-color:#d9233e;background:#fff3f5;box-shadow:inset 0 0 0 1px #d9233e}
+.r1-sizes{border:1px solid #e2e6ec!important;background:#fff!important}
+.r1-sizes summary{cursor:pointer;font-size:16px;font-weight:900;min-height:44px;display:flex;align-items:center}
+.r1-size-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.r1-size-card{border:1px solid #e2e6ec;border-radius:14px;background:#fbfbfc;padding:12px;min-width:0}
+.r1-size-card b{display:block;font-size:14px;line-height:1.3}
+.r1-size-card strong{display:block;margin:4px 0;color:#c71f38;font-size:17px;line-height:1.2;white-space:nowrap}
+.r1-size-card span{display:block;color:#5b6270;font-size:13px;line-height:1.4}
+.file-preview{border-radius:14px;overflow:hidden;background:#f7f8fa}
+#adminTabs{padding:10px 2px 12px}
+#adminTabs .tab{min-height:50px;border-radius:14px;font-size:13.5px;padding:9px 12px}
+.panel-tabs,.tabs,.subtabs{scrollbar-width:none}
+.panel-tabs button,.tabs button,.subtabs button{min-height:48px;border-radius:13px}
+.admin-grid{gap:10px}
+.metric{border-radius:15px;padding:14px}
+.row{gap:10px;padding:11px 4px;flex-wrap:wrap}
+@media(min-width:760px){
+ .r1-form-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .r1-form-2 .r1-wide{grid-column:1/-1}
+ .r1-pay-choice{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .r1-size-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .panel{padding:15px;border-radius:16px}
+ .r1-section{padding:14px;border-radius:15px}
+ .r1-pay-choice{grid-template-columns:1fr}
+ .r1-size-grid{grid-template-columns:1fr}
+ .r1-size-card strong{white-space:normal}
+ .admin-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
   <div class="app">
     <!-- BARRA OFICIAL DE INSTALAÇÃO DO PWA -->
@@ -681,7 +748,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       } else {
         container.innerHTML = `
           <div class="panel">
-            <h3>Meu Perfil de Entregador</h3>
+            <h3>Meu perfil de entregador</h3><p class="r1-panel-guide"><b>Confira seus dados com calma.</b> Eles são usados para identificar você nas corridas e nos repasses.</p>
             <div class="form">
               <div class="field">
                 <label>Nome Completo</label>
