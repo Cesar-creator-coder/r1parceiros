@@ -1903,6 +1903,112 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-pay-choice label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
 @media(max-width:420px){.catalog-cover .cover-media.has-banner{height:128px}.store-head-logo{width:64px;height:64px;flex-basis:64px}.catalog-cover .store-head-txt h2{font-size:20px}.store-tabs{gap:18px}}
 </style>
+<style>
+/* ===== v30: cardapio SEPARADO da pagina da loja, igual aos prints 99.
+   Cardapio: capa, logo redonda, nome com setinha, categoria/minimo/nota,
+   abre as, ofertas, mais vendidos e pratos. Nada de informacoes,
+   pagamento ou avaliacoes misturados. Clicar no nome/setinha abre a
+   PAGINA SEPARADA da loja: voltar, nome, categoria, abas
+   Informacoes | Avaliacoes. ===== */
+#storeViewMenu[hidden],#storeViewPage[hidden]{display:none!important}
+.store-name-btn{display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin:0;cursor:pointer;text-align:left;max-width:100%;min-height:44px}
+.store-name-btn h2{margin:0}
+.store-name-btn .store-chevron{flex:0 0 auto;width:22px;height:22px;color:#777;display:grid;place-items:center}
+.store-name-btn .store-chevron svg{width:20px;height:20px;fill:currentColor}
+.store-page{background:#fff;color:#171a20;border-radius:20px;box-shadow:0 8px 22px rgba(0,0,0,.12);padding:14px 16px 20px;margin-bottom:12px}
+.store-page-back{border:0;background:none;padding:6px;margin:0 0 8px -6px;cursor:pointer;color:#171a20;display:grid;place-items:center;width:44px;height:44px}
+.store-page-back svg{width:26px;height:26px;fill:currentColor}
+.store-page>h2{margin:0;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.store-page-cat{margin:3px 0 0;color:#777;font-size:14px}
+.store-page .store-tabs{margin-top:14px}
+.store-page .store-info{box-shadow:none;border:0;padding:6px 0 0;margin:0}
+.store-page .store-info-row{padding:16px 0;border-bottom:1px solid #f0f0f1;align-items:flex-start}
+.store-page .store-info-row:last-child{border-bottom:0}
+.store-page .store-info-ic{background:none;color:#171a20;width:30px;height:30px;flex:0 0 30px}
+.store-page .store-info-ic .r1-ic{stroke:#171a20;width:24px;height:24px}
+.store-page .store-info-row h4{font-size:17px}
+.store-page .store-info-row p{color:#777;font-size:14px}
+.info-row-head{display:flex;align-items:flex-start;gap:10px}
+.info-row-head>div{flex:1;min-width:0}
+.info-toggle{border:0;background:none;cursor:pointer;color:#171a20;font-size:14px;font-weight:700;padding:8px 2px;min-height:44px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.info-toggle svg{width:20px;height:20px;fill:currentColor;transition:transform .2s}
+.info-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.info-detail{margin-top:10px}
+.info-detail[hidden]{display:none!important}
+.info-hours{margin:0;padding:0;list-style:none}
+.info-hours li{padding:7px 0;border-top:1px solid #f4f4f5;font-size:14.5px;color:#333;overflow-wrap:anywhere}
+.pay-summary{margin-top:9px}
+.pay-group-label{font-size:13px;color:#777;margin:12px 0 6px}
+.store-page .panel{box-shadow:none;border:0;padding:14px 0 0;margin:0}
+@media(max-width:420px){.store-page>h2{font-size:21px}.store-page{padding:12px 14px 18px}}
+</style>
+
+<style>
+/* ===== v31: paineis organizados, claros e responsivos =====
+   Mesmas funcoes e mesmos campos. Secoes numeradas, titulos grandes,
+   toque confortavel, nada fora do esquadro, sem emoji na tela. */
+.panel{border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(18,20,23,.05)}
+.panel h3{font-size:19px;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}
+.panel h4{font-size:16px;line-height:1.3}
+.form{gap:14px}
+.field{min-width:0}
+.field label{font-size:14px!important;line-height:1.35;margin-bottom:6px;color:#242933}
+.field input,.field select,.field textarea{box-sizing:border-box;width:100%;min-height:50px;padding:12px 13px;border:1.5px solid #d7dce3;border-radius:13px;background:#fff;color:#171a20;font-size:16px;line-height:1.35}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(217,35,62,.18);border-color:#d9233e}
+.field input[type=file]{padding:11px;background:#f7f8fa;font-size:14px}
+.field-checkbox{min-height:52px;border-radius:13px;font-size:14.5px}
+.field-checkbox input{width:22px;height:22px;flex:0 0 auto;accent-color:#d9233e}
+.hint,small.hint{font-size:13px!important;line-height:1.5;color:#5b6270}
+.btn{min-height:50px;border-radius:14px;font-size:15px;padding:12px 16px}
+.r1-panel-guide{margin:0 0 16px;padding:13px 14px;border:1px solid #f0c9cf;border-left:5px solid #d9233e;border-radius:14px;background:#fff8f9;color:#3c434f;font-size:14px;line-height:1.5}
+.r1-panel-guide b{color:#171a20}
+.r1-section{border:1px solid #e2e6ec;border-radius:17px;background:#fbfbfc;padding:16px;margin:0 0 14px;min-width:0}
+.r1-section:last-child{margin-bottom:0}
+.r1-section-head{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e8ebef}
+.r1-section-num{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d9233e;color:#fff;font-size:16px;font-weight:900}
+.r1-section-head h4{margin:1px 0 3px!important;font-size:17px!important;color:#171a20}
+.r1-section-head p{margin:0;color:#5b6270;font-size:13.5px;line-height:1.45}
+.r1-section .form{gap:13px}
+.r1-save-bar{position:sticky;bottom:0;z-index:4;margin:16px -4px -4px;padding:12px 4px 4px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%)}
+.r1-save-bar .btn{box-shadow:0 8px 20px rgba(217,35,62,.22)}
+.r1-pay-groups{display:grid;gap:14px}
+.r1-pay-group h5{margin:0 0 8px;font-size:14px;color:#3c434f}
+.r1-pay-choice{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;background:transparent!important;border:0!important;padding:0!important}
+.r1-pay-choice label{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:1.5px solid #dfe4eb;border-radius:13px;background:#fff;font-size:14.5px!important;font-weight:800;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+.r1-pay-choice input{width:22px;height:22px;flex:0 0 auto;accent-color:#d9233e}
+.r1-pay-choice label:has(input:checked){border-color:#d9233e;background:#fff3f5;box-shadow:inset 0 0 0 1px #d9233e}
+.r1-sizes{border:1px solid #e2e6ec!important;background:#fff!important}
+.r1-sizes summary{cursor:pointer;font-size:16px;font-weight:900;min-height:44px;display:flex;align-items:center}
+.r1-size-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.r1-size-card{border:1px solid #e2e6ec;border-radius:14px;background:#fbfbfc;padding:12px;min-width:0}
+.r1-size-card b{display:block;font-size:14px;line-height:1.3}
+.r1-size-card strong{display:block;margin:4px 0;color:#c71f38;font-size:17px;line-height:1.2;white-space:nowrap}
+.r1-size-card span{display:block;color:#5b6270;font-size:13px;line-height:1.4}
+.file-preview{border-radius:14px;overflow:hidden;background:#f7f8fa}
+#adminTabs{padding:10px 2px 12px}
+#adminTabs .tab{min-height:50px;border-radius:14px;font-size:13.5px;padding:9px 12px}
+.panel-tabs,.tabs,.subtabs{scrollbar-width:none}
+.panel-tabs button,.tabs button,.subtabs button{min-height:48px;border-radius:13px}
+.admin-grid{gap:10px}
+.metric{border-radius:15px;padding:14px}
+.row{gap:10px;padding:11px 4px;flex-wrap:wrap}
+@media(min-width:760px){
+ .r1-form-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .r1-form-2 .r1-wide{grid-column:1/-1}
+ .r1-pay-choice{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .r1-size-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .panel{padding:15px;border-radius:16px}
+ .r1-section{padding:14px;border-radius:15px}
+ .r1-pay-choice{grid-template-columns:1fr}
+ .r1-size-grid{grid-template-columns:1fr}
+ .r1-size-card strong{white-space:normal}
+ .admin-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -3677,19 +3783,19 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return `<img class="opa-bg" src="${esc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.remove()"><img class="opa-main" src="${esc}" alt="${label}" loading="lazy" decoding="async" data-fallback="${label}" onload="r1FitOpa(this)" onerror="r1ImgError(this)">`;
     }
     function r1ImageSizesHtml(){
-      return `<details class="panel r1-sizes"><summary>🖼️ Tamanhos das imagens (referência rápida)</summary>
-        <ul>
-          <li><b>Logo / foto da loja:</b> 512 × 512 px, quadrada 1:1. Aparece na vitrine, nos status e no topo da loja. Sem capa, a logo aparece <b>inteira, sem cortar</b>, no card grande.</li>
-          <li><b>Capa da loja (foto grande do card):</b> 1200 × 500 px, horizontal 12:5. É a foto larga do card na vitrine e do topo do cardápio/catálogo. Para preencher o card sem cortar, use foto horizontal nesse tamanho.</li>
-          <li><b>Foto do produto:</b> 800 × 800 px, quadrada 1:1. Aparece no cardápio/catálogo, nas ofertas e na live.</li>
-          <li><b>Banner da Central:</b> 1200 × 450 px, horizontal 8:3. Carrossel no topo da tela inicial.</li>
-          <li><b>Logomarca da plataforma (Central):</b> 512 × 512 px, quadrada 1:1.</li>
-          <li><b>Status / vídeo:</b> 1080 × 1920 px, vertical 9:16 (celular em pé); vídeo até 700 KB.</li>
-        </ul>
-        <p class="hint">Pode enviar maior: o sistema reduz e otimiza sozinho para o app ficar leve. O importante é a proporção certa, para nada cortar nem deformar.</p>
+      const card=(t,size,desc)=>`<div class="r1-size-card"><b>${t}</b><strong>${size}</strong><span>${desc}</span></div>`;
+      return `<details class="panel r1-sizes" open><summary>Tamanhos exatos das imagens</summary>
+        <p class="hint">Use estes tamanhos em cada campo. Pode enviar maior na mesma proporção: o sistema reduz e otimiza sozinho para o aplicativo ficar leve, sem cortar nem deformar.</p>
+        <div class="r1-size-grid">
+          ${card("Logo / foto da loja","512 × 512 px","Quadrada 1:1. Vitrine, status e topo da loja, inteira e sem cortar.")}
+          ${card("Capa da loja","1200 × 500 px","Horizontal 12:5. Foto grande do card e topo do cardápio.")}
+          ${card("Foto do produto","800 × 800 px","Quadrada 1:1. Cardápio, ofertas e live.")}
+          ${card("Banner da Central","1200 × 450 px","Horizontal 8:3. Carrossel no topo da tela inicial.")}
+          ${card("Logomarca da plataforma","512 × 512 px","Quadrada 1:1. Identidade da Central.")}
+          ${card("Status / vídeo","1080 × 1920 px","Vertical 9:16, celular em pé. Vídeo até 700 KB.")}
+        </div>
       </details>`;
     }
-
     function previewDirect(inputId, previewId) {
       const val = document.getElementById(inputId).value.trim();
       const el = document.getElementById(previewId);
@@ -4355,21 +4461,53 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       box.innerHTML = list.map(q => `<button type="button" onclick="document.getElementById('search').value=this.textContent;searchAll();">${escHtml(q)}</button>`).join("");
     }
 
-    /* v29: abas da loja (Cardápio / Informações / Avaliações) trocam a tela,
-       igual à prévia aprovada. Nada empilhado abaixo do cardápio. */
-    function r1StoreTab(tab, btn) {
-      const panes = { menu: "storePaneMenu", info: "storePaneInfo", reviews: "storePaneReviews" };
+    /* v30: cardapio e pagina da loja sao telas SEPARADAS, igual aos
+       prints 99. Nome/setinha no cardapio abre a pagina da loja com
+       abas Informacoes | Avaliacoes; voltar retorna ao cardapio. */
+    function r1ShowStoreView(view, top) {
+      const menu = document.getElementById("storeViewMenu");
+      const page = document.getElementById("storeViewPage");
+      if (menu) menu.hidden = view !== "menu";
+      if (page) page.hidden = view !== "page";
+      if (top) {
+        const sheet = document.querySelector("#catalogModal .sheet");
+        if (sheet) sheet.scrollTop = 0;
+        const modal = document.getElementById("catalogModal");
+        if (modal) modal.scrollTop = 0;
+      }
+    }
+    function r1StorePageTab(tab, btn) {
+      const panes = { info: "storePaneInfo", reviews: "storePaneReviews" };
       Object.keys(panes).forEach(k => {
         const el = document.getElementById(panes[k]);
         if (el) el.hidden = k !== tab;
       });
-      document.querySelectorAll("#catalogContent .store-tabs button").forEach(b => {
+      document.querySelectorAll("#storeViewPage .store-tabs button").forEach(b => {
         const on = b.getAttribute("data-store-tab") === tab;
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
-      const tabs = document.querySelector("#catalogContent .store-tabs");
-      if (tabs && btn) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function r1OpenStorePage(tab) {
+      r1ShowStoreView("page", true);
+      r1StorePageTab(tab === "reviews" ? "reviews" : "info");
+    }
+    function r1BackToStoreMenu() {
+      r1ShowStoreView("menu", true);
+    }
+    function r1ToggleStoreInfo(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = !el.hidden;
+      if (btn) {
+        btn.setAttribute("aria-expanded", el.hidden ? "false" : "true");
+        const label = btn.querySelector("[data-toggle-label]");
+        if (label) label.textContent = el.hidden ? "Ver mais" : "Ver menos";
+      }
+    }
+    function r1StoreTab(tab, btn) {
+      if (tab === "info" || tab === "reviews") return r1OpenStorePage(tab);
+      r1ShowStoreView("menu", false);
     }
     function scrollStoreTo(id) {
       if (id === "storeInfo") return r1StoreTab("info", true);
@@ -4446,15 +4584,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const list=((p && p.acceptedPayments) || []).map(x=>String(x));
       const legacyCard=!r1PayHas(list,/cr[eé]dito|d[eé]bito/i) && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
       const legacyVale=r1PayHas(list,/ticket|alelo|pluxee|sodexo|^vr$/i);
-      const opts=[["Pix",r1PayHas(list,/^pix$/i)],["Cartão de crédito",r1PayHas(list,/cr[eé]dito/i)||legacyCard],
-        ["Cartão de débito",r1PayHas(list,/d[eé]bito/i)||legacyCard],["Dinheiro",r1PayHas(list,/dinheiro/i)],
-        ["Vale refeição",r1PayHas(list,/vale/i)||legacyVale],["Visa",r1PayHas(list,/visa/i)],
-        ["Mastercard",r1PayHas(list,/master/i)],["Elo",r1PayHas(list,/elo/i)],["Hipercard",r1PayHas(list,/hiper/i)],
-        ["Ticket Refeição",r1PayHas(list,/ticket/i)],["Alelo",r1PayHas(list,/alelo/i)],
-        ["Pluxee",r1PayHas(list,/pluxee/i)],["Sodexo",r1PayHas(list,/sodexo/i)],["VR",r1PayHas(list,/^vr$/i)]];
-      return `<h4 style="margin:14px 0 4px;">Formas de pagamento aceitas</h4>
-        <p class="hint">Marque o que a loja aceita. Aparece identificado, com ícone e bandeiras, na aba Informações da página da loja.</p>
-        <div class="r1-pay-choice">${opts.map(o=>`<label><input type="checkbox" class="${cls}" value="${o[0]}" ${o[1]?'checked':''}> ${o[0]}</label>`).join("")}</div>`;
+      const groups=[
+        ["Formas de pagamento",[["Pix",r1PayHas(list,/^pix$/i)],["Cartão de crédito",r1PayHas(list,/cr[eé]dito/i)||legacyCard],["Cartão de débito",r1PayHas(list,/d[eé]bito/i)||legacyCard],["Dinheiro",r1PayHas(list,/dinheiro/i)],["Vale refeição",r1PayHas(list,/vale/i)||legacyVale]]],
+        ["Bandeiras de cartão",[["Visa",r1PayHas(list,/visa/i)],["Mastercard",r1PayHas(list,/master/i)],["Elo",r1PayHas(list,/elo/i)],["Hipercard",r1PayHas(list,/hiper/i)]]],
+        ["Bandeiras de vale refeição",[["Ticket Refeição",r1PayHas(list,/ticket/i)],["Alelo",r1PayHas(list,/alelo/i)],["Pluxee",r1PayHas(list,/pluxee/i)],["Sodexo",r1PayHas(list,/sodexo/i)],["VR",r1PayHas(list,/^vr$/i)]]]
+      ];
+      return `<p class="hint">Marque somente o que a loja aceita. O cliente vê cada forma e bandeira identificada, com ícone, em Informações na página da loja. Se marcar cartão, marque também as bandeiras aceitas.</p>
+        <div class="r1-pay-groups">${groups.map(g=>`<div class="r1-pay-group"><h5>${g[0]}</h5><div class="r1-pay-choice">${g[1].map(o=>`<label><input type="checkbox" class="${cls}" value="${o[0]}" ${o[1]?'checked':''}> ${o[0]}</label>`).join("")}</div></div>`).join("")}</div>`;
     }
     function r1ReadPaymentPanel(cls){
       const out=[]; document.querySelectorAll("."+cls+":checked").forEach(cb=>out.push(cb.value)); return out;
@@ -4478,24 +4614,45 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const flagHtml = r1PayFlagsHtml(accepted);
       const soc = p.socials || {};
       const socialHtml = (soc.instagram || soc.facebook || soc.youtube) ? `<div class="store-info-row"><div class="store-info-ic">${window.r1SvgIcon ? r1SvgIcon("share") : ""}</div><div><h4>Redes sociais</h4><div class="social-links">${soc.instagram ? `<a href="https://instagram.com/${encodeURIComponent(String(soc.instagram).replace('@',''))}" target="_blank" rel="noopener noreferrer" class="social-btn">Instagram</a>` : ''}${soc.facebook ? `<a href="${escHtml(safeHttpsUrl(soc.facebook))}" target="_blank" rel="noopener noreferrer" class="social-btn">Facebook</a>` : ''}${soc.youtube ? `<a href="${escHtml(safeHttpsUrl(soc.youtube))}" target="_blank" rel="noopener noreferrer" class="social-btn">YouTube</a>` : ''}</div></div></div>` : "";
-      const horarios = String(p.hoursText || "").trim() || (p.open24h ? "Aberto 24 horas" : (p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado: " + p.time : ""));
+      const ic = (n) => window.r1SvgIcon ? window.r1SvgIcon(n) : "";
+      const chevron = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>`;
+      const hourLines = String(p.hoursText || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+      const statusTitle = p.open24h ? "Aberto 24 horas" : (p.open ? "Aberto" : "Fechado");
+      const statusSub = p.open24h ? "Horário de funcionamento: 24 horas"
+        : hourLines.length ? "Horário de funcionamento: " + hourLines[0]
+        : (p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado: " + p.time : "");
+      const hoursDetail = hourLines.length
+        ? `<ul class="info-hours">${hourLines.map(l => `<li>${escHtml(l)}</li>`).join("")}</ul>`
+        : `<p>${p.open24h ? "Aberto 24 horas, todos os dias." : escHtml((p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado de entrega: " + p.time : ""))}</p>`;
       const addr = String(p.address || "").trim();
       const mapQ = encodeURIComponent((p.name || "") + " " + addr);
-      const ic = (n) => window.r1SvgIcon ? window.r1SvgIcon(n) : "";
+      const deliveryTxt = [p.delivery ? "Taxa de entrega: " + r1StoreDeliveryLabel(p) : "", p.time ? "Tempo estimado: " + p.time : ""].filter(Boolean).join(" · ") || "Consulte a loja no pedido.";
       return `<section id="storeInfo" class="panel store-info">
-        <h3>Informações da loja</h3>
-        <div class="store-info-row"><div class="store-info-ic">${ic("clock")}</div><div><h4>Horário de funcionamento</h4><p>${escHtml(horarios)}</p></div></div>
-        <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div><h4>Formas de pagamento</h4><p>Na entrega e pelo pedido no WhatsApp</p><div class="payment-badges-list">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}</div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("clock")}</div><div style="flex:1;min-width:0;">
+          <div class="info-row-head"><div><h4>${statusTitle}</h4><p>${escHtml(statusSub)}</p></div>
+          <button type="button" class="info-toggle" aria-expanded="false" aria-label="Ver horários da semana" onclick="r1ToggleStoreInfo('storeHoursDetail', this)">${chevron}</button></div>
+          <div id="storeHoursDetail" class="info-detail" hidden>${hoursDetail}</div>
+        </div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div style="flex:1;min-width:0;">
+          <div class="info-row-head"><div><h4>Formas de pagamento</h4></div>
+          <button type="button" class="info-toggle" aria-expanded="false" onclick="r1ToggleStoreInfo('storePayDetail', this)"><span data-toggle-label>Ver mais</span></button></div>
+          <div class="pay-summary"><div class="payment-badges-list">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}</div>
+          <div id="storePayDetail" class="info-detail" hidden>
+            <p class="pay-group-label">Na entrega</p>
+            <div class="payment-badges-list">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}
+            <p style="margin-top:10px;">Pagamento também pelo pedido no WhatsApp, conforme combinado com a loja. Só aparecem as formas e bandeiras que o lojista marcou no painel.</p>
+          </div>
+        </div></div>
         ${addr ? `<div class="store-info-row"><div class="store-info-ic">${ic("pin")}</div><div style="flex:1;min-width:0;"><h4>Endereço</h4><p>${escHtml(addr)}</p><iframe class="store-map" loading="lazy" title="Mapa da loja" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe><p style="margin-top:7px;"><a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener noreferrer" style="font-weight:900;color:#d9233e;">Abrir no mapa</a></p></div></div>` : ""}
-        <div class="store-info-row"><div class="store-info-ic">${ic("money")}</div><div><h4>Pedido mínimo</h4><p>${money(p.minOrder || 0)}${p.delivery ? " · Entrega: " + escHtml(r1StoreDeliveryLabel(p)) : ""}</p></div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("moto")}</div><div><h4>Entrega da loja</h4><p>${escHtml(deliveryTxt)}</p></div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("money")}</div><div><h4>Mínimo</h4><p>O valor mínimo desta loja é ${money(p.minOrder || 0)}.</p></div></div>
         ${socialHtml}
       </section>`;
     }
     function r1PromoPanelHtml(p){
       const pr = (p && p.promo) || {};
       const sel = (v) => pr.type === v ? "selected" : "";
-      return `<h4 style="margin:14px 0 4px;">Promoção da loja (opcional)</h4>
-        <p class="hint">Ofertas, cupom, combo e entrega grátis ficam escondidos para o cliente. Só aparecem se você ativar aqui. O desconto é da loja, nunca do aplicativo.</p>
+      return `<p class="hint">Opcional. Promoção, cupom, combo e entrega grátis ficam escondidos para o cliente e só aparecem se você ativar aqui. O desconto é sempre da loja, nunca do aplicativo.</p>
         <div class="field"><label>Ativar promoção da loja</label>
           <select id="editPromoActive"><option value="false" ${!pr.active ? "selected" : ""}>Não, manter escondido</option><option value="true" ${pr.active ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
         <div class="field"><label>Tipo de promoção</label>
@@ -4551,22 +4708,21 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }
 
       document.getElementById("catalogContent").innerHTML = `
+        <div id="storeViewMenu">
         <div class="catalog-cover">
           <div class="cover-media ${r1StoreImg(currentPartner,true) ? 'has-banner' : 'logo-only'}">${renderMedia(r1StoreImg(currentPartner,true), currentPartner.name)}</div>
           <div class="store-card-top">
             <div class="store-head">
               <div class="store-head-logo">${renderMedia(r1StoreImg(currentPartner,false), currentPartner.name)}</div>
               <div class="store-head-txt">
-                <h2>${escHtml(currentPartner.name)}</h2>
+                <button type="button" class="store-name-btn" onclick="r1OpenStorePage('info')" aria-label="Ver informações e avaliações da loja">
+                  <h2>${escHtml(currentPartner.name)}</h2>
+                  <span class="store-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span>
+                </button>
                 <p>${escHtml(currentPartner.category)} · Mínimo ${money(currentPartner.minOrder || 0)}<br>${r1StarsHtml(currentPartner)}</p>
               </div>
             </div>
-            <div class="store-status-box">${currentPartner.open ? '<b>Aberta agora</b>' : '<b class="closed">Fechada no momento</b>'}${currentPartner.time ? ' · entrega estimada ' + escHtml(currentPartner.time) : ''}${currentPartner.delivery ? ' · Entrega: ' + escHtml(currentPartner.delivery) : ''}</div>
-            <nav class="store-tabs" role="tablist" aria-label="Página da loja">
-              <button type="button" role="tab" aria-selected="true" class="on" data-store-tab="menu" onclick="r1StoreTab('menu', this)">Cardápio</button>
-              <button type="button" role="tab" aria-selected="false" data-store-tab="info" onclick="r1StoreTab('info', this)">Informações</button>
-              <button type="button" role="tab" aria-selected="false" data-store-tab="reviews" onclick="r1StoreTab('reviews', this)">Avaliações</button>
-            </nav>
+            <div class="store-status-box">${currentPartner.open24h ? '<b>Aberto 24 horas</b>' : currentPartner.open ? '<b>Aberta agora</b>' : '<b class="closed">Fechada no momento</b>'}${(!currentPartner.open && !currentPartner.open24h && currentPartner.hoursText) ? ' · ' + escHtml(String(currentPartner.hoursText).split(/\n+/).map(x=>x.trim()).filter(Boolean)[0] || '') : ''}${currentPartner.time ? ' · entrega estimada ' + escHtml(currentPartner.time) : ''}</div>
           </div>
         </div>
 
@@ -4639,8 +4795,20 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           `).join("") || '<div class="panel">Nenhuma categoria cadastrada ainda.</div>'}
         </div>
         </div>
-        <div id="storePaneInfo" class="store-pane" hidden>${r1StoreInfoHtml(currentPartner, accepted)}</div>
-        <div id="storePaneReviews" class="store-pane" hidden>${r1ReviewsHtml(currentPartner)}</div>
+        </div>
+        <div id="storeViewPage" class="store-page" hidden>
+          <button type="button" class="store-page-back" onclick="r1BackToStoreMenu()" aria-label="Voltar ao cardápio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <h2>${escHtml(currentPartner.name)}</h2>
+          <p class="store-page-cat">${escHtml(currentPartner.category || "")}</p>
+          <nav class="store-tabs" role="tablist" aria-label="Informações e avaliações da loja">
+            <button type="button" role="tab" aria-selected="true" class="on" data-store-tab="info" onclick="r1StorePageTab('info', this)">Informações</button>
+            <button type="button" role="tab" aria-selected="false" data-store-tab="reviews" onclick="r1StorePageTab('reviews', this)">Avaliações</button>
+          </nav>
+          <div id="storePaneInfo" class="store-pane">${r1StoreInfoHtml(currentPartner, accepted)}</div>
+          <div id="storePaneReviews" class="store-pane" hidden>${r1ReviewsHtml(currentPartner)}</div>
+        </div>
       `;
 
       openModal("catalogModal");
@@ -6370,7 +6538,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const banners = db.config.banners;
       container.innerHTML = `
         <div class="panel">
-          <h3>🖼️ Banners de Divulgação da Central R1</h3>
+          <h3>Banners de divulgação da Central R1</h3><p class="r1-panel-guide"><b>Tamanho exato do banner: 1200 × 450 px</b>, horizontal 8:3. Ele aparece no carrossel no topo da tela inicial.</p>
           <div class="spec-card">
             <b>Exibição:</b> Carrossel no topo da tela inicial. Tamanho exato: <b>1200 × 450 px, horizontal 8:3</b>. O sistema otimiza o upload sozinho.
           </div>
@@ -6611,6 +6779,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
       const container = document.getElementById("partnerDetailsContent");
       container.innerHTML = `
+        <p class="r1-panel-guide"><b>Ficha organizada por seções.</b> Confira uma parte de cada vez e salve no final. Abrir a ficha não apaga nada.</p>
+        <h4>1. Dados da loja</h4>
         <div class="field">
           <label>Nome do Estabelecimento</label>
           <input id="adminEditStoreName" value="${p.name || ''}">
@@ -6623,6 +6793,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>CNPJ / CPF</label>
           <input id="adminEditStoreDoc" value="${p.document || ''}">
         </div>
+        <h4>2. Acesso do lojista</h4>
         <div class="field">
           <label>Usuário de Acesso (Login)</label>
           <input id="adminEditStoreUser" value="${p.username || p.id}">
@@ -6636,6 +6807,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <input id="adminEditStoreEmail" type="email" value="${p.email || ''}" ${p.authUid ? 'disabled' : ''} placeholder="e-mail do lojista">
           ${p.authUid ? '<small style="color:#0a7a3c;font-weight:700;">✅ Acesso por e-mail ativo</small>' : `<button type="button" class="btn green" style="margin-top:8px;" onclick="createAccessForPartner(${p.id})">🔑 Criar acesso por e-mail</button>`}
         </div>
+        <h4>3. Contato, endereço e cidade</h4>
         <div class="field">
           <label>WhatsApp de Pedidos</label>
           <input id="adminEditStoreWhats" value="${p.whatsapp || ''}">
@@ -6652,6 +6824,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Cidade do estabelecimento</label>
           <select id="adminEditStoreCity">${(db.config.cities||[]).map(c=>`<option value="${c.id}" ${p.cityId===c.id?'selected':''}>${c.name} - ${c.uf} (${c.status})</option>`).join('')}</select>
         </div>
+        <h4>4. Entrega, pedido mínimo e Pix</h4>
         <div class="field">
           <label>Chave Pix da Loja</label>
           <input id="adminEditStorePix" value="${p.pixKey || ''}">
@@ -6664,14 +6837,18 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Pedido Mínimo (R$)</label>
           <input id="adminEditStoreMinOrder" type="number" step="0.01" value="${p.minOrder || 15}">
         </div>
+        <h4>5. Horários da semana</h4>
         <div class="field">
           <label>Horários de funcionamento (um por linha)</label>
-          <textarea id="adminEditStoreHours" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${escHtml(p.hoursText || "")}</textarea>
+          <textarea id="adminEditStoreHours" rows="4" maxlength="400" placeholder="Segunda a sexta: 11:00 às 22:00&#10;Sábado: 11:00 às 16:00&#10;Domingo: fechado">${escHtml(p.hoursText || "")}</textarea>
         </div>
+        <h4>6. Pagamento, cartões e bandeiras</h4>
         ${r1PaymentPanelHtml(p, "admin-pay-check")}
+        <h4>7. Promoção, cupom, combo ou entrega grátis</h4>
         ${r1PromoPanelHtml(p)}
+        <h4>8. Tamanhos das imagens</h4>
         ${r1ImageSizesHtml()}
-        <button class="btn red" onclick="savePartnerDetailsFromAdmin(${p.id})">Salvar Alterações da Loja</button>
+        <div class="r1-save-bar"><button class="btn red" onclick="savePartnerDetailsFromAdmin(${p.id})">Salvar Alterações da Loja</button></div>
       `;
       openModal("partnerDetailsModal");
     }
@@ -6760,7 +6937,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const c = db.config || {};
       container.innerHTML = `
         <div class="panel">
-          <h3>Identidade & Logomarca da Plataforma</h3>
+          <h3>Identidade e logomarca da plataforma</h3><p class="r1-panel-guide"><b>Tamanho exato da logomarca: 512 × 512 px</b>, quadrada 1:1. Confira a prévia antes de salvar.</p>
           <div class="form">
             <div class="field">
               <label>Título da Plataforma</label>
@@ -7023,7 +7200,7 @@ ${r1ImageSizesHtml()}
 
         <div class="panel">
           ${p.profileType === "cardapio" ? `<label class="field-checkbox" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;"><input type="checkbox" ${p.kind === "pizzaria" ? "checked" : ""} onchange="setStoreKindPizzaria(this.checked)"> <span>🍕 Minha loja é pizzaria (ativa o meio a meio)</span></label>` : ""}
-          <h3>${p.profileType === "catalogo" ? "➕ Cadastrar produto no catálogo de " : "➕ Cadastrar item no cardápio de "}${p.name}</h3>
+          <h3>${p.profileType === "catalogo" ? "Cadastrar produto no catálogo de " : "Cadastrar item no cardápio de "}${p.name}</h3><p class="r1-panel-guide"><b>Foto do produto: 800 × 800 px</b>, quadrada 1:1. Preencha nome, preço e foto; promoção e tamanhos são opcionais.</p>
           <div class="spec-card" style="margin:8px 0 12px;">
             <b>Produtos ativos:</b> ${(p.categories || []).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0)} · sem limite no plano
             <small style="display:block;margin-top:4px;color:var(--muted);">Plano Parceiro Fundador: 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão sobre vendas.</small>
@@ -7353,7 +7530,7 @@ Cheddar | 3,00"></textarea>
 
         <details class="panel help-fold" style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:900;color:var(--primary);">ℹ️ Como escolher a imagem ou vídeo? <span style="float:right;">▼</span></summary><div class="hint" style="padding-top:10px;"><b>Status e AO VIVO:</b> grave com o celular em pé. <br><b>Tamanho exato:</b> 1080 × 1920 px, vertical 9:16; vídeo MP4 até 700 KB, boa iluminação e poucos segundos. <br><b>Onde aparece:</b> nos círculos de Status no topo da tela inicial e na loja.</div></details>
         <div class="panel">
-          <h3>📱 1. Status / Stories de ${p.name}</h3>
+          <h3>1. Status / Stories de ${p.name}</h3><p class="r1-panel-guide"><b>Tamanho exato: 1080 × 1920 px</b>, vertical 9:16, celular em pé. Vídeo até 700 KB.</p>
           <div class="form">
             <div class="field">
               <label>Título / Nome da Oferta do Vídeo</label>
@@ -7423,7 +7600,7 @@ Cheddar | 3,00"></textarea>
 
         <details class="panel help-fold" style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:900;color:var(--primary);">ℹ️ Qual é a imagem da capa? <span style="float:right;">▼</span></summary><div class="hint" style="padding-top:10px;"><b>Capa da loja:</b> foto horizontal da própria loja (fachada, balcão, prato bonito), não é promoção e não é o banner da Central. <br><b>Tamanho exato:</b> 1200 × 500 px, proporção 12:5, JPG ou PNG. <br><b>Onde aparece:</b> é a <b>foto grande do card na vitrine</b> e o topo do cardápio/catálogo. Nesse tamanho ela preenche o card sem cortar. Sem capa, a logo quadrada aparece inteira no card, sem cortar.</div></details>
         <div class="panel">
-          <h3>🖼️ 2. Capa da Loja — foto grande do card (1200 × 500 px)</h3>
+          <h3>2. Capa da loja</h3><p class="r1-panel-guide"><b>Tamanho exato: 1200 × 500 px</b>, horizontal 12:5. É a foto grande do card e do topo do cardápio.</p>
           <div class="form">
             <div class="field">
               <label>Link da Imagem da Capa — 1200 × 500 px, horizontal 12:5</label>
@@ -8169,8 +8346,9 @@ Cheddar | 3,00"></textarea>
 
       container.innerHTML = `
         <div class="panel">
-          <h3>Dados, Redes e Pagamentos de ${p.name}</h3>
+          <h3>Dados da loja: ${p.name}</h3><p class="r1-panel-guide"><b>Preencha por seções, sem pressa.</b> Pagamento e promoção só aparecem para o cliente do jeito que você marcar. Salve no botão no final.</p>
           <div class="form">
+            <h4>1. Dados básicos</h4>
             <div class="field">
               <label>Nome do comércio</label>
               <input value="${p.name}" id="editStoreName">
@@ -8187,6 +8365,7 @@ Cheddar | 3,00"></textarea>
               <label>WhatsApp de pedidos (com DDD)</label>
               <input value="${p.whatsapp}" id="editWhats">
             </div>
+            <h4>2. Modelo de entrega</h4>
             <div class="field">
               <label>Modelo de Frete da Loja</label>
               <select id="editDeliveryType">
@@ -8196,7 +8375,7 @@ Cheddar | 3,00"></textarea>
               </select>
             </div>
 
-            <h4 style="margin:10px 0 4px;">Redes Sociais da Loja</h4>
+            <h4>3. Redes sociais</h4>
             <div class="field">
               <label>Instagram (@usuario ou link)</label>
               <input value="${soc.instagram || ''}" id="editStoreInsta" placeholder="Ex: seunome.oficial">
@@ -8210,10 +8389,10 @@ Cheddar | 3,00"></textarea>
               <input value="${soc.youtube || ''}" id="editStoreYt" placeholder="https://youtube.com/@...">
             </div>
 
-            ${r1PaymentPanelHtml(p, "pay-flag-check")}
+            <h4>4. Pagamento, cartões e bandeiras</h4>${r1PaymentPanelHtml(p, "pay-flag-check")}
 
             ${p.authUid ? `
-            <h4 style="margin:10px 0 4px;">🔐 Acesso ao painel</h4>
+            <h4>5. Acesso ao painel</h4>
             <p class="hint">Você entra com o e-mail <b>${p.email || ''}</b>. A nova senha precisa ter <b>no mínimo 6 caracteres</b>.</p>
             <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
             <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
@@ -8222,7 +8401,7 @@ Cheddar | 3,00"></textarea>
             <button type="button" class="btn outline" style="margin-top:8px;" onclick="sendMyPasswordReset()">Esqueci a senha atual (receber e-mail)</button>
             ` : ''}
             <div style="display:${p.authUid ? 'none' : 'block'};">
-            <h4 style="margin:10px 0 4px;">Credenciais de Acesso da Loja</h4>
+            <h4>5. Acesso ao painel</h4>
             <div class="field">
               <label>Usuário / Login da Loja</label>
               <input value="${p.username || 'loja' + p.id}" id="editStoreUsername">
@@ -8237,8 +8416,9 @@ Cheddar | 3,00"></textarea>
               </div>
             </div>
             </div>
+            <h4>6. Imagens da loja</h4>
             <div class="field">
-              <button type="button" class="btn outline" onclick="storeTab('Vídeos & Capa')">🖼️ Enviar a capa (banner) da loja</button>
+              <button type="button" class="btn outline" onclick="storeTab('Vídeos & Capa')">Enviar a capa da loja (1200 × 500 px)</button>
               <small class="hint">A logo (512 × 512 px) é enviada logo abaixo. A capa (1200 × 500 px, horizontal) é a foto grande do card na vitrine e do topo do cardápio/catálogo.</small>
             </div>
             <div class="field">
@@ -8251,6 +8431,7 @@ Cheddar | 3,00"></textarea>
               <input type="file" accept="image/*" onchange="previewUpload(this, 'storeLogoPreview', 'editStoreLogo', 400)">
               <div id="storeLogoPreview" class="file-preview" style="height:120px;">${renderMedia(r1StoreImg(p,false), p.name)}</div>
             </div>
+            <h4>7. Pedido mínimo, Pix, endereço e entrega</h4>
             <div class="field">
               <label>Valor do Pedido Mínimo (R$)</label>
               <input value="${p.minOrder || 15.00}" type="number" step="0.01" id="editMinOrder">
@@ -8281,13 +8462,17 @@ Cheddar | 3,00"></textarea>
               <label>Tempo estimado</label>
               <input value="${p.time || '25 - 40 min'}" id="editTime">
             </div>
+            <h4>8. Horários da semana</h4>
             <div class="field">
               <label>Horários de funcionamento (um por linha)</label>
-              <textarea id="editHoursText" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${escHtml(p.hoursText || "")}</textarea>
-              <small class="hint">Aparece em Informações na página da loja.</small>
+              <textarea id="editHoursText" rows="4" maxlength="400" placeholder="Segunda a sexta: 11:00 às 22:00&#10;Sábado: 11:00 às 16:00&#10;Domingo: fechado">${escHtml(p.hoursText || "")}</textarea>
+              <small class="hint">Uma linha para cada dia ou período. Aparece em Informações, na página separada da loja, ao tocar na setinha dos horários.</small>
             </div>
+            <h4>9. Promoção, cupom, combo ou entrega grátis</h4>
             ${r1PromoPanelHtml(p)}
+            <h4>10. Tamanhos exatos das imagens</h4>
             ${r1ImageSizesHtml()}
+            <h4>11. Abrir ou fechar a loja</h4>
             <div class="field">
               <label>Status de Funcionamento</label>
               <select id="editOpen">
@@ -8295,7 +8480,7 @@ Cheddar | 3,00"></textarea>
                 <option value="false" ${!p.open ? 'selected' : ''}>Fechado temporariamente</option>
               </select>
             </div>
-            <button class="btn red" onclick="saveStoreData()">Salvar Dados e Credenciais</button>
+            <div class="r1-save-bar"><button class="btn red" onclick="saveStoreData()">Salvar Dados e Credenciais</button></div>
           </div>
         </div>
       `;
