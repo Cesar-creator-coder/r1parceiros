@@ -413,6 +413,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-size-card strong{display:block;margin:4px 0;color:#c71f38;font-size:17px;line-height:1.2;white-space:nowrap}
 .r1-size-card span{display:block;color:#5b6270;font-size:13px;line-height:1.4}
 .file-preview{border-radius:14px;overflow:hidden;background:#f7f8fa}
+.r1-img-page{display:grid;gap:12px}.r1-img-card{border:1px solid #e2e6ec;border-radius:16px;background:#fff;padding:14px;min-width:0}
+.r1-img-card h4{margin:0 0 4px;font-size:16px}.r1-img-size{color:#c71f38;font-weight:900;font-size:15px}
+.r1-img-card .file-preview{height:130px;margin-top:8px}.r1-opt{display:inline-block;background:#eef6ee;color:#1d6b35;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800;margin-left:6px}
 #adminTabs{padding:10px 2px 12px}
 #adminTabs .tab{min-height:50px;border-radius:14px;font-size:13.5px;padding:9px 12px}
 .panel-tabs,.tabs,.subtabs{scrollbar-width:none}
@@ -940,7 +943,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               <div class="field">
                 <label>Ou Upload da Imagem da Capa (1200 × 500 px, horizontal 12:5)</label>
                 <input type="file" accept="image/*" onchange="previewUpload(this, 'capaPreview', 'bannerUrl', 600)">
-                <div id="capaPreview" class="file-preview">${p.banner ? `<img src="${p.banner}" onerror="this.style.display=\'none\'">` : 'Sem capa'}</div>
+                <div id="capaPreview" class="file-preview">${p.banner ? `<img src="${p.banner}" onerror="this.style.display=\'none\'">` : 'Sem capa'}</div><button type="button" class="btn outline" style="margin-top:8px;" onclick="r1ClearImage('bannerUrl','capaPreview')">Remover capa</button>
               </div>
               <button type="button" class="btn dark" onclick="saveBanner()">Salvar Capa</button>
             </div>
@@ -1070,7 +1073,22 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               <div class="field"><label>Título da promoção</label><input id="stPromoTitle" maxlength="60" value="${((p.promo && p.promo.title) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Combo do dia"></div>
               <div class="field"><label>Texto da promoção</label><input id="stPromoText" maxlength="140" value="${((p.promo && p.promo.text) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
               <div class="field"><label>Código do cupom (se for cupom)</label><input id="stPromoCode" maxlength="24" value="${((p.promo && p.promo.code) || "").replace(/"/g, "&quot;")}" placeholder="Ex: PASTEL10"></div>
-              <h4>7. Tamanhos exatos das imagens</h4>
+              <h4>7. Imagens da loja, tudo num lugar só</h4>
+              <p class="hint">Tudo opcional: subir do celular ou colar link, remover e trocar. Salvar nunca trava por campo vazio, nem por status ou vídeo.</p>
+              <div class="r1-img-page">
+                <div class="r1-img-card"><h4>Logo / foto da loja<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">512 × 512 px, quadrada 1:1</div>
+                  <div class="field"><label>Colar link da logo</label><input id="stLogo" value="${(p.logo||"").replace(/"/g,"&quot;")}" placeholder="https://exemplo.com/logo.jpg" oninput="previewDirect('stLogo','stLogoPreview')"></div>
+                  <div class="field"><label>Ou subir do celular</label><input type="file" accept="image/*" onchange="previewUpload(this,'stLogoPreview','stLogo',512)"><div id="stLogoPreview" class="file-preview">${p.logo?`<img src="${p.logo}" onerror="this.parentElement.textContent='Sem logo'">`:"Sem logo. Pode deixar vazio."}</div></div>
+                  <button type="button" class="btn outline" onclick="r1ClearImage('stLogo','stLogoPreview')">Remover logo</button></div>
+                <div class="r1-img-card"><h4>Capa da loja<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1200 × 500 px, horizontal 12:5</div>
+                  <div class="field"><label>Colar link da capa</label><input id="stBanner" value="${(p.banner||"").replace(/"/g,"&quot;")}" placeholder="https://exemplo.com/capa.jpg" oninput="previewDirect('stBanner','stBannerPreview')"></div>
+                  <div class="field"><label>Ou subir do celular</label><input type="file" accept="image/*" onchange="previewUpload(this,'stBannerPreview','stBanner',1200,0.72)"><div id="stBannerPreview" class="file-preview">${p.banner?`<img src="${p.banner}" onerror="this.parentElement.textContent='Sem capa'">`:"Sem capa. Pode deixar vazio."}</div></div>
+                  <button type="button" class="btn outline" onclick="r1ClearImage('stBanner','stBannerPreview')">Remover capa</button></div>
+                <div class="r1-img-card"><h4>Banner da Central<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1200 × 450 px, horizontal 8:3</div><small class="hint">Banner da plataforma, quem coloca é a Central.</small></div>
+                <div class="r1-img-card"><h4>Foto do produto<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">800 × 800 px, quadrada 1:1</div><small class="hint">Cada produto tem sua foto na aba Cardápio, subir ou link.</small></div>
+                <div class="r1-img-card"><h4>Status / vídeo<span class="r1-opt">Opcional</span></h4><div class="r1-img-size">1080 × 1920 px, vertical 9:16</div><small class="hint">Vídeo até 700 KB, na aba Stories. Vazio nunca barra salvar.</small></div>
+              </div>
+              <h4>Tamanhos exatos das imagens</h4>
               <div class="r1-size-grid">
                 <div class="r1-size-card"><b>Logo da loja</b><strong>512 × 512 px</strong><span>Quadrada 1:1.</span></div>
                 <div class="r1-size-card"><b>Capa da loja</b><strong>1200 × 500 px</strong><span>Horizontal 12:5.</span></div>
@@ -1078,7 +1096,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 <div class="r1-size-card"><b>Banner da Central</b><strong>1200 × 450 px</strong><span>Horizontal 8:3.</span></div>
                 <div class="r1-size-card"><b>Status / vídeo</b><strong>1080 × 1920 px</strong><span>Vertical 9:16. Vídeo até 700 KB.</span></div>
               </div>
-              <p class="hint">Pode enviar maior na mesma proporção: o sistema reduz e otimiza sozinho, sem cortar nem deformar. A logo é enviada no painel principal; neste painel você envia capa, produto e status nos campos identificados.</p>
+              <p class="hint">Pode enviar maior na mesma proporção: o sistema reduz e otimiza sozinho, sem cortar nem deformar. Logo e capa ficam aqui, tudo num lugar só; produto e status continuam nas abas deles, sem mudar nada.</p>
               <h4>8. Abrir ou fechar a loja</h4>
               <div class="field">
                 <label>Status de Funcionamento</label>
@@ -1391,6 +1409,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.minOrder = Number(document.getElementById("stMin").value) || 0;
       p.pixKey = document.getElementById("stPix").value.trim();
       p.open = document.getElementById("stOpen").value === "true";
+      const _sl=document.getElementById("stLogo"), _sb2=document.getElementById("stBanner"); if(_sl) p.logo=_sl.value.trim(); if(_sb2) p.banner=_sb2.value.trim();
       p.hoursText = (document.getElementById("stHours")?.value || "").trim().slice(0, 400);
       if (document.querySelector(".st-pay-check")) { p.acceptedPayments = []; document.querySelectorAll(".st-pay-check:checked").forEach(cb => p.acceptedPayments.push(cb.value)); }
       p.promo = {
@@ -1408,6 +1427,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       toast("Configurações e senha salvas com sucesso!");
     }
 
+    function r1ClearImage(inputId, previewId){ const i=document.getElementById(inputId); if(i) i.value=""; const p=document.getElementById(previewId); if(p) p.innerHTML="Sem imagem. Pode deixar vazio, é opcional."; toast("Imagem removida deste campo. Salve para confirmar."); }
     function previewDirect(inputId, previewId) {
       const val = document.getElementById(inputId).value.trim();
       const el = document.getElementById(previewId);
