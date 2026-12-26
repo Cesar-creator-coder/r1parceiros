@@ -9552,5 +9552,15 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
 .catalog-cover .cover-media.has-banner{background:#14161a}
 .catalog-cover .cover-media.has-banner img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;display:block}
 </style>
+<style id="r1-v39-capa">
+/* v39: capa 1200x500 inteira visivel no cardapio.
+   O cartao branco do nome nao sobe mais por cima da capa
+   (antes margin-top:-22px apagava o texto inferior da arte).
+   Capa na proporcao 12:5, responsiva; logo redonda e nome mantidos. */
+#storeViewMenu .catalog-cover .cover-media.has-banner{height:auto!important;aspect-ratio:12/5;max-height:340px}
+#storeViewMenu .catalog-cover .cover-media.has-banner img,#storeViewMenu .catalog-cover .cover-media.has-banner video{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;display:block}
+#storeViewMenu .store-card-top{margin-top:0!important;border-radius:0!important}
+@media(max-width:420px){#storeViewMenu .catalog-cover .cover-media.has-banner{height:auto!important;aspect-ratio:12/5}}
+</style>
 </body>
 </html>
