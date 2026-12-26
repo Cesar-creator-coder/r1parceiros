@@ -514,7 +514,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           if (doc.exists && doc.data()) {
             db = doc.data(); r1CloudCount = Array.isArray(db.partners) ? db.partners.length : 0;
             try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) {}
-            if (loggedMoto) renderCurrentTab();
+            if (loggedMoto) { if (window.r1RenderWhenIdle) window.r1RenderWhenIdle(renderCurrentTab); else renderCurrentTab(); }
           }
         });
       }
@@ -1011,5 +1011,60 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     wrapped.__r1clean=true; window[fn]=wrapped;
   });
 })();
-</script></body>
+</script><style id="r1-v35-campo-firme">
+/* v35: campo firme ao preencher - sem pulo de tela/teclado */
+html,body{overflow-anchor:none!important;scroll-behavior:auto!important}
+.modal{height:100svh!important;max-height:100svh!important}
+.modal .sheet{max-height:92svh!important;overscroll-behavior:contain;scroll-padding-top:16px;scroll-padding-bottom:40px}
+#catalogModal .sheet{height:100svh!important;max-height:100svh!important}
+.store-page{min-height:100svh!important}
+.app{min-height:100svh}
+input,select,textarea{font-size:16px!important;scroll-margin-top:96px;scroll-margin-bottom:150px}
+input[type="checkbox"],input[type="radio"]{font-size:inherit!important}
+textarea{resize:vertical}
+body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #aiFab,body.r1-typing #aiTab{visibility:hidden!important}
+</style>
+<script id="r1-v35-campo-firme-js">
+/* v35: nao redesenhar a tela enquanto a pessoa digita (campo nao pula nem perde o foco) */
+(function(){
+  window.r1IsTyping=function(){
+    var a=document.activeElement;
+    return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="radio"&&a.type!=="file"&&a.type!=="button"&&a.type!=="submit");
+  };
+  window.r1DeferredRender=null;
+  window.r1RenderWhenIdle=function(fn){
+    if(window.r1IsTyping()){window.r1DeferredRender=fn;return;}
+    fn();
+  };
+  document.addEventListener("focusin",function(e){
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add("r1-typing");
+  });
+  document.addEventListener("focusout",function(){
+    setTimeout(function(){
+      if(window.r1IsTyping())return;
+      document.body.classList.remove("r1-typing");
+      if(window.r1DeferredRender){var fn=window.r1DeferredRender;window.r1DeferredRender=null;try{fn();}catch(e){}}
+    },90);
+  });
+  var searchTimer=null;
+  window.r1SearchInput=function(){
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(function(){if(typeof searchAll==="function")searchAll();},180);
+  };
+  window.r1PartnerSearchInput=function(el){
+    window.r1PartnerSearch=el.value;
+    var caret=el.selectionStart, sheet=el.closest(".sheet"), panel=document.querySelector("#centralPanel .panel");
+    var sheetTop=sheet?sheet.scrollTop:0, winY=window.scrollY;
+    renderPartnersAndPlans(panel?panel.parentElement:el.closest(".panel"));
+    var novo=document.getElementById("centralPartnerSearch");
+    if(novo){
+      novo.focus({preventScroll:true});
+      try{novo.setSelectionRange(caret,caret);}catch(e){}
+    }
+    if(sheet)sheet.scrollTop=sheetTop;
+    window.scrollTo(0,winY);
+  };
+})();
+</script>
+</body>
 </html>
