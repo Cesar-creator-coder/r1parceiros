@@ -1867,6 +1867,41 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
  .store-card.opa{gap:10px;padding:10px}
  .store-card.opa .opa-img{width:56px;height:56px;flex-basis:56px}
 }
+<style>
+/* ===== v29: pagina da loja IGUAL a primeira previa aprovada.
+   Cardapio limpo so com produtos; pagamento somente em Informacoes;
+   Informacoes/Avaliacoes em abas proprias que trocam a tela. ===== */
+.catalog-cover{background:#fff;color:#171a20;border-radius:20px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.12);margin-bottom:12px;padding:0}
+.catalog-cover .cover-media.has-banner{height:148px;aspect-ratio:auto;border-radius:0;margin:0;background:#14161a}
+.catalog-cover .cover-media.logo-only{height:110px;border-radius:0;margin:0}
+.store-card-top{background:#fff;border-radius:24px 24px 0 0;margin-top:-22px;position:relative;z-index:2;padding:16px 16px 0}
+.store-head{margin:0;padding:0}
+.store-head-logo{width:66px;height:66px;flex-basis:66px}
+.store-head-txt{padding-top:0}
+.catalog-cover .store-head-txt h2{font-size:23px;line-height:1.15;color:#171a20}
+.catalog-cover .store-head-txt p{color:#666;font-size:14px;line-height:1.45}
+.store-status-box{margin:14px 0 2px;background:#f0f0f1;border-radius:12px;padding:13px 14px;font-size:14.5px;color:#333}
+.store-status-box b{color:#16833a}.store-status-box b.closed{color:#c40000}
+.store-tabs{display:flex;gap:22px;border-bottom:1px solid #ddd;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}
+.store-tabs button{border:0;background:none;font-size:16px;font-weight:700;padding:11px 2px;color:#777;cursor:pointer;min-height:44px;white-space:nowrap}
+.store-tabs button.on{color:#111;border-bottom:3px solid #d80000}
+.store-pane[hidden]{display:none!important}
+.store-info .payment-badges-list{background:transparent!important;padding:0!important;margin:8px 0 0!important}
+.store-info .pay-badge{background:#fff!important;color:#1d2129!important;border:1px solid #ddd!important;border-radius:9px!important;padding:7px 9px!important;font-size:13px!important}
+.store-info .pay-badge .r1-ic{stroke:#c40000}
+.store-info .pay-badge.pay-pix{color:#0a8a7a!important}
+.pay-pix-mark{color:#0a8a7a;font-weight:900}
+.pay-flag{display:inline-flex;align-items:center;gap:6px}
+.pay-flag.visa{color:#1a2f9e;font-style:italic}
+.pay-flag.elo{color:#222;text-transform:lowercase}
+.mc-circles{display:inline-flex;align-items:center}
+.mc-circles i{width:15px;height:15px;border-radius:50%;background:#e30613;display:inline-block}
+.mc-circles i+i{background:#f79e1b;margin-left:-6px;opacity:.92}
+.store-info .social-links{padding:0!important;margin-top:8px}
+.store-info .social-btn{background:#f0f0f1;color:#171a20;border:1px solid #ddd}
+.r1-pay-choice{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fafafa;padding:10px;border-radius:10px;border:1px solid #ddd}
+.r1-pay-choice label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
+@media(max-width:420px){.catalog-cover .cover-media.has-banner{height:128px}.store-head-logo{width:64px;height:64px;flex-basis:64px}.catalog-cover .store-head-txt h2{font-size:20px}.store-tabs{gap:18px}}
 </style>
 </head>
 <body>
@@ -4320,12 +4355,32 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       box.innerHTML = list.map(q => `<button type="button" onclick="document.getElementById('search').value=this.textContent;searchAll();">${escHtml(q)}</button>`).join("");
     }
 
+    /* v29: abas da loja (Cardápio / Informações / Avaliações) trocam a tela,
+       igual à prévia aprovada. Nada empilhado abaixo do cardápio. */
+    function r1StoreTab(tab, btn) {
+      const panes = { menu: "storePaneMenu", info: "storePaneInfo", reviews: "storePaneReviews" };
+      Object.keys(panes).forEach(k => {
+        const el = document.getElementById(panes[k]);
+        if (el) el.hidden = k !== tab;
+      });
+      document.querySelectorAll("#catalogContent .store-tabs button").forEach(b => {
+        const on = b.getAttribute("data-store-tab") === tab;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      const tabs = document.querySelector("#catalogContent .store-tabs");
+      if (tabs && btn) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     function scrollStoreTo(id) {
+      if (id === "storeInfo") return r1StoreTab("info", true);
+      if (id === "storeReviews") return r1StoreTab("reviews", true);
+      r1StoreTab("menu");
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function scrollStoreCat(i) {
+      r1StoreTab("menu");
       const el = document.getElementById("storeCat" + i);
       if (!el) return;
       el.classList.add("open");
@@ -4333,6 +4388,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
     function scrollToStoreProduct(productName) {
+      r1StoreTab("menu");
       const nodes = [...document.querySelectorAll("#catalogContent .catalog-cats .product")];
       const target = nodes.find(n => n.textContent.toLowerCase().includes(String(productName).toLowerCase()));
       if (!target) return;
@@ -4357,21 +4413,51 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
 
-    /* v23: selos limpos de pagamento (Pix, crédito, débito, dinheiro) — sem bandeiras coladas.
-       Os dados cadastrados (acceptedPayments) não mudam; só a apresentação. */
+    /* v29: pagamento SOMENTE em Informações, selos identificados com ícone
+       e bandeiras, conforme a escolha do lojista no painel (acceptedPayments).
+       Cadastros antigos ("Cartão na entrega", bandeiras soltas) continuam
+       valendo: viram Crédito + Débito + bandeiras na apresentação. */
+    function r1PayHas(list, re){ return (list||[]).some(x => re.test(String(x))); }
     function r1PaymentBadgesHtml(accepted){
       const list=(accepted||[]).map(x=>String(x));
-      const hasCard=list.some(x=>/visa|master|elo|hiper|cart/i.test(x));
-      const hasVale=list.some(x=>/alelo|sodexo|ticket|vr|vale/i.test(x));
+      const explicitCard=r1PayHas(list,/cr[eé]dito|d[eé]bito/i);
+      const legacyCard=!explicitCard && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
+      const brands=legacyCard;
       const badges=[];
-      if(list.includes('Pix')) badges.push(['pix','Pix','pay-pix']);
-      if(hasCard){ badges.push(['card','Crédito','']); badges.push(['card','Débito','']); }
-      if(list.includes('Dinheiro')) badges.push(['cash','Dinheiro','']);
-      if(hasVale) badges.push(['receipt','Vale refeição','']);
-      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|cart|alelo|sodexo|ticket|vr|vale/i.test(x))
+      if(r1PayHas(list,/^pix$/i)) badges.push(['pix','<span class="pay-pix-mark">◆</span> Pix','pay-pix']);
+      if(r1PayHas(list,/cr[eé]dito/i) || legacyCard || brands) badges.push(['card','Crédito','']);
+      if(r1PayHas(list,/d[eé]bito/i) || legacyCard || brands) badges.push(['card','Débito','']);
+      if(r1PayHas(list,/dinheiro/i)) badges.push(['cash','Dinheiro','']);
+      if(r1PayHas(list,/vale|ticket|alelo|pluxee|sodexo|^vr$/i)) badges.push(['receipt','Vale refeição','']);
+      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|cart|cr[eé]dito|d[eé]bito|alelo|sodexo|ticket|pluxee|^vr$|vale/i.test(x))
         .forEach(x=>badges.push(['check',escHtml(x),'']));
       if(!badges.length) badges.push(['check','Consulte a loja','']);
-      return badges.map(b=>`<span class="pay-badge ${b[2]}">${window.r1SvgIcon?r1SvgIcon(b[0]):''}${b[1]}</span>`).join('');
+      return badges.map(b=>`<span class="pay-badge ${b[2]}">${b[0]==='pix'?'':(window.r1SvgIcon?r1SvgIcon(b[0]):'')}${b[1]}</span>`).join('');
+    }
+    function r1PayFlagsHtml(accepted){
+      const list=(accepted||[]).map(x=>String(x));
+      const defs=[[/visa/i,'visa','VISA'],[/master/i,'mastercard','<span class="mc-circles"><i></i><i></i></span>Mastercard'],
+        [/elo/i,'elo','elo'],[/hiper/i,'hipercard','Hipercard'],[/ticket/i,'ticket','Ticket'],
+        [/alelo/i,'alelo','Alelo'],[/pluxee/i,'pluxee','Pluxee'],[/sodexo/i,'sodexo','Sodexo'],[/^vr$/i,'vr','VR']];
+      const flags=defs.filter(d=>r1PayHas(list,d[0]));
+      return flags.length ? `<div class="pay-flags">${flags.map(d=>`<span class="pay-flag ${d[1]}">${d[2]}</span>`).join("")}</div>` : "";
+    }
+    function r1PaymentPanelHtml(p, cls){
+      const list=((p && p.acceptedPayments) || []).map(x=>String(x));
+      const legacyCard=!r1PayHas(list,/cr[eé]dito|d[eé]bito/i) && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
+      const legacyVale=r1PayHas(list,/ticket|alelo|pluxee|sodexo|^vr$/i);
+      const opts=[["Pix",r1PayHas(list,/^pix$/i)],["Cartão de crédito",r1PayHas(list,/cr[eé]dito/i)||legacyCard],
+        ["Cartão de débito",r1PayHas(list,/d[eé]bito/i)||legacyCard],["Dinheiro",r1PayHas(list,/dinheiro/i)],
+        ["Vale refeição",r1PayHas(list,/vale/i)||legacyVale],["Visa",r1PayHas(list,/visa/i)],
+        ["Mastercard",r1PayHas(list,/master/i)],["Elo",r1PayHas(list,/elo/i)],["Hipercard",r1PayHas(list,/hiper/i)],
+        ["Ticket Refeição",r1PayHas(list,/ticket/i)],["Alelo",r1PayHas(list,/alelo/i)],
+        ["Pluxee",r1PayHas(list,/pluxee/i)],["Sodexo",r1PayHas(list,/sodexo/i)],["VR",r1PayHas(list,/^vr$/i)]];
+      return `<h4 style="margin:14px 0 4px;">Formas de pagamento aceitas</h4>
+        <p class="hint">Marque o que a loja aceita. Aparece identificado, com ícone e bandeiras, na aba Informações da página da loja.</p>
+        <div class="r1-pay-choice">${opts.map(o=>`<label><input type="checkbox" class="${cls}" value="${o[0]}" ${o[1]?'checked':''}> ${o[0]}</label>`).join("")}</div>`;
+    }
+    function r1ReadPaymentPanel(cls){
+      const out=[]; document.querySelectorAll("."+cls+":checked").forEach(cb=>out.push(cb.value)); return out;
     }
 
 
@@ -4389,18 +4475,20 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return `<div class="store-promo-strip"><b>${escHtml(titulo)}</b>${texto ? `<p>${escHtml(texto)}</p>` : ""}${codigo ? `<span class="store-promo-code">${escHtml(codigo)}</span>` : ""}</div>`;
     }
     function r1StoreInfoHtml(p, accepted){
-      const flags = (accepted || []).filter(x => /visa|master|elo|hiper|ticket|alelo|pluxee|sodexo|vr/i.test(String(x)));
-      const flagHtml = flags.length ? `<div class="pay-flags">${flags.map(f => `<span class="pay-flag ${escHtml(String(f).toLowerCase().replace(/[^a-z]/g,""))}">${escHtml(f)}</span>`).join("")}</div>` : "";
+      const flagHtml = r1PayFlagsHtml(accepted);
+      const soc = p.socials || {};
+      const socialHtml = (soc.instagram || soc.facebook || soc.youtube) ? `<div class="store-info-row"><div class="store-info-ic">${window.r1SvgIcon ? r1SvgIcon("share") : ""}</div><div><h4>Redes sociais</h4><div class="social-links">${soc.instagram ? `<a href="https://instagram.com/${encodeURIComponent(String(soc.instagram).replace('@',''))}" target="_blank" rel="noopener noreferrer" class="social-btn">Instagram</a>` : ''}${soc.facebook ? `<a href="${escHtml(safeHttpsUrl(soc.facebook))}" target="_blank" rel="noopener noreferrer" class="social-btn">Facebook</a>` : ''}${soc.youtube ? `<a href="${escHtml(safeHttpsUrl(soc.youtube))}" target="_blank" rel="noopener noreferrer" class="social-btn">YouTube</a>` : ''}</div></div></div>` : "";
       const horarios = String(p.hoursText || "").trim() || (p.open24h ? "Aberto 24 horas" : (p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado: " + p.time : ""));
       const addr = String(p.address || "").trim();
       const mapQ = encodeURIComponent((p.name || "") + " " + addr);
       const ic = (n) => window.r1SvgIcon ? window.r1SvgIcon(n) : "";
-      return `<section id="storeInfo" class="panel" style="margin-top:14px;">
+      return `<section id="storeInfo" class="panel store-info">
         <h3>Informações da loja</h3>
         <div class="store-info-row"><div class="store-info-ic">${ic("clock")}</div><div><h4>Horário de funcionamento</h4><p>${escHtml(horarios)}</p></div></div>
-        <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div><h4>Formas de pagamento</h4><div class="payment-badges-list" style="margin:0;">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}</div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div><h4>Formas de pagamento</h4><p>Na entrega e pelo pedido no WhatsApp</p><div class="payment-badges-list">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}</div></div>
         ${addr ? `<div class="store-info-row"><div class="store-info-ic">${ic("pin")}</div><div style="flex:1;min-width:0;"><h4>Endereço</h4><p>${escHtml(addr)}</p><iframe class="store-map" loading="lazy" title="Mapa da loja" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe><p style="margin-top:7px;"><a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener noreferrer" style="font-weight:900;color:#d9233e;">Abrir no mapa</a></p></div></div>` : ""}
         <div class="store-info-row"><div class="store-info-ic">${ic("money")}</div><div><h4>Pedido mínimo</h4><p>${money(p.minOrder || 0)}${p.delivery ? " · Entrega: " + escHtml(r1StoreDeliveryLabel(p)) : ""}</p></div></div>
+        ${socialHtml}
       </section>`;
     }
     function r1PromoPanelHtml(p){
@@ -4429,7 +4517,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       };
     }
 
-    function openCatalog(id) {
+    function openCatalog(id, initialTab) {
       currentPartner = db.partners.find(p => p.id === id);
       if (!currentPartner || currentPartner.blocked) {
         return toast("Estabelecimento indisponível no momento.");
@@ -4465,38 +4553,24 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("catalogContent").innerHTML = `
         <div class="catalog-cover">
           <div class="cover-media ${r1StoreImg(currentPartner,true) ? 'has-banner' : 'logo-only'}">${renderMedia(r1StoreImg(currentPartner,true), currentPartner.name)}</div>
-          <div class="store-head">
-            <div class="store-head-logo">${renderMedia(r1StoreImg(currentPartner,false), currentPartner.name)}</div>
-            <div class="store-head-txt">
-              <h2>${escHtml(currentPartner.name)}</h2>
-              <p>${escHtml(currentPartner.category)} · Mínimo ${money(currentPartner.minOrder || 0)} · ${r1StarsHtml(currentPartner)}</p>
+          <div class="store-card-top">
+            <div class="store-head">
+              <div class="store-head-logo">${renderMedia(r1StoreImg(currentPartner,false), currentPartner.name)}</div>
+              <div class="store-head-txt">
+                <h2>${escHtml(currentPartner.name)}</h2>
+                <p>${escHtml(currentPartner.category)} · Mínimo ${money(currentPartner.minOrder || 0)}<br>${r1StarsHtml(currentPartner)}</p>
+              </div>
             </div>
-          </div>
-          
-          <div class="catalog-badges">
-            <span class="catalog-badge" style="background:${currentPartner.open ? 'var(--green)' : 'var(--primary)'}">
-              ${currentPartner.open ? '● Aberta Agora' : '● Fechada'}
-            </span>
-            <span class="catalog-badge">◷ ${escHtml(currentPartner.time)}</span>
-            <span class="catalog-badge">Pedido mínimo ${money(currentPartner.minOrder || 0)}</span>
-            <span class="catalog-badge">Entrega: ${escHtml(currentPartner.delivery)}</span>
-            <span class="catalog-badge">${r1StarsHtml(currentPartner)}</span>
-          </div>
-
-          ${(soc.instagram || soc.facebook || soc.youtube) ? `
-            <div class="social-links">
-              ${soc.instagram ? `<a href="https://instagram.com/${encodeURIComponent(String(soc.instagram).replace('@',''))}" target="_blank" rel="noopener noreferrer" class="social-btn">📷 Instagram</a>` : ''}
-              ${soc.facebook ? `<a href="${escHtml(safeHttpsUrl(soc.facebook))}" target="_blank" rel="noopener noreferrer" class="social-btn">📘 Facebook</a>` : ''}
-              ${soc.youtube ? `<a href="${escHtml(safeHttpsUrl(soc.youtube))}" target="_blank" rel="noopener noreferrer" class="social-btn">📺 YouTube</a>` : ''}
-            </div>
-          ` : ''}
-
-          <div class="payment-badges-list">
-            <small>Formas de pagamento</small>
-            ${r1PaymentBadgesHtml(accepted)}
+            <div class="store-status-box">${currentPartner.open ? '<b>Aberta agora</b>' : '<b class="closed">Fechada no momento</b>'}${currentPartner.time ? ' · entrega estimada ' + escHtml(currentPartner.time) : ''}${currentPartner.delivery ? ' · Entrega: ' + escHtml(currentPartner.delivery) : ''}</div>
+            <nav class="store-tabs" role="tablist" aria-label="Página da loja">
+              <button type="button" role="tab" aria-selected="true" class="on" data-store-tab="menu" onclick="r1StoreTab('menu', this)">Cardápio</button>
+              <button type="button" role="tab" aria-selected="false" data-store-tab="info" onclick="r1StoreTab('info', this)">Informações</button>
+              <button type="button" role="tab" aria-selected="false" data-store-tab="reviews" onclick="r1StoreTab('reviews', this)">Avaliações</button>
+            </nav>
           </div>
         </div>
 
+        <div id="storePaneMenu" class="store-pane">
         ${r1LiveHtml(currentPartner)}
         ${(() => {
           const cp = currentPartner;
@@ -4531,10 +4605,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           };
           const chips = [(promoOn && promos.length) ? `<button class="store-chip" onclick="scrollStoreTo('storeOffers')">Ofertas</button>` : "", top.length ? `<button class="store-chip" onclick="scrollStoreTo('storeTop')">Mais vendidos</button>` : ""]
             .concat(cats.map((c, i) => (c.products||[]).some(x=>!x.paused) ? `<button class="store-chip" onclick="scrollStoreCat(${i})">${escHtml(c.name)}</button>` : ""))
-            .concat([`<button class="store-chip" onclick="scrollStoreTo('storeInfo')">Informações</button>`, `<button class="store-chip" onclick="scrollStoreTo('storeReviews')">Avaliações</button>`]).join("");
+            .join("");
           return `
             ${r1PromoStripHtml(cp)}
-            <div class="store-chips">${chips}</div>
+            ${chips ? `<div class="store-chips">${chips}</div>` : ""}
             ${(promoOn && promos.length) ? `<section id="storeOffers" class="store-block"><h3>Ofertas da loja</h3><div class="store-hscroll">${promos.map(x => card(x, 0)).join("")}</div></section>` : ""}
             ${top.length ? `<section id="storeTop" class="store-block"><h3>Mais vendidos</h3>${top.map((x, i) => topRow(x, i + 1)).join("")}</section>` : ""}`;
         })()}
@@ -4564,11 +4638,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             </section>
           `).join("") || '<div class="panel">Nenhuma categoria cadastrada ainda.</div>'}
         </div>
-        ${r1StoreInfoHtml(currentPartner, accepted)}
-        ${r1ReviewsHtml(currentPartner)}
+        </div>
+        <div id="storePaneInfo" class="store-pane" hidden>${r1StoreInfoHtml(currentPartner, accepted)}</div>
+        <div id="storePaneReviews" class="store-pane" hidden>${r1ReviewsHtml(currentPartner)}</div>
       `;
 
       openModal("catalogModal");
+      if (initialTab === "info" || initialTab === "reviews") r1StoreTab(initialTab);
     }
 
     let selectedProductOptions = null;
@@ -6592,6 +6668,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Horários de funcionamento (um por linha)</label>
           <textarea id="adminEditStoreHours" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${escHtml(p.hoursText || "")}</textarea>
         </div>
+        ${r1PaymentPanelHtml(p, "admin-pay-check")}
         ${r1PromoPanelHtml(p)}
         ${r1ImageSizesHtml()}
         <button class="btn red" onclick="savePartnerDetailsFromAdmin(${p.id})">Salvar Alterações da Loja</button>
@@ -6616,6 +6693,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.delivery = document.getElementById("adminEditStoreDelivery").value.trim();
       p.minOrder = Number(document.getElementById("adminEditStoreMinOrder").value) || 0;
       p.hoursText = (document.getElementById("adminEditStoreHours")?.value || "").trim().slice(0, 400);
+      if (document.querySelector(".admin-pay-check")) p.acceptedPayments = r1ReadPaymentPanel("admin-pay-check");
       r1ReadPromoPanel(p);
 
       save();
@@ -7643,14 +7721,14 @@ Cheddar | 3,00"></textarea>
       p.reviews.unshift({ stars: r1ReviewStars, name: name || "Cliente R1", comment, date: new Date().toISOString() });
       p.reviews = p.reviews.slice(0, 200);
       localStorage.setItem(key, new Date().toDateString());
-      save(); renderHome(); openCatalog(p.id);
+      save(); renderHome(); openCatalog(p.id, "reviews");
       toast("⭐ Avaliação enviada. Obrigado!");
     }
     function r1ReviewsHtml(p) {
       const s = r1ReviewSummary(p);
       const list = (Array.isArray(p.reviews) ? p.reviews : []).slice(0, 10);
       const dist = [5,4,3,2,1].map(n => s.count ? Math.round(((p.reviews||[]).filter(r => Math.round(Number(r.stars)||0) === n).length / s.count) * 100) : 0);
-      return `<div class="panel" id="storeReviews" style="margin-top:14px;">
+      return `<div class="panel" id="storeReviews">
         <h3>Avaliações da loja</h3>
         ${s.count ? `<div class="r1-review-score"><div><b>${s.avg.toFixed(1).replace(".", ",")}</b><div>${r1StarsHtml(p)}</div><small>${s.count} ${s.count === 1 ? "avaliação" : "avaliações"}</small></div><div class="r1-review-bars">${dist.map(d => `<i><em style="width:${d}%"></em></i>`).join("")}</div></div>` : ""}
         ${list.map(r => `<div class="r1-review"><b>${"⭐".repeat(Math.max(1, Math.min(5, Number(r.stars) || 5)))}</b> ${escHtml(r.name || "Cliente R1")}${r.comment ? `<br>${escHtml(r.comment)}` : ""}</div>`).join("") || '<p class="hint">Ainda não há avaliações. Seja o primeiro!</p>'}
@@ -8132,15 +8210,7 @@ Cheddar | 3,00"></textarea>
               <input value="${soc.youtube || ''}" id="editStoreYt" placeholder="https://youtube.com/@...">
             </div>
 
-            <h4 style="margin:10px 0 4px;">Formas de Pagamento Aceitas</h4>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fafafa;padding:10px;border-radius:10px;border:1px solid #ddd;">
-              ${["Pix", "Dinheiro", "Cartão na entrega", "Visa", "Mastercard", "Elo", "Hipercard", "Alelo", "Sodexo", "Ticket Refeição", "VR"].map(flag => `
-                <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
-                  <input type="checkbox" class="pay-flag-check" value="${flag}" ${accepted.includes(flag) ? 'checked' : ''}>
-                  ${flag}
-                </label>
-              `).join("")}
-            </div>
+            ${r1PaymentPanelHtml(p, "pay-flag-check")}
 
             ${p.authUid ? `
             <h4 style="margin:10px 0 4px;">🔐 Acesso ao painel</h4>
