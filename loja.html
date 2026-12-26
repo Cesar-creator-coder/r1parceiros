@@ -450,11 +450,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <textarea id="editProdDesc"></textarea>
         </div>
         <div class="field">
-          <label>Link da Foto (URL)</label>
+          <label>Link da Foto do Produto (URL) — 800 × 800 px, quadrada 1:1</label>
           <input id="editProdImg" oninput="previewDirect('editProdImg', 'editProdPreview')">
         </div>
         <div class="field">
-          <label>Ou Upload da Foto (1:1)</label>
+          <label>Ou Upload da Foto do Produto (800 × 800 px, quadrada 1:1)</label>
           <input type="file" accept="image/*" onchange="previewUpload(this, 'editProdPreview', 'editProdImg', 400)">
           <div id="editProdPreview" class="file-preview">Prévia</div>
         </div>
@@ -751,11 +751,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 <textarea id="newDesc" placeholder="Ingredientes e detalhes..."></textarea>
               </div>
               <div class="field">
-                <label>Link da Foto (URL)</label>
+                <label>Link da Foto do Produto (URL) — 800 × 800 px, quadrada 1:1</label>
                 <input id="newImgUrl" placeholder="https://..." oninput="previewDirect('newImgUrl', 'prodPreview')">
               </div>
               <div class="field">
-                <label>Ou Upload da Foto (1:1)</label>
+                <label>Ou Upload da Foto do Produto (800 × 800 px, quadrada 1:1)</label>
                 <input type="file" accept="image/*" onchange="previewUpload(this, 'prodPreview', 'newImgUrl', 400)">
                 <div id="prodPreview" class="file-preview">Prévia da Foto</div>
               </div>
@@ -827,7 +827,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         if (!p.statuses) p.statuses = [];
         container.innerHTML = `
           <div class="panel">
-            <h3>📱 Publicar Status / Stories 9:16</h3>
+            <h3>Publicar Status / Stories — 1080 × 1920 px, vertical 9:16</h3>
             <div class="form">
               <div class="field">
                 <label>Título da Oferta do Vídeo</label>
@@ -841,11 +841,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 </select>
               </div>
               <div class="field">
-                <label>Link da Mídia (URL)</label>
+                <label>Link da Mídia (URL) — 1080 × 1920 px, vertical 9:16 (vídeo até 700 KB)</label>
                 <input id="stUrl" placeholder="https://..." oninput="previewDirect('stUrl', 'stPreview')">
               </div>
               <div class="field">
-                <label>Ou Upload do Arquivo</label>
+                <label>Ou Upload do Arquivo (1080 × 1920 px, vertical 9:16; vídeo até 700 KB)</label>
                 <input type="file" accept="video/mp4,video/*,image/*" onchange="previewUpload(this, 'stPreview', 'stUrl', 400)">
                 <div id="stPreview" class="file-preview">Prévia do Status</div>
               </div>
@@ -864,14 +864,14 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
 
           <div class="panel">
-            <h3>🖼️ Banner de Capa do Catálogo</h3>
+            <h3>Capa da Loja — 1200 × 500 px, horizontal 12:5</h3>
             <div class="form">
               <div class="field">
-                <label>Link da Imagem da Capa</label>
+                <label>Link da Imagem da Capa — 1200 × 500 px, horizontal 12:5</label>
                 <input id="bannerUrl" value="${p.banner || ''}" placeholder="https://..." oninput="previewDirect('bannerUrl', 'capaPreview')">
               </div>
               <div class="field">
-                <label>Ou Upload da Imagem</label>
+                <label>Ou Upload da Imagem da Capa (1200 × 500 px, horizontal 12:5)</label>
                 <input type="file" accept="image/*" onchange="previewUpload(this, 'capaPreview', 'bannerUrl', 600)">
                 <div id="capaPreview" class="file-preview">${p.banner ? `<img src="${p.banner}" onerror="this.style.display=\'none\'">` : 'Sem capa'}</div>
               </div>
@@ -983,6 +983,24 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 <label>Instagram (@seucomercio)</label>
                 <input id="stInsta" value="${soc.instagram || ''}">
               </div>
+              <div class="field">
+                <label>Horários de funcionamento (um por linha)</label>
+                <textarea id="stHours" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${(p.hoursText || "").replace(/</g, "&lt;")}</textarea>
+              </div>
+              <h4 style="margin:14px 0 4px;">Formas de pagamento aceitas</h4>
+              <p class="hint">Marque o que a loja aceita. Aparece identificado, com ícone e bandeiras, na aba Informações da página da loja.</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fafafa;padding:10px;border-radius:10px;border:1px solid #ddd;">${(() => { const list=(p.acceptedPayments||[]).map(x=>String(x)); const has=(re)=>list.some(x=>re.test(x)); const legacy=!has(/cr[eé]dito|d[eé]bito/i)&&(has(/cart[aã]o na entrega/i)||has(/visa|master|elo|hiper/i)); const vale=has(/ticket|alelo|pluxee|sodexo|^vr$/i); return [["Pix",has(/^pix$/i)],["Cartão de crédito",has(/cr[eé]dito/i)||legacy],["Cartão de débito",has(/d[eé]bito/i)||legacy],["Dinheiro",has(/dinheiro/i)],["Vale refeição",has(/vale/i)||vale],["Visa",has(/visa/i)],["Mastercard",has(/master/i)],["Elo",has(/elo/i)],["Hipercard",has(/hiper/i)],["Ticket Refeição",has(/ticket/i)],["Alelo",has(/alelo/i)],["Pluxee",has(/pluxee/i)],["Sodexo",has(/sodexo/i)],["VR",has(/^vr$/i)]].map(o=>'<label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px;"><input type="checkbox" class="st-pay-check" value="'+o[0]+'" '+(o[1]?'checked':'')+'> '+o[0]+'</label>').join(""); })()}</div>
+              <h4 style="margin:14px 0 4px;">Promoção da loja (opcional)</h4>
+              <p class="hint">Ofertas, cupom, combo e entrega grátis ficam escondidos para o cliente. Só aparecem se você ativar aqui. O desconto é da loja, nunca do aplicativo.</p>
+              <div class="field"><label>Ativar promoção da loja</label>
+                <select id="stPromoActive"><option value="false" ${!(p.promo && p.promo.active) ? "selected" : ""}>Não, manter escondido</option><option value="true" ${(p.promo && p.promo.active) ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
+              <div class="field"><label>Tipo de promoção</label>
+                <select id="stPromoType">${[["promocao","Promoção"],["cupom","Cupom de desconto"],["combo","Combo"],["entrega-gratis","Entrega grátis"]].map(o => `<option value="${o[0]}" ${(p.promo && p.promo.type) === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
+              <div class="field"><label>Título da promoção</label><input id="stPromoTitle" maxlength="60" value="${((p.promo && p.promo.title) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Combo do dia"></div>
+              <div class="field"><label>Texto da promoção</label><input id="stPromoText" maxlength="140" value="${((p.promo && p.promo.text) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
+              <div class="field"><label>Código do cupom (se for cupom)</label><input id="stPromoCode" maxlength="24" value="${((p.promo && p.promo.code) || "").replace(/"/g, "&quot;")}" placeholder="Ex: PASTEL10"></div>
+              <div class="panel" style="margin:10px 0;"><h4 style="margin:0 0 6px;">Tamanhos das imagens</h4>
+                <p class="hint" style="margin:0;line-height:1.7;">Logo da loja: <b>512 × 512 px</b>, quadrada 1:1<br>Capa da loja: <b>1200 × 500 px</b>, horizontal 12:5<br>Foto do produto: <b>800 × 800 px</b>, quadrada 1:1<br>Banner da Central: <b>1200 × 450 px</b>, horizontal 8:3<br>Status / vídeo: <b>1080 × 1920 px</b>, vertical 9:16 (vídeo até 700 KB)</p></div>
               <div class="field">
                 <label>Status de Funcionamento</label>
                 <select id="stOpen">
@@ -1294,6 +1312,15 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.minOrder = Number(document.getElementById("stMin").value) || 0;
       p.pixKey = document.getElementById("stPix").value.trim();
       p.open = document.getElementById("stOpen").value === "true";
+      p.hoursText = (document.getElementById("stHours")?.value || "").trim().slice(0, 400);
+      if (document.querySelector(".st-pay-check")) { p.acceptedPayments = []; document.querySelectorAll(".st-pay-check:checked").forEach(cb => p.acceptedPayments.push(cb.value)); }
+      p.promo = {
+        active: document.getElementById("stPromoActive").value === "true",
+        type: document.getElementById("stPromoType").value,
+        title: document.getElementById("stPromoTitle").value.trim().slice(0, 60),
+        text: document.getElementById("stPromoText").value.trim().slice(0, 140),
+        code: document.getElementById("stPromoCode").value.trim().toUpperCase().slice(0, 24)
+      };
       if (!p.socials) p.socials = {};
       p.socials.instagram = document.getElementById("stInsta").value.trim();
 
