@@ -369,7 +369,74 @@ table{display:block;max-width:100%;overflow-x:auto}
 pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
 
 
-</style></head>
+</style>
+<style>
+/* ===== v31: paineis organizados, claros e responsivos =====
+   Mesmas funcoes e mesmos campos. Secoes numeradas, titulos grandes,
+   toque confortavel, nada fora do esquadro, sem emoji na tela. */
+.panel{border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(18,20,23,.05)}
+.panel h3{font-size:19px;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}
+.panel h4{font-size:16px;line-height:1.3}
+.form{gap:14px}
+.field{min-width:0}
+.field label{font-size:14px!important;line-height:1.35;margin-bottom:6px;color:#242933}
+.field input,.field select,.field textarea{box-sizing:border-box;width:100%;min-height:50px;padding:12px 13px;border:1.5px solid #d7dce3;border-radius:13px;background:#fff;color:#171a20;font-size:16px;line-height:1.35}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid rgba(217,35,62,.18);border-color:#d9233e}
+.field input[type=file]{padding:11px;background:#f7f8fa;font-size:14px}
+.field-checkbox{min-height:52px;border-radius:13px;font-size:14.5px}
+.field-checkbox input{width:22px;height:22px;flex:0 0 auto;accent-color:#d9233e}
+.hint,small.hint{font-size:13px!important;line-height:1.5;color:#5b6270}
+.btn{min-height:50px;border-radius:14px;font-size:15px;padding:12px 16px}
+.r1-panel-guide{margin:0 0 16px;padding:13px 14px;border:1px solid #f0c9cf;border-left:5px solid #d9233e;border-radius:14px;background:#fff8f9;color:#3c434f;font-size:14px;line-height:1.5}
+.r1-panel-guide b{color:#171a20}
+.r1-section{border:1px solid #e2e6ec;border-radius:17px;background:#fbfbfc;padding:16px;margin:0 0 14px;min-width:0}
+.r1-section:last-child{margin-bottom:0}
+.r1-section-head{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e8ebef}
+.r1-section-num{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d9233e;color:#fff;font-size:16px;font-weight:900}
+.r1-section-head h4{margin:1px 0 3px!important;font-size:17px!important;color:#171a20}
+.r1-section-head p{margin:0;color:#5b6270;font-size:13.5px;line-height:1.45}
+.r1-section .form{gap:13px}
+.r1-save-bar{position:sticky;bottom:0;z-index:4;margin:16px -4px -4px;padding:12px 4px 4px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%)}
+.r1-save-bar .btn{box-shadow:0 8px 20px rgba(217,35,62,.22)}
+.r1-pay-groups{display:grid;gap:14px}
+.r1-pay-group h5{margin:0 0 8px;font-size:14px;color:#3c434f}
+.r1-pay-choice{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;background:transparent!important;border:0!important;padding:0!important}
+.r1-pay-choice label{display:flex;align-items:center;gap:9px;min-height:52px;padding:10px 12px;border:1.5px solid #dfe4eb;border-radius:13px;background:#fff;font-size:14.5px!important;font-weight:800;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+.r1-pay-choice input{width:22px;height:22px;flex:0 0 auto;accent-color:#d9233e}
+.r1-pay-choice label:has(input:checked){border-color:#d9233e;background:#fff3f5;box-shadow:inset 0 0 0 1px #d9233e}
+.r1-sizes{border:1px solid #e2e6ec!important;background:#fff!important}
+.r1-sizes summary{cursor:pointer;font-size:16px;font-weight:900;min-height:44px;display:flex;align-items:center}
+.r1-size-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.r1-size-card{border:1px solid #e2e6ec;border-radius:14px;background:#fbfbfc;padding:12px;min-width:0}
+.r1-size-card b{display:block;font-size:14px;line-height:1.3}
+.r1-size-card strong{display:block;margin:4px 0;color:#c71f38;font-size:17px;line-height:1.2;white-space:nowrap}
+.r1-size-card span{display:block;color:#5b6270;font-size:13px;line-height:1.4}
+.file-preview{border-radius:14px;overflow:hidden;background:#f7f8fa}
+#adminTabs{padding:10px 2px 12px}
+#adminTabs .tab{min-height:50px;border-radius:14px;font-size:13.5px;padding:9px 12px}
+.panel-tabs,.tabs,.subtabs{scrollbar-width:none}
+.panel-tabs button,.tabs button,.subtabs button{min-height:48px;border-radius:13px}
+.admin-grid{gap:10px}
+.metric{border-radius:15px;padding:14px}
+.row{gap:10px;padding:11px 4px;flex-wrap:wrap}
+@media(min-width:760px){
+ .r1-form-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .r1-form-2 .r1-wide{grid-column:1/-1}
+ .r1-pay-choice{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .r1-size-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .panel{padding:15px;border-radius:16px}
+ .r1-section{padding:14px;border-radius:15px}
+ .r1-pay-choice{grid-template-columns:1fr}
+ .r1-size-grid{grid-template-columns:1fr}
+ .r1-size-card strong{white-space:normal}
+ .admin-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
   <div class="app">
     <!-- BARRA DE INSTALAÇÃO DO APP DO LOJISTA -->
@@ -726,7 +793,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       } else if (currentTab === "produtos") {
         container.innerHTML = `
           <div class="panel">
-            <h3>➕ Cadastrar Novo Produto</h3>
+            <h3>Cadastrar novo produto</h3><p class="r1-panel-guide"><b>Foto do produto: 800 × 800 px</b>, quadrada 1:1. Preencha nome, preço e foto; promoção é opcional.</p>
             <div class="form">
               <div class="field">
                 <label>Categoria</label>
@@ -827,7 +894,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         if (!p.statuses) p.statuses = [];
         container.innerHTML = `
           <div class="panel">
-            <h3>Publicar Status / Stories — 1080 × 1920 px, vertical 9:16</h3>
+            <h3>Publicar Status / Stories</h3><p class="r1-panel-guide"><b>Tamanho exato: 1080 × 1920 px</b>, vertical 9:16, celular em pé. Vídeo até 700 KB.</p>
             <div class="form">
               <div class="field">
                 <label>Título da Oferta do Vídeo</label>
@@ -864,7 +931,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
 
           <div class="panel">
-            <h3>Capa da Loja — 1200 × 500 px, horizontal 12:5</h3>
+            <h3>Capa da loja</h3><p class="r1-panel-guide"><b>Tamanho exato: 1200 × 500 px</b>, horizontal 12:5. É a foto grande do card e do topo do cardápio.</p>
             <div class="form">
               <div class="field">
                 <label>Link da Imagem da Capa — 1200 × 500 px, horizontal 12:5</label>
@@ -937,8 +1004,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         const soc = p.socials || {};
         container.innerHTML = `
           <div class="panel">
-            <h3>Dados & Configurações de ${p.name}</h3>
+            <h3>Dados e configurações: ${p.name}</h3><p class="r1-panel-guide"><b>Preencha por seções, sem pressa.</b> Pagamento e promoção só aparecem para o cliente do jeito que você marcar. Salve no botão no final.</p>
             <div class="form">
+              <h4>1. Dados básicos e acesso</h4>
               <div class="field">
                 <label>Nome do Estabelecimento</label>
                 <input id="stName" value="${p.name || ''}">
@@ -955,6 +1023,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 <label>Senha de Acesso ao Painel</label>
                 <input type="text" id="stPass" value="" placeholder="Deixe vazio para manter a atual" placeholder="Defina sua senha">
               </div>
+              <h4>2. Contato e endereço</h4>
               <div class="field">
                 <label>WhatsApp de Pedidos (DDD + Número)</label>
                 <input id="stWhats" value="${p.whatsapp || ''}">
@@ -963,6 +1032,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 <label>Endereço Completo</label>
                 <input id="stAddr" value="${p.address || ''}">
               </div>
+              <h4>3. Entrega, pedido mínimo e Pix</h4>
               <div class="field">
                 <label>Taxa de Entrega Padrão</label>
                 <input id="stFee" value="${p.delivery || 'R$ 8,00'}">
@@ -979,19 +1049,20 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 <label>Chave Pix da Loja (Para recebimento)</label>
                 <input id="stPix" value="${p.pixKey || ''}" placeholder="Chave Pix oficial">
               </div>
+              <h4>4. Rede social e horários</h4>
               <div class="field">
                 <label>Instagram (@seucomercio)</label>
                 <input id="stInsta" value="${soc.instagram || ''}">
               </div>
               <div class="field">
                 <label>Horários de funcionamento (um por linha)</label>
-                <textarea id="stHours" rows="4" maxlength="400" placeholder="Seg a Sex: 11:00 às 22:00">${(p.hoursText || "").replace(/</g, "&lt;")}</textarea>
+                <textarea id="stHours" rows="4" maxlength="400" placeholder="Segunda a sexta: 11:00 às 22:00&#10;Sábado: 11:00 às 16:00&#10;Domingo: fechado">${(p.hoursText || "").replace(/</g, "&lt;")}</textarea>
               </div>
-              <h4 style="margin:14px 0 4px;">Formas de pagamento aceitas</h4>
-              <p class="hint">Marque o que a loja aceita. Aparece identificado, com ícone e bandeiras, na aba Informações da página da loja.</p>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fafafa;padding:10px;border-radius:10px;border:1px solid #ddd;">${(() => { const list=(p.acceptedPayments||[]).map(x=>String(x)); const has=(re)=>list.some(x=>re.test(x)); const legacy=!has(/cr[eé]dito|d[eé]bito/i)&&(has(/cart[aã]o na entrega/i)||has(/visa|master|elo|hiper/i)); const vale=has(/ticket|alelo|pluxee|sodexo|^vr$/i); return [["Pix",has(/^pix$/i)],["Cartão de crédito",has(/cr[eé]dito/i)||legacy],["Cartão de débito",has(/d[eé]bito/i)||legacy],["Dinheiro",has(/dinheiro/i)],["Vale refeição",has(/vale/i)||vale],["Visa",has(/visa/i)],["Mastercard",has(/master/i)],["Elo",has(/elo/i)],["Hipercard",has(/hiper/i)],["Ticket Refeição",has(/ticket/i)],["Alelo",has(/alelo/i)],["Pluxee",has(/pluxee/i)],["Sodexo",has(/sodexo/i)],["VR",has(/^vr$/i)]].map(o=>'<label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px;"><input type="checkbox" class="st-pay-check" value="'+o[0]+'" '+(o[1]?'checked':'')+'> '+o[0]+'</label>').join(""); })()}</div>
-              <h4 style="margin:14px 0 4px;">Promoção da loja (opcional)</h4>
-              <p class="hint">Ofertas, cupom, combo e entrega grátis ficam escondidos para o cliente. Só aparecem se você ativar aqui. O desconto é da loja, nunca do aplicativo.</p>
+              <h4>5. Pagamento, cartões e bandeiras</h4>
+              <p class="hint">Marque somente o que a loja aceita. O cliente vê cada forma e bandeira identificada, com ícone, em Informações. Se marcar cartão, marque também as bandeiras aceitas.</p>
+              <div class="r1-pay-choice">${(() => { const list=(p.acceptedPayments||[]).map(x=>String(x)); const has=(re)=>list.some(x=>re.test(x)); const legacy=!has(/cr[eé]dito|d[eé]bito/i)&&(has(/cart[aã]o na entrega/i)||has(/visa|master|elo|hiper/i)); const vale=has(/ticket|alelo|pluxee|sodexo|^vr$/i); return [["Pix",has(/^pix$/i)],["Cartão de crédito",has(/cr[eé]dito/i)||legacy],["Cartão de débito",has(/d[eé]bito/i)||legacy],["Dinheiro",has(/dinheiro/i)],["Vale refeição",has(/vale/i)||vale],["Visa",has(/visa/i)],["Mastercard",has(/master/i)],["Elo",has(/elo/i)],["Hipercard",has(/hiper/i)],["Ticket Refeição",has(/ticket/i)],["Alelo",has(/alelo/i)],["Pluxee",has(/pluxee/i)],["Sodexo",has(/sodexo/i)],["VR",has(/^vr$/i)]].map(o=>'<label><input type="checkbox" class="st-pay-check" value="'+o[0]+'" '+(o[1]?'checked':'')+'> '+o[0]+'</label>').join(""); })()}</div>
+              <h4>6. Promoção, cupom, combo ou entrega grátis</h4>
+              <p class="hint">Opcional. Fica escondido para o cliente e só aparece se você ativar aqui. O desconto é sempre da loja, nunca do aplicativo.</p>
               <div class="field"><label>Ativar promoção da loja</label>
                 <select id="stPromoActive"><option value="false" ${!(p.promo && p.promo.active) ? "selected" : ""}>Não, manter escondido</option><option value="true" ${(p.promo && p.promo.active) ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
               <div class="field"><label>Tipo de promoção</label>
@@ -999,8 +1070,16 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               <div class="field"><label>Título da promoção</label><input id="stPromoTitle" maxlength="60" value="${((p.promo && p.promo.title) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Combo do dia"></div>
               <div class="field"><label>Texto da promoção</label><input id="stPromoText" maxlength="140" value="${((p.promo && p.promo.text) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
               <div class="field"><label>Código do cupom (se for cupom)</label><input id="stPromoCode" maxlength="24" value="${((p.promo && p.promo.code) || "").replace(/"/g, "&quot;")}" placeholder="Ex: PASTEL10"></div>
-              <div class="panel" style="margin:10px 0;"><h4 style="margin:0 0 6px;">Tamanhos das imagens</h4>
-                <p class="hint" style="margin:0;line-height:1.7;">Logo da loja: <b>512 × 512 px</b>, quadrada 1:1<br>Capa da loja: <b>1200 × 500 px</b>, horizontal 12:5<br>Foto do produto: <b>800 × 800 px</b>, quadrada 1:1<br>Banner da Central: <b>1200 × 450 px</b>, horizontal 8:3<br>Status / vídeo: <b>1080 × 1920 px</b>, vertical 9:16 (vídeo até 700 KB)</p></div>
+              <h4>7. Tamanhos exatos das imagens</h4>
+              <div class="r1-size-grid">
+                <div class="r1-size-card"><b>Logo da loja</b><strong>512 × 512 px</strong><span>Quadrada 1:1.</span></div>
+                <div class="r1-size-card"><b>Capa da loja</b><strong>1200 × 500 px</strong><span>Horizontal 12:5.</span></div>
+                <div class="r1-size-card"><b>Foto do produto</b><strong>800 × 800 px</strong><span>Quadrada 1:1.</span></div>
+                <div class="r1-size-card"><b>Banner da Central</b><strong>1200 × 450 px</strong><span>Horizontal 8:3.</span></div>
+                <div class="r1-size-card"><b>Status / vídeo</b><strong>1080 × 1920 px</strong><span>Vertical 9:16. Vídeo até 700 KB.</span></div>
+              </div>
+              <p class="hint">Pode enviar maior na mesma proporção: o sistema reduz e otimiza sozinho, sem cortar nem deformar. A logo é enviada no painel principal; neste painel você envia capa, produto e status nos campos identificados.</p>
+              <h4>8. Abrir ou fechar a loja</h4>
               <div class="field">
                 <label>Status de Funcionamento</label>
                 <select id="stOpen">
@@ -1008,7 +1087,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <option value="false" ${!p.open ? 'selected' : ''}>Fechado temporariamente</option>
                 </select>
               </div>
-              <button type="button" class="btn red" onclick="saveStoreSettings()">Salvar Alterações</button>
+              <div class="r1-save-bar"><button type="button" class="btn red" onclick="saveStoreSettings()">Salvar Alterações</button></div>
             </div>
           </div>
         `;
