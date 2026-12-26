@@ -2009,6 +2009,114 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 }
 @media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
 </style>
+<style>
+/* ===== v32: loja IDENTICA a previa aprovada (previa-loja-separada-v30) =====
+   Tela cheia branca, sem cabecalho duplicado/modal sobre a home;
+   horarios seg-dom estruturados; pagamento uma vez, icones grandes;
+   avaliacoes iguais a previa. Funcionalidade e trava intactas. */
+#catalogModal{background:#fff!important;align-items:stretch!important;justify-content:center!important}
+#catalogModal .sheet{width:min(780px,100%)!important;max-width:780px!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding:0!important;background:#fff;box-shadow:none}
+#catalogModal .sheet-head{position:fixed;top:12px;right:max(12px,calc((100vw - 780px)/2 + 12px));z-index:40;background:transparent;padding:0;margin:0;width:auto}
+#catalogModal .sheet-head>div:first-child{display:none!important}
+#catalogModal .sheet-head .close{width:42px;height:42px;background:rgba(0,0,0,.55);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#catalogModal .sheet-head .close svg{width:19px;height:19px;fill:#fff}
+#catalogContent{width:100%;padding:0 14px 96px}
+#catalogModal .catalog-floating-bar{margin:15px -14px -96px}
+#storeViewMenu .catalog-cover{margin:0 -14px 12px;border-radius:0;box-shadow:none}
+#storeViewMenu .catalog-cover .cover-media.has-banner{height:168px}
+#storeViewMenu .catalog-cover .cover-media.logo-only{height:132px}
+#storeViewMenu .store-card-top{border-radius:22px 22px 0 0;margin-top:-22px;padding:16px 18px 8px}
+#storeViewMenu .store-head-logo{width:68px;height:68px;flex-basis:68px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#storeViewMenu .store-head-logo img,#storeViewMenu .store-head-logo video{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.paymini{display:inline-flex;gap:4px;vertical-align:-3px;margin-left:2px;flex-wrap:wrap}
+.paymini i{font-style:normal;font-size:10px;font-weight:800;color:#fff;border-radius:4px;padding:2px 4px;line-height:1.25}
+.store-page{margin:0 -14px;min-height:100dvh;border-radius:0;box-shadow:none;padding:18px 18px 28px}
+.store-page-back{width:44px;height:44px;padding:6px 6px 14px 0;margin:0 0 4px -6px;color:#161616}
+.store-page-back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.store-page>h2{font-size:24px;color:#161616}
+.store-page-cat{color:#777;font-size:14.5px;margin-top:5px}
+.store-page .store-tabs{gap:34px;margin:18px -18px 0;padding:0 18px;border-bottom:1px solid #eee}
+.store-page .store-tabs button{font-size:17px;color:#999;padding:0 0 12px;min-height:44px}
+.store-page .store-tabs button.on{color:#161616;border-bottom:3px solid #d71920}
+.store-page .store-info{padding:0}
+.store-page .store-info-row{gap:16px;padding:22px 0;border-bottom:1px solid #f0f0f0}
+.store-page .store-info-ic{width:28px;height:28px;flex-basis:28px;color:#161616}
+.store-page .store-info-ic .r1-ic,.store-page .store-info-ic svg{width:26px;height:26px;stroke:#161616}
+.store-page .store-info-row h4{font-size:18px;color:#161616;margin:0}
+.store-page .store-info-row p{color:#777;font-size:14px;line-height:1.45;margin-top:5px}
+.info-toggle{font-size:15px;color:#161616;padding:4px;min-height:44px}
+.info-hours{margin-top:14px}
+.info-hour-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #f3f3f3;font-size:14.5px;color:#333}
+.info-hour-row span:last-child{text-align:right;overflow-wrap:anywhere}
+.info-hour-row.today{font-weight:800;color:#d71920}
+.info-hours-note{margin-top:10px!important}
+.pay-summary{margin-top:0}
+.pay-group-label{color:#777;font-size:13.5px;margin:14px 0 0}
+.pay-badges-big{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.store-page .pay-badge,.store-page .pay-flag{display:inline-flex!important;align-items:center;gap:7px;min-height:38px;border:1px solid #ddd!important;border-radius:8px!important;padding:8px 12px!important;font-weight:800!important;font-size:14.5px!important;background:#fff!important;color:#161616!important;line-height:1.2}
+.store-page .pay-badge .r1-ic{width:18px;height:18px;stroke:#161616}
+.store-page .pay-badge.pay-pix{color:#00a99d!important}
+.store-page .pay-pix-mark{color:#00a99d;font-size:16px}
+.store-page .pay-flag.visa{color:#1a1f71!important;font-style:italic}
+.store-page .pay-flag.elo{background:#ffcb05!important;border-color:#ffcb05!important;color:#161616!important}
+.store-page .pay-flag.hipercard{color:#b5121b!important}
+.store-page .pay-flag.ticket{color:#d71920!important}
+.store-page .pay-flag.alelo{color:#007a3d!important}
+.store-page .pay-flag.pluxee{color:#5b2d90!important}
+.store-page .pay-flag.sodexo{color:#c4002b!important}
+.store-page .pay-flag.vr{color:#00843d!important}
+.store-page .mc-circles i{width:18px;height:18px}
+.store-page .mc-circles i+i{margin-left:-8px}
+.store-page .store-map{height:190px;border:1px solid #e3e3e3;border-radius:14px;margin-top:12px}
+.r1-reviews-preview{padding:22px 0}
+.r1-review-summary{background:#f3f4f6;border-radius:18px;padding:20px;display:flex;gap:24px;align-items:center}
+.r1-review-score-main{min-width:122px}
+.r1-reviews-preview .bignote{font-size:48px;font-weight:800;line-height:1;color:#161616;display:flex;align-items:center;gap:8px}
+.r1-reviews-preview .bignote .score-star{color:#161616;font-size:30px;line-height:1}
+.r1-reviews-preview .stars{color:#f5a400;font-size:20px;letter-spacing:2px;margin-top:6px}
+.r1-reviews-preview .review-count{color:#666;margin:8px 0 0;font-size:14.5px}
+.r1-review-bars{flex:1;min-width:0}
+.r1-reviews-preview .bar{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:13px;color:#555}
+.r1-reviews-preview .bar .bar-stars{width:58px;text-align:right;color:#161616;font-size:11px;letter-spacing:1px;white-space:nowrap}
+.r1-reviews-preview .bar .track{flex:1;height:7px;background:#dfe3e8;border-radius:99px;overflow:hidden}
+.r1-reviews-preview .bar .fill{display:block;height:100%;background:#161616;border-radius:99px}
+.r1-reviews-preview .bar .bar-pct{width:38px;text-align:right}
+.r1-review-filters{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 4px}
+.r1-review-filter{border:0;background:#f3f4f6;color:#161616;border-radius:12px;padding:11px 16px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.r1-review-filter svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.r1-review-filter.on{background:#ffe45c}
+.r1-review-empty{color:#666;font-size:15px;line-height:1.5;padding:22px 0 8px;margin:0}
+.r1-reviews-preview .comment{border-top:1px solid #eee;padding:18px 0}
+.r1-review-head{display:flex;align-items:center;gap:12px}
+.r1-review-avatar{width:46px;height:46px;border-radius:50%;background:#eef0f3;color:#555;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;flex:0 0 46px}
+.r1-review-head b{display:block;color:#161616;font-size:16px;overflow-wrap:anywhere}
+.r1-review-head time{margin-left:auto;color:#888;font-size:13.5px;white-space:nowrap}
+.r1-reviews-preview .comment .stars{font-size:17px;margin:10px 0 6px}
+.r1-reviews-preview .comment p{color:#444;line-height:1.55;font-size:15px;margin:0;overflow-wrap:anywhere}
+.r1-review-photo{display:block;width:min(100%,340px);max-height:340px;object-fit:cover;border-radius:16px;margin-top:14px;background:#f3f4f6}
+.r1-review-form{border-top:1px solid #eee;padding-top:18px;margin-top:6px}
+.r1-review-photo-field{margin:14px 0}
+.r1-review-photo-field label{display:block;font-weight:800;color:#161616;margin-bottom:8px}
+.r1-review-photo-field input[type=file]{width:100%;box-sizing:border-box;border:1px dashed #bbb;border-radius:12px;padding:12px;background:#fff;font:inherit;font-size:15px}
+.r1-review-photo-field small{display:block;color:#777;line-height:1.45;margin-top:7px;font-size:13.5px}
+.r1-review-photo-preview{margin-top:10px}
+.r1-review-photo-preview img{display:block;width:min(100%,260px);max-height:260px;object-fit:cover;border-radius:14px}
+.r1-review-photo-preview button{margin-top:9px;border:0;border-radius:10px;padding:10px 14px;min-height:44px;background:#f3f4f6;color:#161616;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:420px){
+ .r1-review-summary{gap:14px;padding:17px 15px}
+ .r1-review-score-main{min-width:96px}
+ .r1-reviews-preview .bignote{font-size:39px}
+ .r1-reviews-preview .bignote .score-star{font-size:24px}
+ .r1-reviews-preview .bar .bar-stars{width:48px;font-size:10px}
+ .r1-reviews-preview .bar .bar-pct{width:34px}
+ .r1-review-filter{padding:10px 13px;font-size:14.5px}
+}
+@media(max-width:420px){
+ #storeViewMenu .catalog-cover .cover-media.has-banner{height:168px}
+ .store-page>h2{font-size:24px}
+ .store-page .store-tabs{gap:34px}
+}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -4610,23 +4718,143 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const codigo = String(pr.code || "").trim();
       return `<div class="store-promo-strip"><b>${escHtml(titulo)}</b>${texto ? `<p>${escHtml(texto)}</p>` : ""}${codigo ? `<span class="store-promo-code">${escHtml(codigo)}</span>` : ""}</div>`;
     }
+    function r1StoreNormTxt(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+    function r1StoreHoursWeek(p){
+      const days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
+      const keys=[["segunda","seg"],["terca","ter"],["quarta","qua"],["quinta","qui"],["sexta","sex"],["sabado","sab"],["domingo","dom"]];
+      const week=days.map(d=>({day:d,value:p && p.open24h ? "Aberto 24 horas" : "Sem horário cadastrado"}));
+      if(p && p.open24h) return week;
+      const lines=String((p&&p.hoursText)||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+      const notes=[];
+      const dayIdx=(word)=>{ const w=r1StoreNormTxt(word).replace(/-feira/g,""); return keys.findIndex(k=>k.includes(w)); };
+      const cleanValue=(raw)=>{
+        let v=String(raw||"").replace(/^[\s:;,\-–—]+/,"").trim();
+        if(/fechad/i.test(v) && !/\d{1,2}:\d{2}/.test(v)) return "Fechado";
+        const times=v.match(/\d{1,2}:\d{2}/g);
+        if(times && times.length>=2) return times[0]+" – "+times[1]+(times.length>2 ? " · "+times.slice(2).join(" – ") : "");
+        if(times && times.length===1) return times[0];
+        return v || "Sem horário cadastrado";
+      };
+      lines.forEach(line=>{
+        const segments=line.split(/;/).map(x=>x.trim()).filter(Boolean);
+        segments.forEach(seg=>{
+          const norm=r1StoreNormTxt(seg);
+          if(/todos os dias|diariamente/.test(norm)){ const v=cleanValue(seg.replace(/todos os dias|diariamente/i,"")); week.forEach(d=>d.value=v); return; }
+          if(/fim de semana|final de semana/.test(norm)){ const v=cleanValue(seg.replace(/fim de semana|final de semana/i,"")); week[5].value=v; week[6].value=v; return; }
+          const dayRe="(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)(?:-feira)?";
+          const range=norm.match(new RegExp(dayRe+"\\s*(?:a|ate|-)\\s*"+dayRe));
+          if(range){
+            let a=dayIdx(range[1]), b=dayIdx(range[2]);
+            if(a>=0 && b>=0){
+              const rest=seg.slice(seg.toLowerCase().indexOf(range[2])+range[2].length).replace(/^-feira/i,"");
+              const v=cleanValue(rest);
+              for(let i=a;;i=(i+1)%7){ week[i].value=v; if(i===b) break; }
+              return;
+            }
+          }
+          const single=norm.match(new RegExp("\\b"+dayRe+"\\b"));
+          if(single){
+            const a=dayIdx(single[1]);
+            if(a>=0){ const rest=seg.slice(seg.toLowerCase().indexOf(single[1])+single[1].length).replace(/^-feira/i,""); week[a].value=cleanValue(rest); return; }
+          }
+          if(/\d{1,2}:\d{2}|fechad/i.test(seg)){
+            const v=cleanValue(seg);
+            if(week.every(d=>d.value==="Sem horário cadastrado")) week.forEach(d=>d.value=v);
+            else notes.push(seg);
+          } else notes.push(seg);
+        });
+      });
+      week.notes=notes;
+      return week;
+    }
+    function r1PayBadgeHtml(key){
+      const defs={
+        pix:['pay-pix','<span class="pay-pix-mark">◆</span> Pix'],
+        dinheiro:['','Dinheiro'],
+        credito:['','Crédito'],
+        debito:['','Débito'],
+        vale:['','Vale refeição']
+      };
+      const icons={dinheiro:'cash',credito:'card',debito:'card',vale:'receipt'};
+      if(defs[key]) return `<span class="pay-badge ${defs[key][0]}">${icons[key] && window.r1SvgIcon ? r1SvgIcon(icons[key]) : ""}${defs[key][1]}</span>`;
+      return `<span class="pay-badge">${window.r1SvgIcon ? r1SvgIcon("check") : ""}${escHtml(key)}</span>`;
+    }
+    function r1PayFlagBadgeHtml(key){
+      const defs={
+        visa:['visa','VISA'],
+        mastercard:['mastercard','<span class="mc-circles"><i></i><i></i></span>Mastercard'],
+        elo:['elo','elo'],
+        hipercard:['hipercard','Hipercard'],
+        ticket:['ticket','Ticket'],
+        alelo:['alelo','Alelo'],
+        pluxee:['pluxee','Pluxee'],
+        sodexo:['sodexo','Sodexo'],
+        vr:['vr','VR']
+      };
+      const d=defs[key]; return d ? `<span class="pay-flag ${d[0]}">${d[1]}</span>` : "";
+    }
+    function r1AcceptedPayKeys(accepted){
+      const list=(accepted||[]).map(x=>String(x));
+      const explicitCard=r1PayHas(list,/cr[eé]dito|d[eé]bito/i);
+      const legacyCard=!explicitCard && (r1PayHas(list,/cart[aã]o na entrega/i) || r1PayHas(list,/visa|master|elo|hiper/i));
+      const keys=[];
+      if(r1PayHas(list,/^pix$/i)) keys.push("pix");
+      if(r1PayHas(list,/dinheiro/i)) keys.push("dinheiro");
+      if(r1PayHas(list,/cr[eé]dito/i)||legacyCard) keys.push("credito");
+      if(r1PayHas(list,/d[eé]bito/i)||legacyCard) keys.push("debito");
+      if(r1PayHas(list,/vale|ticket|alelo|pluxee|sodexo|^vr$/i)) keys.push("vale");
+      [["visa",/visa/i],["mastercard",/master/i],["elo",/elo/i],["hipercard",/hiper/i],
+       ["ticket",/ticket/i],["alelo",/alelo/i],["pluxee",/pluxee/i],["sodexo",/sodexo/i],["vr",/^vr$/i]
+      ].forEach(d=>{ if(r1PayHas(list,d[1])) keys.push(d[0]); });
+      list.filter(x=>!/pix|dinheiro|visa|master|elo|hiper|cart|cr[eé]dito|d[eé]bito|alelo|sodexo|ticket|pluxee|^vr$|vale/i.test(x))
+        .forEach(x=>keys.push(x));
+      return keys;
+    }
+    function r1PayMiniHtml(accepted){
+      const keys=r1AcceptedPayKeys(accepted);
+      const defs={pix:["#00a99d","Pix"],visa:["#1a1f71","VISA"],ticket:["#d71920","Ticket"],
+        mastercard:["#c1272d","Master"],elo:["#b58900","elo"],hipercard:["#b5121b","Hiper"],
+        alelo:["#007a3d","Alelo"],pluxee:["#5b2d90","Pluxee"],dinheiro:["#555","Dinheiro"]};
+      const chosen=["pix","visa","ticket"].filter(k=>keys.includes(k));
+      keys.forEach(k=>{ if(chosen.length<3 && defs[k] && !chosen.includes(k)) chosen.push(k); });
+      return chosen.length ? `<span class="paymini">${chosen.map(k=>`<i style="background:${defs[k][0]}">${defs[k][1]}</i>`).join("")}</span>` : "";
+    }
     function r1StoreInfoHtml(p, accepted){
-      const flagHtml = r1PayFlagsHtml(accepted);
       const soc = p.socials || {};
-      const socialHtml = (soc.instagram || soc.facebook || soc.youtube) ? `<div class="store-info-row"><div class="store-info-ic">${window.r1SvgIcon ? r1SvgIcon("share") : ""}</div><div><h4>Redes sociais</h4><div class="social-links">${soc.instagram ? `<a href="https://instagram.com/${encodeURIComponent(String(soc.instagram).replace('@',''))}" target="_blank" rel="noopener noreferrer" class="social-btn">Instagram</a>` : ''}${soc.facebook ? `<a href="${escHtml(safeHttpsUrl(soc.facebook))}" target="_blank" rel="noopener noreferrer" class="social-btn">Facebook</a>` : ''}${soc.youtube ? `<a href="${escHtml(safeHttpsUrl(soc.youtube))}" target="_blank" rel="noopener noreferrer" class="social-btn">YouTube</a>` : ''}</div></div></div>` : "";
+      const socialHtml = (soc.instagram || soc.facebook || soc.youtube) ? `<div class="store-info-row"><div class="store-info-ic">${window.r1SvgIcon ? r1SvgIcon("share") : ""}</div><div style="flex:1;min-width:0;"><h4>Redes sociais</h4><div class="social-links">${soc.instagram ? `<a href="https://instagram.com/${encodeURIComponent(String(soc.instagram).replace('@',''))}" target="_blank" rel="noopener noreferrer" class="social-btn">Instagram</a>` : ''}${soc.facebook ? `<a href="${escHtml(safeHttpsUrl(soc.facebook))}" target="_blank" rel="noopener noreferrer" class="social-btn">Facebook</a>` : ''}${soc.youtube ? `<a href="${escHtml(safeHttpsUrl(soc.youtube))}" target="_blank" rel="noopener noreferrer" class="social-btn">YouTube</a>` : ''}</div></div></div>` : "";
       const ic = (n) => window.r1SvgIcon ? window.r1SvgIcon(n) : "";
       const chevron = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>`;
-      const hourLines = String(p.hoursText || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+      const week = r1StoreHoursWeek(p);
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      const today = week[todayIdx];
       const statusTitle = p.open24h ? "Aberto 24 horas" : (p.open ? "Aberto" : "Fechado");
       const statusSub = p.open24h ? "Horário de funcionamento: 24 horas"
-        : hourLines.length ? "Horário de funcionamento: " + hourLines[0]
-        : (p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado: " + p.time : "");
-      const hoursDetail = hourLines.length
-        ? `<ul class="info-hours">${hourLines.map(l => `<li>${escHtml(l)}</li>`).join("")}</ul>`
-        : `<p>${p.open24h ? "Aberto 24 horas, todos os dias." : escHtml((p.open ? "Aberta agora" : "Fechada no momento") + (p.time ? " · Tempo estimado de entrega: " + p.time : ""))}</p>`;
+        : today.value === "Fechado" ? "Horário de funcionamento: Hoje fechado"
+        : today.value === "Sem horário cadastrado" ? "Horário de funcionamento: sem horário cadastrado para hoje"
+        : "Horário de funcionamento: Hoje " + (today.value.match(/\d{1,2}:\d{2}/) || [today.value])[0];
+      const hoursDetail = `<div class="info-hours">${week.map((d,i)=>`<div class="info-hour-row${i===todayIdx ? " today" : ""}"><span>${d.day}${i===todayIdx ? " (hoje)" : ""}</span><span>${escHtml(d.value)}</span></div>`).join("")}</div>${(week.notes||[]).length ? `<p class="info-hours-note">${week.notes.map(n=>escHtml(n)).join("<br>")}</p>` : ""}`;
+      const keys = r1AcceptedPayKeys(accepted);
+      const flagKeys = ["visa","mastercard","elo","hipercard","ticket","alelo","pluxee","sodexo","vr"];
+      const badgeFor = (k) => flagKeys.includes(k) ? r1PayFlagBadgeHtml(k) : r1PayBadgeHtml(k);
+      let summaryKeys = ["pix","dinheiro","visa","mastercard","elo"].filter(k=>keys.includes(k));
+      if(!summaryKeys.length) summaryKeys = keys.slice();
+      const shown = new Set(summaryKeys);
+      const rest = keys.filter(k=>!shown.has(k));
+      const group = (label, groupKeys) => groupKeys.length
+        ? `<p class="pay-group-label">${label}</p><div class="pay-badges-big">${groupKeys.map(badgeFor).join("")}</div>` : "";
+      const cardKeys = rest.filter(k=>["credito","debito","hipercard"].includes(k));
+      const valeKeys = rest.filter(k=>["vale","ticket","alelo","pluxee","sodexo","vr"].includes(k));
+      const otherKeys = rest.filter(k=>!cardKeys.includes(k) && !valeKeys.includes(k));
+      const cardLabel = keys.includes("credito") && keys.includes("debito") ? "Cartão de crédito e débito"
+        : keys.includes("credito") ? "Cartão de crédito" : "Cartão de débito";
+      const payDetail = [
+        group(cardLabel, cardKeys),
+        group("Vale refeição", valeKeys),
+        group("Outras formas", otherKeys)
+      ].filter(Boolean).join("") || `<p>Só aparecem as formas e bandeiras que o lojista marcou no painel.</p>`;
       const addr = String(p.address || "").trim();
       const mapQ = encodeURIComponent((p.name || "") + " " + addr);
-      const deliveryTxt = [p.delivery ? "Taxa de entrega: " + r1StoreDeliveryLabel(p) : "", p.time ? "Tempo estimado: " + p.time : ""].filter(Boolean).join(" · ") || "Consulte a loja no pedido.";
+      const deliveryTxt = [p.delivery ? "Taxa de entrega: " + r1StoreDeliveryLabel(p) : "", p.time ? "Tempo estimado: " + p.time : ""].filter(Boolean).join(" · ");
       return `<section id="storeInfo" class="panel store-info">
         <div class="store-info-row"><div class="store-info-ic">${ic("clock")}</div><div style="flex:1;min-width:0;">
           <div class="info-row-head"><div><h4>${statusTitle}</h4><p>${escHtml(statusSub)}</p></div>
@@ -4636,16 +4864,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         <div class="store-info-row"><div class="store-info-ic">${ic("card")}</div><div style="flex:1;min-width:0;">
           <div class="info-row-head"><div><h4>Formas de pagamento</h4></div>
           <button type="button" class="info-toggle" aria-expanded="false" onclick="r1ToggleStoreInfo('storePayDetail', this)"><span data-toggle-label>Ver mais</span></button></div>
-          <div class="pay-summary"><div class="payment-badges-list">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}</div>
-          <div id="storePayDetail" class="info-detail" hidden>
-            <p class="pay-group-label">Na entrega</p>
-            <div class="payment-badges-list">${r1PaymentBadgesHtml(accepted)}</div>${flagHtml}
-            <p style="margin-top:10px;">Pagamento também pelo pedido no WhatsApp, conforme combinado com a loja. Só aparecem as formas e bandeiras que o lojista marcou no painel.</p>
-          </div>
+          <p class="pay-group-label">Na entrega</p>
+          <div class="pay-badges-big">${summaryKeys.length ? summaryKeys.map(badgeFor).join("") : r1PayBadgeHtml("Consulte a loja")}</div>
+          <div id="storePayDetail" class="info-detail" hidden>${payDetail}</div>
         </div></div>
-        ${addr ? `<div class="store-info-row"><div class="store-info-ic">${ic("pin")}</div><div style="flex:1;min-width:0;"><h4>Endereço</h4><p>${escHtml(addr)}</p><iframe class="store-map" loading="lazy" title="Mapa da loja" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe><p style="margin-top:7px;"><a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener noreferrer" style="font-weight:900;color:#d9233e;">Abrir no mapa</a></p></div></div>` : ""}
-        <div class="store-info-row"><div class="store-info-ic">${ic("moto")}</div><div><h4>Entrega da loja</h4><p>${escHtml(deliveryTxt)}</p></div></div>
-        <div class="store-info-row"><div class="store-info-ic">${ic("money")}</div><div><h4>Mínimo</h4><p>O valor mínimo desta loja é ${money(p.minOrder || 0)}.</p></div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("pin")}</div><div style="flex:1;min-width:0;"><h4>Endereço</h4><p>${escHtml(addr || "Endereço não cadastrado")}</p>${addr ? `<iframe class="store-map" loading="lazy" title="Mapa da loja" src="https://www.google.com/maps?q=${mapQ}&output=embed"></iframe><p style="margin-top:7px;"><a href="https://www.google.com/maps/search/?api=1&query=${mapQ}" target="_blank" rel="noopener noreferrer" style="font-weight:900;color:#d9233e;">Abrir no mapa</a></p>` : ""}</div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("moto")}</div><div style="flex:1;min-width:0;"><h4>Entrega da loja</h4><p>Entrega realizada diretamente pela loja, com motoboy parceiro R1.${deliveryTxt ? `<br>${escHtml(deliveryTxt)}` : ""}</p></div></div>
+        <div class="store-info-row"><div class="store-info-ic">${ic("money")}</div><div style="flex:1;min-width:0;"><h4>Mínimo</h4><p>O valor mínimo desta loja é ${money(p.minOrder || 0)}.</p></div></div>
         ${socialHtml}
       </section>`;
     }
@@ -4719,7 +4944,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <h2>${escHtml(currentPartner.name)}</h2>
                   <span class="store-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span>
                 </button>
-                <p>${escHtml(currentPartner.category)} · Mínimo ${money(currentPartner.minOrder || 0)}<br>${r1StarsHtml(currentPartner)}</p>
+                <p>${escHtml(currentPartner.category)} · Mínimo ${money(currentPartner.minOrder || 0)}<br>${r1StarsHtml(currentPartner)} ${r1PayMiniHtml(accepted)}</p>
               </div>
             </div>
             <div class="store-status-box">${currentPartner.open24h ? '<b>Aberto 24 horas</b>' : currentPartner.open ? '<b>Aberta agora</b>' : '<b class="closed">Fechada no momento</b>'}${(!currentPartner.open && !currentPartner.open24h && currentPartner.hoursText) ? ' · ' + escHtml(String(currentPartner.hoursText).split(/\n+/).map(x=>x.trim()).filter(Boolean)[0] || '') : ''}${currentPartner.time ? ' · entrega estimada ' + escHtml(currentPartner.time) : ''}</div>
@@ -4798,7 +5023,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </div>
         <div id="storeViewPage" class="store-page" hidden>
           <button type="button" class="store-page-back" onclick="r1BackToStoreMenu()" aria-label="Voltar ao cardápio">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
           <h2>${escHtml(currentPartner.name)}</h2>
           <p class="store-page-cat">${escHtml(currentPartner.category || "")}</p>
@@ -7883,37 +8108,187 @@ Cheddar | 3,00"></textarea>
       return `<span class="r1-rating">⭐ ${s.avg.toFixed(1).replace(".", ",")} <small>(${s.count} ${s.count === 1 ? "avaliação" : "avaliações"})</small></span>`;
     }
     let r1ReviewStars = 5;
+    let r1ReviewPhoto = "";
+    let r1ReviewPhotoBusy = false;
+    let r1ReviewFilter = "all";
     function r1SetReviewStars(n) {
       r1ReviewStars = n;
       document.querySelectorAll("#r1ReviewStars button").forEach((b, i) => b.classList.toggle("on", i < n));
     }
+    function r1ReviewPhotoOf(r) {
+      return r1ValidImg(r && (r.photo || r.image || r.photoUrl || ""));
+    }
+    function r1ReviewDate(v) {
+      const d = new Date(v || "");
+      if (isNaN(d.getTime())) return "";
+      return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+    }
+    function r1FilteredReviews(p, filter) {
+      const all = Array.isArray(p && p.reviews) ? p.reviews.slice() : [];
+      if (filter === "recent") return all.sort((a, b) => (new Date(b.date || 0) || 0) - (new Date(a.date || 0) || 0));
+      if (filter === "photos") return all.filter(r => !!r1ReviewPhotoOf(r));
+      if (filter === "positive") return all.filter(r => (Number(r.stars) || 0) >= 4);
+      if (filter === "negative") return all.filter(r => (Number(r.stars) || 0) <= 2);
+      return all;
+    }
+    function r1ReviewListHtml(p, filter) {
+      const starsTxt = (n) => "★".repeat(Math.max(0, Math.min(5, Math.round(Number(n) || 0)))) + "☆".repeat(Math.max(0, 5 - Math.round(Number(n) || 0)));
+      const filtered = r1FilteredReviews(p, filter || "all");
+      const list = filtered.slice(0, 20);
+      if (!list.length) {
+        const messages = {
+          all: "Ainda não há avaliações. Seja o primeiro!",
+          recent: "Ainda não há avaliações recentes.",
+          photos: "Ainda não há avaliações com foto.",
+          positive: "Ainda não há avaliações positivas.",
+          negative: "Ainda não há avaliações negativas."
+        };
+        return `<p class="r1-review-empty">${messages[filter] || messages.all}</p>`;
+      }
+      return list.map(r => {
+        const name = r.name || "Cliente R1";
+        const initial = String(name).trim().charAt(0).toUpperCase() || "C";
+        const date = r1ReviewDate(r.date);
+        const photo = r1ReviewPhotoOf(r);
+        return `<div class="comment">
+          <div class="r1-review-head"><span class="r1-review-avatar" aria-hidden="true">${escHtml(initial)}</span><b>${escHtml(name)}</b>${date ? `<time>${date}</time>` : ""}</div>
+          <div class="stars" aria-label="${Math.round(Number(r.stars) || 0)} de 5 estrelas">${starsTxt(r.stars)}</div>
+          ${r.comment ? `<p>${escHtml(r.comment)}</p>` : ""}
+          ${photo ? `<img class="r1-review-photo" src="${escHtml(photo)}" alt="Foto enviada na avaliação de ${escHtml(name)}" loading="lazy" onerror="this.remove()">` : ""}
+        </div>`;
+      }).join("") + (filtered.length > list.length ? `<p class="r1-review-empty">Mostrando as ${list.length} primeiras avaliações deste filtro.</p>` : "");
+    }
+    function r1SetReviewFilter(filter, partnerId) {
+      const p = (db.partners || []).find(x => String(x.id) === String(partnerId));
+      if (!p) return;
+      r1ReviewFilter = ["all", "recent", "photos", "positive", "negative"].includes(filter) ? filter : "all";
+      document.querySelectorAll("[data-review-filter]").forEach(b => {
+        const on = b.getAttribute("data-review-filter") === r1ReviewFilter;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const box = document.getElementById("r1ReviewList");
+      if (box) box.innerHTML = r1ReviewListHtml(p, r1ReviewFilter);
+    }
+    function r1RemoveReviewPhoto() {
+      r1ReviewPhoto = "";
+      r1ReviewPhotoBusy = false;
+      const input = document.getElementById("r1ReviewPhotoInput");
+      if (input) input.value = "";
+      const preview = document.getElementById("r1ReviewPhotoPreview");
+      if (preview) preview.innerHTML = "";
+    }
+    function r1ReviewPhotoChanged(input) {
+      const file = input && input.files && input.files[0];
+      const preview = document.getElementById("r1ReviewPhotoPreview");
+      if (!file) { r1RemoveReviewPhoto(); return; }
+      if (!String(file.type || "").startsWith("image/")) {
+        r1RemoveReviewPhoto();
+        return toast("Escolha uma imagem. Você também pode enviar a avaliação sem foto.");
+      }
+      r1ReviewPhoto = "";
+      r1ReviewPhotoBusy = true;
+      if (preview) preview.innerHTML = "<small>Preparando a foto...</small>";
+      const reader = new FileReader();
+      reader.onerror = () => {
+        r1ReviewPhotoBusy = false;
+        if (preview) preview.innerHTML = "<small>Não consegui preparar esta foto. Pode enviar a avaliação sem foto.</small>";
+      };
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reader.onerror;
+        img.onload = () => {
+          try {
+            let maxDim = 720;
+            let quality = 0.68;
+            let dataUrl = "";
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+              canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+              if (dataUrl.length <= 180000) break;
+              maxDim = Math.round(maxDim * 0.82);
+              quality = Math.max(0.48, quality - 0.07);
+            }
+            r1ReviewPhoto = dataUrl;
+            r1ReviewPhotoBusy = false;
+            if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="Prévia da foto da avaliação"><button type="button" onclick="r1RemoveReviewPhoto()">Remover foto</button>`;
+          } catch (e) {
+            reader.onerror();
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
     function r1SubmitReview(partnerId) {
       const p = (db.partners || []).find(x => String(x.id) === String(partnerId));
       if (!p) return;
+      if (r1ReviewPhotoBusy) return toast("Aguarde a foto terminar de preparar, ou remova a foto para enviar sem ela.");
       const name = (document.getElementById("r1ReviewName").value || "").trim().slice(0, 40);
       const comment = (document.getElementById("r1ReviewComment").value || "").trim().slice(0, 300);
       const key = "r1_reviewed_" + partnerId;
       if (localStorage.getItem(key) === new Date().toDateString()) return toast("Você já avaliou esta loja hoje. Obrigado!");
       if (!Array.isArray(p.reviews)) p.reviews = [];
-      p.reviews.unshift({ stars: r1ReviewStars, name: name || "Cliente R1", comment, date: new Date().toISOString() });
+      const review = { stars: r1ReviewStars, name: name || "Cliente R1", comment, date: new Date().toISOString() };
+      if (r1ReviewPhoto && r1ReviewPhoto.startsWith("data:image/") && r1ReviewPhoto.length <= 220000) review.photo = r1ReviewPhoto;
+      p.reviews.unshift(review);
       p.reviews = p.reviews.slice(0, 200);
       localStorage.setItem(key, new Date().toDateString());
+      r1ReviewPhoto = "";
+      r1ReviewFilter = "all";
       save(); renderHome(); openCatalog(p.id, "reviews");
-      toast("⭐ Avaliação enviada. Obrigado!");
+      toast("Avaliação enviada. Obrigado!");
     }
     function r1ReviewsHtml(p) {
+      r1ReviewPhoto = "";
+      r1ReviewPhotoBusy = false;
+      r1ReviewFilter = "all";
       const s = r1ReviewSummary(p);
-      const list = (Array.isArray(p.reviews) ? p.reviews : []).slice(0, 10);
-      const dist = [5,4,3,2,1].map(n => s.count ? Math.round(((p.reviews||[]).filter(r => Math.round(Number(r.stars)||0) === n).length / s.count) * 100) : 0);
-      return `<div class="panel" id="storeReviews">
-        <h3>Avaliações da loja</h3>
-        ${s.count ? `<div class="r1-review-score"><div><b>${s.avg.toFixed(1).replace(".", ",")}</b><div>${r1StarsHtml(p)}</div><small>${s.count} ${s.count === 1 ? "avaliação" : "avaliações"}</small></div><div class="r1-review-bars">${dist.map(d => `<i><em style="width:${d}%"></em></i>`).join("")}</div></div>` : ""}
-        ${list.map(r => `<div class="r1-review"><b>${"⭐".repeat(Math.max(1, Math.min(5, Number(r.stars) || 5)))}</b> ${escHtml(r.name || "Cliente R1")}${r.comment ? `<br>${escHtml(r.comment)}` : ""}</div>`).join("") || '<p class="hint">Ainda não há avaliações. Seja o primeiro!</p>'}
-        <div class="form" style="margin-top:10px;">
+      const reviews = Array.isArray(p.reviews) ? p.reviews : [];
+      const dist = [5,4,3,2,1].map(n => s.count ? Math.round((reviews.filter(r => Math.round(Number(r.stars)||0) === n).length / s.count) * 100) : 0);
+      const starsTxt = (n) => "★".repeat(Math.max(0, Math.min(5, Math.round(Number(n) || 0)))) + "☆".repeat(Math.max(0, 5 - Math.round(Number(n) || 0)));
+      const photoCount = reviews.filter(r => !!r1ReviewPhotoOf(r)).length;
+      const positiveCount = reviews.filter(r => (Number(r.stars) || 0) >= 4).length;
+      const negativeCount = reviews.filter(r => (Number(r.stars) || 0) <= 2).length;
+      const partnerId = String(p.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      const cameraSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+      const filters = [
+        ["all", "Todas"],
+        ["recent", "Recentes"],
+        ["photos", cameraSvg + "Com fotos(" + photoCount + ")"],
+        ["positive", "Positivas(" + positiveCount + ")"],
+        ["negative", "Negativas(" + negativeCount + ")"]
+      ];
+      return `<div class="r1-reviews-preview" id="storeReviews">
+        <div class="r1-review-summary">
+          <div class="r1-review-score-main">
+            <div class="bignote">${s.avg.toFixed(1).replace(".", ",")}<span class="score-star" aria-hidden="true">★</span></div>
+            <div class="stars" aria-label="Nota média ${s.avg.toFixed(1).replace(".", ",")} de 5">${starsTxt(s.avg)}</div>
+            <p class="review-count">${s.count} ${s.count === 1 ? "avaliação" : "avaliações"}</p>
+          </div>
+          <div class="r1-review-bars" aria-label="Distribuição das avaliações">
+            ${[5,4,3,2,1].map((n,i)=>`<div class="bar"><span class="bar-stars" aria-hidden="true">${"★".repeat(n)}</span><div class="track"><div class="fill" style="width:${dist[i]}%"></div></div><span class="bar-pct">${dist[i]}%</span></div>`).join("")}
+          </div>
+        </div>
+        <div class="r1-review-filters" aria-label="Filtrar avaliações">
+          ${filters.map(([key, label]) => `<button type="button" class="r1-review-filter${key === "all" ? " on" : ""}" data-review-filter="${key}" aria-pressed="${key === "all" ? "true" : "false"}" onclick="r1SetReviewFilter('${key}', '${partnerId}')">${label}</button>`).join("")}
+        </div>
+        <div id="r1ReviewList">${r1ReviewListHtml(p, "all")}</div>
+        <div class="form r1-review-form">
           <label><b>Avalie esta loja</b></label>
           <div class="r1-stars" id="r1ReviewStars">${[1,2,3,4,5].map(n => `<button type="button" class="${n <= 5 ? "on" : ""}" onclick="r1SetReviewStars(${n})" aria-label="${n} estrelas">★</button>`).join("")}</div>
           <div class="field"><input id="r1ReviewName" maxlength="40" placeholder="Seu nome (opcional)"></div>
           <div class="field"><input id="r1ReviewComment" maxlength="300" placeholder="Comentário (opcional)"></div>
+          <div class="r1-review-photo-field">
+            <label for="r1ReviewPhotoInput">Foto da avaliação (opcional)</label>
+            <input id="r1ReviewPhotoInput" type="file" accept="image/*" onchange="r1ReviewPhotoChanged(this)">
+            <small>Pode enviar sem foto. Se anexar, a imagem é reduzida automaticamente antes de enviar.</small>
+            <div class="r1-review-photo-preview" id="r1ReviewPhotoPreview"></div>
+          </div>
           <button class="btn green" onclick="r1SubmitReview(${p.id})">Enviar avaliação</button>
         </div>
       </div>`;
