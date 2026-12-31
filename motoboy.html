@@ -632,7 +632,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <div><b>🏪 Retirada:</b> ${o.storeName} (${o.storeAddress || 'Endereço da Loja'})</div>
                   <div><b>🏠 Entrega:</b> ${o.customerName} - ${o.customerAddress}</div>
                   <div style="color:var(--primary);font-weight:900;margin:6px 0;">
-                    💰 Taxa de Entrega: ${o.deliveryFeeText || 'R$ 8,00'}
+                    💰 Taxa de Entrega: ${Number(o.motoboyFeeValue||o.deliveryGrossFeeValue)>0?money(Number(o.motoboyFeeValue||o.deliveryGrossFeeValue)):(o.deliveryFeeText || 'R$ 8,00')}
                   </div>
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
                     <button class="btn green" onclick="acceptOrder('${o.id}')">✓ Aceitar</button>
@@ -660,7 +660,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <div><b>Cliente:</b> ${o.customerName} (${o.customerPhone})</div>
                   <div><b>Endereço:</b> ${o.customerAddress}</div>
                   <div><b>Pagamento:</b> ${o.payment}</div>
-                  <div style="color:var(--green);font-weight:900;margin-top:4px;">💰 Valor da Corrida: ${o.deliveryFeeText || 'R$ 8,00'}</div>
+                  <div style="color:var(--green);font-weight:900;margin-top:4px;">💰 Valor da Corrida: ${Number(o.motoboyFeeValue||o.deliveryGrossFeeValue)>0?money(Number(o.motoboyFeeValue||o.deliveryGrossFeeValue)):(o.deliveryFeeText || 'R$ 8,00')}</div>
                   
                   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
                     <button class="btn dark" style="font-size:12px;padding:8px;" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.customerAddress)}', '_blank')">
