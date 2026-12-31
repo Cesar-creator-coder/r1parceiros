@@ -2282,13 +2282,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     <div class="r1-filterbar" aria-label="Filtros">
       <button class="r1-filter-btn active" type="button" onclick="setR1Filter(this,'')">Todos</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'aberto')">🟢 Abertos agora</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'entrega')">🛵 Entrega</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'gratis')">🚚 Entrega grátis</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'ofertas')">🔥 Ofertas do dia</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'r1entrega')">🏍️ Entrega R1</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'distancia')">📍 Mais próximos</button>
-      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'tempo')">⏱ Mais rápidos</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'desconto')">Desconto</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'ofertas')">Ofertas</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'gratis')">Entrega grátis</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'aberto')">Abertos agora</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'entrega')">Entrega</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'r1entrega')">Entrega R1</button>
+      <button class="r1-filter-btn" type="button" onclick="setR1Filter(this,'tempo')">Mais rápidos</button>
     </div>
 
     <section class="section">
@@ -2428,7 +2428,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       </div>
 
       <div id="cartItems"></div>
-
+      <div id="r1CartPromo"></div>
+      <div id="r1CartSummary" class="r1-cart-summary"></div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 0;"><span id="cartDeliveryFee">Taxa de entrega</span><span></span></div>
       <div class="total">
         <span>Total do Pedido</span>
@@ -4132,7 +4133,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const order = (db.orders || []).find(o => o.id === orderId);
       if (!order) return toast("Pedido não encontrado.");
 
-      const storeFee = r1FeeTextClean(order.deliveryFeeText) || "R$ 8,00";
+      const storeFee = r1OrderMotoboyFeeText(order);
       const acceptUrl = `${window.location.origin}${window.location.pathname}?corrida=${order.id}`;
 
       let msg = [];
@@ -4544,9 +4545,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         .filter(p => {
           if (window.r1ActiveFilter === "aberto") return !!p.open;
           if (window.r1ActiveFilter === "entrega") return !!p.delivery && !String(p.delivery).toLowerCase().includes("não");
-          if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return p.deliveryType==='free'||d.includes("grátis")||d.includes("gratis")||fee===0; }
+          if (window.r1ActiveFilter === "desconto") return r1PromoAtiva(p) && ["cupom","desconto-entrega"].includes(p.promo.type);
+          if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return (r1PromoAtiva(p)&&p.promo.type==="entrega-gratis")||p.deliveryType==='free'||d.includes("grátis")||d.includes("gratis")||fee===0; }
           if (window.r1ActiveFilter === "r1entrega") return String(p.delivery||"").toLowerCase().includes("r1") || p.usesR1Delivery === true;
-          if (window.r1ActiveFilter === "ofertas") return (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
+          if (window.r1ActiveFilter === "ofertas") return (r1PromoAtiva(p)&&["promocao","combo"].includes(p.promo.type)) || (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
           return true;
         })
         .filter(p => {
@@ -4559,11 +4561,25 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           return matchStore || matchProduct;
         });
       if (window.r1ActiveFilter === "tempo") partners.sort((a,b)=>(Number(a.deliveryMinutes||999)-Number(b.deliveryMinutes||999)));
-      if (window.r1ActiveFilter === "distancia") partners.sort((a,b)=>(Number(a.distanceKm||999)-Number(b.distanceKm||999)));
+      partners.sort((a,b)=>((b.open||b.open24h)?1:0)-((a.open||a.open24h)?1:0));
 
       document.getElementById("storeCount").textContent = `${partners.length} lojas`;
       document.getElementById("stores").innerHTML = partners.map(p => {
         const bp = r1BestPromo(p);
+        const isOpen = !!(p.open || p.open24h);
+        if(!isOpen){
+          return `
+        <article class="store-card opa r1-closed" aria-label="${escHtml(p.name)} fechada">
+          <div class="opa-img ${r1StoreLogo(p) ? 'logo-mode' : 'no-logo'}">${r1OpaImg(p)}</div>
+          <div class="opa-body">
+            <h3>${escHtml(p.name)}</h3>
+            <div class="r1-store-cat">${escHtml(p.category || "Loja")}</div>
+            <div>${r1StarsHtml(p)}</div>
+            <div class="r1-closed-label">${escHtml(r1NextOpeningText(p))}</div>
+            ${r1PromoSealHtml(p)}
+          </div>
+        </article>`;
+        }
         return `
         <article class="store-card opa" onclick="openCatalog(${p.id})">
           <div class="opa-img ${r1StoreLogo(p) ? 'logo-mode' : 'no-logo'}">${r1OpaImg(p)}
@@ -4572,14 +4588,16 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
           <div class="opa-body">
             <h3>${escHtml(p.name)}</h3>
+            <div class="r1-store-cat">${escHtml(p.category || "Loja")}</div>
             <div>${r1StarsHtml(p)}</div>
-            <div class="address">📍 ${escHtml(p.address)}</div>
-            <span class="status ${p.open ? '' : 'closed'}">${p.open ? '● Aberto' : '● Fechado'}</span>
-            ${bp ? `<div class="opa-promo">🔥 ${escHtml(bp.name)} ${bp.off ? `<s>${money(bp.oldPrice)}</s> ` : ''}<b>${money(bp.price)}</b></div>` : ''}
+            <div class="address">${escHtml(p.address || "")}</div>
+            <span class="status">${p.open24h ? 'Aberto 24 horas' : 'Aberto'}</span>
+            ${r1PromoSealHtml(p)}
+            ${bp ? `<div class="opa-promo">${escHtml(bp.name)} ${bp.off ? `<s>${money(bp.oldPrice)}</s> ` : ''}<b>${money(bp.price)}</b></div>` : ''}
             <div class="store-meta">
-              <span>◷ ${escHtml(p.time)}</span>
-              <span>Min: ${money(p.minOrder || 0)}</span>
-              <b>🏍️ ${escHtml(r1StoreDeliveryLabel(p))}</b>
+              <span>${escHtml(p.time || "Tempo a confirmar")}</span>
+              <span>Pedido mín. ${money(p.minOrder || 0)}</span>
+              <b>${escHtml(r1StoreDeliveryLabel(p))}</b>
             </div>
           </div>
         </article>`;
@@ -4588,7 +4606,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
       renderServiceDirectory();
       let promo = [];
-      (db.partners || []).filter(p => p.status === "approved" && !p.blocked && (!getR1ActiveCity() || !p.cityId || p.cityId === getR1ActiveCity().id)).forEach(p => {
+      (db.partners || []).filter(p => p.status === "approved" && !p.blocked && (p.open || p.open24h) && (!getR1ActiveCity() || !p.cityId || p.cityId === getR1ActiveCity().id)).forEach(p => {
         (p.categories || []).forEach(c => {
           (c.products || []).forEach(x => {
             if (x.isPromo && !x.paused) {
@@ -4802,18 +4820,94 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
 
-    /* v26: promoção/cupom/combo/entrega grátis só aparecem se o LOJISTA ativar
-       no painel da loja (p.promo.active). Sem ativação, ofertas e cupons ficam
-       escondidos para o cliente. Nenhum desconto do aplicativo. */
-    function r1PromoAtiva(p){ return !!(p && p.promo && p.promo.active); }
+
+    /* v42: promoção/combo/cupom/desconto na entrega/entrega grátis são da
+       LOJA e só aparecem se o lojista ativar. Plataforma não dá desconto.
+       Vencida, some sem aviso para o cliente. */
+    function r1PromoRound(v){ return Math.round((Number(v)||0)*100)/100; }
+    function r1PromoDays(pr){ const d=Math.floor(Number(pr&&pr.days)); return Number.isFinite(d)&&d>0?Math.min(d,3650):0; }
+    function r1PromoExpiresAt(pr){
+      if(!pr) return 0;
+      const exp=Date.parse(pr.expiresAt||"");
+      if(Number.isFinite(exp)) return exp;
+      const start=Date.parse(pr.startsAt||""), days=r1PromoDays(pr);
+      if(Number.isFinite(start)&&days){ const d=new Date(start); d.setHours(23,59,59,999); d.setDate(d.getDate()+days-1); return d.getTime(); }
+      return 0;
+    }
+    function r1PromoAtiva(p, now){
+      const pr=p&&p.promo; if(!pr||!pr.active) return false;
+      const exp=r1PromoExpiresAt(pr); return !exp || exp>(now||Date.now());
+    }
+    function r1PromoValue(pr){ const v=Number(pr&&pr.value); return Number.isFinite(v)&&v>0?v:0; }
+    function r1PromoValidityText(p){
+      if(!r1PromoAtiva(p)) return "";
+      const exp=r1PromoExpiresAt(p.promo); if(!exp) return "";
+      const a=new Date(); a.setHours(0,0,0,0); const b=new Date(exp); b.setHours(0,0,0,0);
+      const diff=Math.round((b-a)/86400000);
+      if(diff<=0) return "Vale só hoje";
+      if(diff===1) return "Vale até amanhã";
+      return "Vale até "+String(b.getDate()).padStart(2,"0")+"/"+String(b.getMonth()+1).padStart(2,"0");
+    }
+    function r1PromoSealLabel(p){
+      if(!r1PromoAtiva(p)) return "";
+      const pr=p.promo||{}, v=r1PromoValue(pr), pct=pr.discountMode!=="fixed";
+      const val=v?(pct?String(v).replace(".",",")+"% OFF":money(v)+" OFF"):"";
+      if(pr.type==="entrega-gratis") return "Entrega grátis";
+      if(pr.type==="desconto-entrega") return val?val+" na entrega":"Desconto na entrega";
+      if(pr.type==="combo") return String(pr.title||"").trim()||(val?"Combo "+val:"Combo");
+      if(pr.type==="cupom") return val||"Cupom";
+      return String(pr.title||"").trim()||val||"Promoção";
+    }
+    function r1PromoSealHtml(p){
+      const label=r1PromoSealLabel(p); if(!label) return "";
+      const validity=r1PromoValidityText(p);
+      return `<div class="r1-promo-seals"><span class="r1-promo-seal">${escHtml(label)}${validity?` <small>${escHtml(validity)}</small>`:""}</span></div>`;
+    }
+    function r1PromoCalc(p, subtotal, grossFee, isDelivery, couponCode){
+      const sub=Math.max(0,Number(subtotal)||0), gross=isDelivery?Math.max(0,Number(grossFee)||0):0;
+      const out={active:r1PromoAtiva(p),discount:0,deliveryDiscount:0,grossFee:r1PromoRound(gross),customerFee:r1PromoRound(gross),storeSettlement:0,label:"",validity:"",minSubtotal:0,codeOk:true,missingForPromo:0,type:""};
+      if(!out.active) return out;
+      const pr=p.promo||{}; out.type=pr.type||"promocao"; out.label=r1PromoSealLabel(p); out.validity=r1PromoValidityText(p);
+      out.minSubtotal=Math.max(0,Number(pr.minSubtotal)||0);
+      if(sub<out.minSubtotal){ out.missingForPromo=r1PromoRound(out.minSubtotal-sub); return out; }
+      const code=String(pr.code||"").trim().toUpperCase();
+      if(out.type==="cupom"&&code&&String(couponCode||"").trim().toUpperCase()!==code){ out.codeOk=false; return out; }
+      const v=r1PromoValue(pr), cap=Math.max(0,Number(pr.cap)||0);
+      const calc=(base)=>{ let d=pr.discountMode==="fixed"?v:base*v/100; if(cap>0)d=Math.min(d,cap); return r1PromoRound(Math.min(base,Math.max(0,d))); };
+      if(["promocao","combo","cupom"].includes(out.type)) out.discount=calc(sub);
+      if(isDelivery&&out.type==="desconto-entrega") out.deliveryDiscount=calc(gross);
+      if(isDelivery&&out.type==="entrega-gratis") out.deliveryDiscount=r1PromoRound(gross);
+      out.customerFee=r1PromoRound(gross-out.deliveryDiscount);
+      out.storeSettlement=r1PromoRound(out.deliveryDiscount);
+      return out;
+    }
     function r1PromoStripHtml(p){
       if(!r1PromoAtiva(p)) return "";
-      const pr = p.promo || {};
-      const tipos = {cupom:"Cupom de desconto da loja", combo:"Combo promocional da loja", "entrega-gratis":"Entrega grátis da loja", promocao:"Promoção da loja"};
-      const titulo = String(pr.title || tipos[pr.type] || tipos.promocao).trim();
-      const texto = String(pr.text || "").trim();
-      const codigo = String(pr.code || "").trim();
-      return `<div class="store-promo-strip"><b>${escHtml(titulo)}</b>${texto ? `<p>${escHtml(texto)}</p>` : ""}${codigo ? `<span class="store-promo-code">${escHtml(codigo)}</span>` : ""}</div>`;
+      const pr=p.promo||{}, label=r1PromoSealLabel(p), validity=r1PromoValidityText(p);
+      const text=String(pr.text||"").trim(), code=String(pr.code||"").trim();
+      const min=Math.max(0,Number(pr.minSubtotal)||0), cap=Math.max(0,Number(pr.cap)||0);
+      const details=[validity,min?"Pedido mínimo "+money(min):"",cap?"Desconto máximo "+money(cap):""].filter(Boolean).join(" · ");
+      return `<div class="store-promo-strip"><b>${escHtml(label)}</b>${text?`<p>${escHtml(text)}</p>`:""}${details?`<p>${escHtml(details)}</p>`:""}${code?`<span class="store-promo-code">${escHtml(code)}</span>`:""}</div>`;
+    }
+    function r1NextOpeningText(p){
+      if(!p||p.open24h||p.open) return "";
+      try{
+        const week=r1StoreHoursWeek(p), today=(new Date().getDay()+6)%7, now=new Date();
+        for(let offset=0;offset<7;offset++){
+          const item=week[(today+offset)%7], times=String(item&&item.value||"").match(/\d{1,2}:\d{2}/g)||[];
+          for(const t of times){
+            const parts=t.split(":").map(Number);
+            if(offset===0&&(parts[0]<now.getHours()||(parts[0]===now.getHours()&&parts[1]<=now.getMinutes()))) continue;
+            return "Abre às "+String(parts[0]).padStart(2,"0")+":"+String(parts[1]).padStart(2,"0");
+          }
+        }
+      }catch(e){}
+      return "Fechado";
+    }
+    function r1OrderMotoboyFeeText(o){
+      const v=Number(o&&(o.motoboyFeeValue!=null?o.motoboyFeeValue:o.deliveryGrossFeeValue));
+      if(Number.isFinite(v)&&v>0) return money(v);
+      return r1FeeTextClean(o&&o.deliveryFeeText)||"R$ 8,00";
     }
     function r1StoreNormTxt(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
     function r1StoreHoursWeek(p){
@@ -4975,28 +5069,74 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         ${socialHtml}
       </section>`;
     }
+
     function r1PromoPanelHtml(p){
-      const pr = (p && p.promo) || {};
-      const sel = (v) => pr.type === v ? "selected" : "";
-      return `<p class="hint">Opcional. Promoção, cupom, combo e entrega grátis ficam escondidos para o cliente e só aparecem se você ativar aqui. O desconto é sempre da loja, nunca do aplicativo.</p>
-        <div class="field"><label>Ativar promoção da loja</label>
-          <select id="editPromoActive"><option value="false" ${!pr.active ? "selected" : ""}>Não, manter escondido</option><option value="true" ${pr.active ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
-        <div class="field"><label>Tipo de promoção</label>
-          <select id="editPromoType"><option value="promocao" ${sel("promocao")}>Promoção</option><option value="cupom" ${sel("cupom")}>Cupom de desconto</option><option value="combo" ${sel("combo")}>Combo</option><option value="entrega-gratis" ${sel("entrega-gratis")}>Entrega grátis</option></select>
-          <small class="hint">Entrega grátis: para não cobrar a taxa, escolha também Entrega grátis no Modelo de Frete da Loja.</small></div>
-        <div class="field"><label>Título da promoção</label><input id="editPromoTitle" maxlength="60" value="${escHtml(pr.title || "")}" placeholder="Ex: Combo do dia"></div>
-        <div class="field"><label>Texto da promoção</label><input id="editPromoText" maxlength="140" value="${escHtml(pr.text || "")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
-        <div class="field"><label>Código do cupom (se for cupom)</label><input id="editPromoCode" maxlength="24" value="${escHtml(pr.code || "")}" placeholder="Ex: PASTEL10"></div>`;
+      const pr=(p&&p.promo)||{}, sel=v=>pr.type===v?"selected":"";
+      const days=r1PromoDays(pr)||7, active=r1PromoAtiva(p);
+      const ended=!!(pr.active&&!active);
+      return `<div class="r1-promo-steps">
+        <p class="hint">Opcional. Só aparece para o cliente se você ativar. Se não ativar, nenhum selo aparece.</p>
+        ${ended?`<div class="r1-internal-note"><b>Encerrado.</b> Para usar de novo, confira os passos e ative novamente.</div>`:""}
+        <section class="r1-promo-step"><h5>1. Tipo</h5>
+          <div class="r1-promo-grid">
+            <div class="field"><label>Ativar</label><select id="editPromoActive" onchange="r1PromoPanelPreview()"><option value="false" ${!pr.active||ended?"selected":""}>Não, manter escondido</option><option value="true" ${pr.active&&!ended?"selected":""}>Sim, mostrar para o cliente</option></select></div>
+            <div class="field"><label>O que você quer fazer</label><select id="editPromoType" onchange="r1PromoPanelPreview()">
+              <option value="promocao" ${sel("promocao")}>Promoção</option><option value="combo" ${sel("combo")}>Combo</option><option value="cupom" ${sel("cupom")}>Cupom de desconto</option><option value="desconto-entrega" ${sel("desconto-entrega")}>Desconto na entrega</option><option value="entrega-gratis" ${sel("entrega-gratis")}>Entrega grátis</option></select></div>
+          </div>
+        </section>
+        <section class="r1-promo-step"><h5>2. Valor</h5>
+          <div class="r1-promo-grid">
+            <div class="field"><label>Desconto em porcentagem ou reais</label><select id="editPromoDiscountMode" onchange="r1PromoPanelPreview()"><option value="percent" ${pr.discountMode!=="fixed"?"selected":""}>Porcentagem (%)</option><option value="fixed" ${pr.discountMode==="fixed"?"selected":""}>Valor em reais (R$)</option></select></div>
+            <div class="field"><label>Valor do desconto</label><input id="editPromoValue" type="number" min="0" step="0.01" value="${r1PromoValue(pr)||""}" placeholder="Ex: 10" oninput="r1PromoPanelPreview()"></div>
+            <div class="field"><label>Desconto máximo, teto (R$, opcional)</label><input id="editPromoCap" type="number" min="0" step="0.01" value="${Number(pr.cap)>0?pr.cap:""}" placeholder="Ex: 10" oninput="r1PromoPanelPreview()"></div>
+            <div class="field"><label>Pedido mínimo para usar (R$, opcional)</label><input id="editPromoMinSubtotal" type="number" min="0" step="0.01" value="${Number(pr.minSubtotal)>0?pr.minSubtotal:""}" placeholder="Ex: 35" oninput="r1PromoPanelPreview()"></div>
+            <div class="field"><label>Título, se quiser</label><input id="editPromoTitle" maxlength="60" value="${escHtml(pr.title||"")}" placeholder="Ex: Combo do dia" oninput="r1PromoPanelPreview()"></div>
+            <div class="field"><label>Texto, se quiser</label><input id="editPromoText" maxlength="140" value="${escHtml(pr.text||"")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
+            <div class="field"><label>Código do cupom, se for cupom</label><input id="editPromoCode" maxlength="24" value="${escHtml(pr.code||"")}" placeholder="Ex: PASTEL10" oninput="r1PromoPanelPreview()"></div>
+          </div>
+        </section>
+        <section class="r1-promo-step"><h5>3. Duração</h5>
+          <div class="field"><label>Quantos dias você quer</label><input id="editPromoDays" type="number" min="1" max="3650" step="1" value="${days}" oninput="r1PromoPanelPreview()">
+          <div class="r1-duration-shortcuts"><button type="button" onclick="r1PromoSetDays(1)">Só hoje</button><button type="button" onclick="r1PromoSetDays(7)">7 dias</button><button type="button" onclick="r1PromoSetDays(30)">30 dias</button></div>
+          <small class="hint">Pode digitar qualquer quantidade: 2, 3, 5, 10 dias ou mais.</small></div>
+          <div id="editPromoSummary" class="r1-promo-summary"></div>
+        </section>
+        <div class="r1-internal-note"><b>Só o lojista vê:</b> desconto dado pela loja. Plataforma não dá desconto. Em entrega grátis ou desconto na entrega, a loja acerta a parte da taxa e o motoboy recebe o valor normal. Pagamento online futuro terá repasse e trâmites separados.</div>
+      </div>`;
+    }
+    function r1PromoSetDays(days){ const el=document.getElementById("editPromoDays"); if(el){el.value=days;r1PromoPanelPreview();} }
+    function r1PromoPanelPreview(){
+      const box=document.getElementById("editPromoSummary"); if(!box) return;
+      const active=document.getElementById("editPromoActive")?.value==="true";
+      const type=document.getElementById("editPromoType")?.value||"promocao";
+      const mode=document.getElementById("editPromoDiscountMode")?.value||"percent";
+      const value=Number(document.getElementById("editPromoValue")?.value)||0;
+      const days=Math.max(1,Math.floor(Number(document.getElementById("editPromoDays")?.value)||1));
+      const end=new Date(); end.setHours(23,59,59,999); end.setDate(end.getDate()+days-1);
+      const fake={promo:{active,type,discountMode:mode,value,title:document.getElementById("editPromoTitle")?.value||"",expiresAt:end.toISOString()}};
+      const label=r1PromoSealLabel(fake);
+      box.textContent=active?("Cliente vai ver: "+label+" · "+r1PromoValidityText(fake)+" · termina em "+end.toLocaleDateString("pt-BR")):"Desativado: cliente não vê selo nenhum.";
     }
     function r1ReadPromoPanel(p){
-      const a = document.getElementById("editPromoActive");
-      if(!a) return;
-      p.promo = {
-        active: a.value === "true",
-        type: document.getElementById("editPromoType").value,
-        title: document.getElementById("editPromoTitle").value.trim().slice(0, 60),
-        text: document.getElementById("editPromoText").value.trim().slice(0, 140),
-        code: document.getElementById("editPromoCode").value.trim().toUpperCase().slice(0, 24)
+      const a=document.getElementById("editPromoActive"); if(!a) return;
+      const old=p.promo||{}, active=a.value==="true";
+      const days=Math.max(1,Math.min(3650,Math.floor(Number(document.getElementById("editPromoDays")?.value)||1)));
+      let startsAt=old.startsAt||"", expiresAt=old.expiresAt||"";
+      const keep=active&&old.active&&r1PromoAtiva(p)&&r1PromoDays(old)===days&&startsAt&&expiresAt;
+      if(active&&!keep){
+        const start=new Date(), end=new Date(start); end.setHours(23,59,59,999); end.setDate(end.getDate()+days-1);
+        startsAt=start.toISOString(); expiresAt=end.toISOString();
+      }
+      p.promo={
+        active,type:document.getElementById("editPromoType").value,
+        discountMode:document.getElementById("editPromoDiscountMode").value,
+        value:Math.max(0,Number(document.getElementById("editPromoValue").value)||0),
+        cap:Math.max(0,Number(document.getElementById("editPromoCap").value)||0),
+        minSubtotal:Math.max(0,Number(document.getElementById("editPromoMinSubtotal").value)||0),
+        title:document.getElementById("editPromoTitle").value.trim().slice(0,60),
+        text:document.getElementById("editPromoText").value.trim().slice(0,140),
+        code:document.getElementById("editPromoCode").value.trim().toUpperCase().slice(0,24),
+        days,startsAt,expiresAt
       };
     }
 
@@ -5004,6 +5144,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       currentPartner = db.partners.find(p => p.id === id);
       if (!currentPartner || currentPartner.blocked) {
         return toast("Estabelecimento indisponível no momento.");
+      }
+      if (!currentPartner.open && !currentPartner.open24h && adminMode!=="central" && String(loggedPartnerId || "") !== String(currentPartner.id)) {
+        return toast(r1NextOpeningText(currentPartner));
       }
       if (cart.length && cartStoreId && String(cartStoreId) !== String(id)) {
         if (!confirm('Seu carrinho tem itens de outra loja. Deseja limpar e começar nesta loja?')) return;
@@ -5428,8 +5571,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
     function r1StoreDeliveryLabel(p){
       const r = r1DeliveryRule(), mode = r1StoreDeliveryMode(p);
+      if (r1PromoAtiva(p) && p.promo.type === 'entrega-gratis') return 'Entrega grátis';
       if (mode === 'free') return 'Entrega grátis';
-      if (mode === 'km') return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r.minFee));
+      if (mode === 'km') return 'Entrega calculada · mín. ' + money(r1ApplyNightFee(r.minFee));
       return money(r1ApplyNightFee(r1FixedFee(p)));
     }
     function r1CustomerAddressKey(){
@@ -5439,10 +5583,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     function r1CalcKey(){
       return currentPartner ? (currentPartner.id + '::' + r1CustomerAddressKey()) : '';
     }
-    function r1BaseDeliveryFeeValue(){
+    function r1NormalBaseDeliveryFeeValue(){
       if (orderType !== 'entrega' || !currentPartner) return 0;
       const mode = r1StoreDeliveryMode(currentPartner);
-      if (mode === 'free') return 0;
       if (mode === 'km') {
         const calc = window._r1FeeCalc;
         if (calc && calc.key === r1CalcKey() && calc.status === 'ok') return calc.fee;
@@ -5451,20 +5594,44 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }
       return r1FixedFee(currentPartner);
     }
+    function r1BaseDeliveryFeeValue(){
+      if (orderType !== 'entrega' || !currentPartner) return 0;
+      if (r1StoreDeliveryMode(currentPartner) === 'free' && !(r1PromoAtiva(currentPartner) && currentPartner.promo.type === 'entrega-gratis')) return 0;
+      return r1NormalBaseDeliveryFeeValue();
+    }
+    function r1GrossDeliveryFeeValue(){
+      return orderType === 'entrega' && currentPartner ? r1ApplyNightFee(r1NormalBaseDeliveryFeeValue()) : 0;
+    }
+    function r1CartTotals(subtotal){
+      const sub = subtotal == null ? cart.reduce((a,x)=>a+x.qty*x.price,0) : Number(subtotal)||0;
+      const gross = r1GrossDeliveryFeeValue();
+      let calc = r1PromoCalc(currentPartner, sub, gross, orderType === 'entrega', window.r1CouponCode || "");
+      if(orderType === 'entrega' && currentPartner && r1StoreDeliveryMode(currentPartner) === 'free' && calc.deliveryDiscount < gross){
+        calc = Object.assign({}, calc, {deliveryDiscount:gross, customerFee:0, storeSettlement:gross});
+      }
+      const total = r1PromoRound(Math.max(0, sub - calc.discount) + calc.customerFee);
+      return Object.assign({}, calc, {subtotal:r1PromoRound(sub), total});
+    }
     function getDeliveryFeeValue(){
-      return r1ApplyNightFee(r1BaseDeliveryFeeValue());
+      return r1CartTotals().customerFee;
+    }
+    function r1ApplyCouponCode(){
+      const el=document.getElementById('r1CouponInput');
+      window.r1CouponCode=el?el.value.trim().toUpperCase():"";
+      renderCart();
     }
     function r1DeliveryFeeLabel(fee){
       if (orderType !== 'entrega' || !currentPartner) return 'Retirada: sem taxa';
+      const totals=r1CartTotals();
+      if (totals.customerFee === 0 && totals.grossFee > 0) return 'Taxa de entrega: Grátis';
+      if (totals.deliveryDiscount > 0) return 'Entrega ' + money(totals.customerFee) + ' · desconto ' + money(totals.deliveryDiscount);
       const mode = r1StoreDeliveryMode(currentPartner);
-      if (mode === 'free') return 'Taxa de entrega: Grátis (promoção da loja)';
       if (mode === 'km') {
         const calc = window._r1FeeCalc;
-        if (calc && calc.key === r1CalcKey() && calc.status === 'ok')
-          return 'Entrega ' + money(fee) + ' · ' + calc.km.toFixed(1).replace('.', ',') + ' km';
         if (calc && calc.key === r1CalcKey() && calc.status === 'loading')
-          return 'Entrega: calculando distância… (mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ')';
-        return 'Entrega por km · mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ' até ' + r1DeliveryRule().includedKm + ' km';
+          return 'Entrega: calculando… (mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee)) + ')';
+        if (!(calc && calc.key === r1CalcKey() && calc.status === 'ok'))
+          return 'Entrega calculada · mín. ' + money(r1ApplyNightFee(r1DeliveryRule().minFee));
       }
       return 'Entrega ' + money(fee);
     }
@@ -5563,9 +5730,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
     function renderCart() {
-      const subtotal = cart.reduce((a, x) => a + x.qty * x.price, 0);
-      const fee = getDeliveryFeeValue();
-      const t = subtotal + fee;
+      const totals = r1CartTotals();
+      const subtotal = totals.subtotal;
+      const fee = totals.customerFee;
+      const t = totals.total;
       const minVal = currentPartner?.minOrder || 0;
       
       document.getElementById("cartTotal").textContent = money(t);
@@ -5576,11 +5744,27 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if(feeEl) feeEl.textContent=r1DeliveryFeeLabel(fee);
 
       const warnEl = document.getElementById("minOrderWarning");
-      if (t < minVal) {
-        warnEl.textContent = `⚠️ Atenção: O pedido mínimo desta loja é de ${money(minVal)}.`;
+      if (subtotal < minVal) {
+        warnEl.textContent = `Faltam ${money(minVal-subtotal)} para o pedido mínimo de ${money(minVal)}.`;
         warnEl.style.display = "block";
       } else {
         warnEl.style.display = "none";
+      }
+      const promoBox=document.getElementById("r1CartPromo");
+      if(promoBox){
+        const pr=currentPartner&&currentPartner.promo;
+        const showCoupon=!!(r1PromoAtiva(currentPartner)&&pr.type==="cupom"&&String(pr.code||"").trim());
+        promoBox.innerHTML=showCoupon?`<div class="r1-coupon-row"><input id="r1CouponInput" maxlength="24" placeholder="Código do cupom" value="${escHtml(window.r1CouponCode||"")}"><button type="button" class="btn green" onclick="r1ApplyCouponCode()">Aplicar</button></div>${window.r1CouponCode&&!totals.codeOk?'<div class="hint">Confira o código do cupom.</div>':""}`:"";
+      }
+      const summary=document.getElementById("r1CartSummary");
+      if(summary){
+        summary.innerHTML=cart.length?`
+          <div class="row"><span>Subtotal</span><b>${money(subtotal)}</b></div>
+          ${totals.discount>0?`<div class="row discount"><span>${escHtml(totals.label)}${totals.validity?" · "+escHtml(totals.validity):""}</span><b>-${money(totals.discount)}</b></div>`:""}
+          ${orderType==="entrega"?`<div class="row"><span>Entrega</span><b>${totals.customerFee===0?"Grátis":money(totals.customerFee)}</b></div>`:""}
+          ${totals.deliveryDiscount>0&&totals.customerFee>0?`<div class="row discount"><span>Desconto na entrega${totals.validity?" · "+escHtml(totals.validity):""}</span><b>-${money(totals.deliveryDiscount)}</b></div>`:""}
+          ${totals.missingForPromo>0?`<div class="hint">Faltam ${money(totals.missingForPromo)} para usar ${escHtml(totals.label)}.</div>`:""}
+          ${currentPartner&&currentPartner.time?`<div class="hint">Tempo estimado: ${escHtml(currentPartner.time)}</div>`:""}`:"";
       }
 
       document.getElementById("cartItems").innerHTML = cart.length ? `
@@ -5639,7 +5823,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
     function calculateChange() {
-      const total = cart.reduce((a, x) => a + x.qty * x.price, 0);
+      const total = r1CartTotals().total;
       const need = document.getElementById("needChange").value;
       const cashVal = Number(document.getElementById("cashAmount").value);
       const resEl = document.getElementById("changeResult");
@@ -5681,19 +5865,39 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       toast(msg);
       setTimeout(() => { if (!r1SendingOrder) r1OrderBtnState("", "Finalizar pedido"); }, 2400);
     }
+    // v41: aviso interno por e-mail (robozinho na conta Google do César).
+    // Fire-and-forget: nunca trava, atrasa nem quebra cadastro, pedido ou WhatsApp.
+    // O e-mail dele NÃO fica aqui; fica só dentro do robozinho.
+    const R1_ROBO_AVISOS_URL = "https://script.google.com/macros/s/AKfycbyOXzaRSXaKyhAOQoLTJP5dBssTr4YPYopa2MVXaH_Qrms7N6aEvRnAN5jk3udaOQ0juA/exec";
+    const R1_ROBO_AVISOS_CHAVE = "r1shop-avisos-2026";
+    function r1AvisarRobozinho(dados) {
+      try {
+        fetch(R1_ROBO_AVISOS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({ chave: R1_ROBO_AVISOS_CHAVE }, dados || {}))
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     function sendOrder() {
       if (r1SendingOrder) return;
       const _fbOld = document.getElementById("r1WhatsFallback"); if (_fbOld) _fbOld.style.display = "none";
       if (!currentPartner || !cart.length) return r1OrderBtnError("Adicione produtos ao pedido.");
+      if (!currentPartner.open && !currentPartner.open24h && adminMode!=="central" && String(loggedPartnerId || "") !== String(currentPartner.id)) return r1OrderBtnError(r1NextOpeningText(currentPartner));
       const minVal = currentPartner?.minOrder || 0;
-      const subtotal = cart.reduce((a, x) => a + x.qty * x.price, 0);
-      const baseDeliveryFee = r1BaseDeliveryFeeValue();
-      const deliveryFee = r1ApplyNightFee(baseDeliveryFee);
-      const nightExtra = Math.round((deliveryFee - baseDeliveryFee) * 100) / 100;
-      const total = subtotal + deliveryFee;
+      const totals = r1CartTotals();
+      const subtotal = totals.subtotal;
+      const baseDeliveryFee = orderType === "entrega" ? r1NormalBaseDeliveryFeeValue() : 0;
+      const grossDeliveryFee = totals.grossFee;
+      const deliveryFee = totals.customerFee;
+      const nightExtra = Math.round((grossDeliveryFee - baseDeliveryFee) * 100) / 100;
+      const total = totals.total;
 
       if (subtotal < minVal) {
-        return r1OrderBtnError(`⚠️ O valor total (${money(total)}) não atinge o mínimo de ${money(minVal)}.`);
+        return r1OrderBtnError(`Faltam ${money(minVal-subtotal)} para o pedido mínimo de ${money(minVal)}.`);
       }
 
       const name = document.getElementById("cName").value.trim();
@@ -5749,10 +5953,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       });
       if (note) { lines.push(`-----------------------------------`); lines.push(`⚠️ *OBSERVAÇÃO DO CLIENTE: ${note.toUpperCase()}*`); }
       lines.push(`-----------------------------------`);
-      lines.push(`💰 *TOTAL DOS PRODUTOS:* ${money(subtotal)}`);
+      lines.push(`💰 *SUBTOTAL:* ${money(subtotal)}`);
+      if (totals.discount > 0) lines.push(`🏷️ *${totals.label}${totals.validity ? " · " + totals.validity : ""}:* -${money(totals.discount)}`);
       
       if (orderType === "entrega") {
-        lines.push(`🏍️ *Taxa de Entrega:* ${deliveryFee === 0 ? 'Grátis (promoção da loja)' : money(deliveryFee)}${(window._r1FeeCalc && window._r1FeeCalc.status === 'ok' && window._r1FeeCalc.key === r1CalcKey()) ? ' (' + window._r1FeeCalc.km.toFixed(1).replace('.', ',') + ' km)' : ''}`);
+        if (totals.deliveryDiscount > 0 && deliveryFee > 0) lines.push(`🏷️ *Desconto na entrega${totals.validity ? " · " + totals.validity : ""}:* -${money(totals.deliveryDiscount)}`);
+        lines.push(`🏍️ *Taxa de Entrega:* ${deliveryFee === 0 ? 'Grátis' : money(deliveryFee)}`);
         lines.push(`💰 *TOTAL DO PEDIDO:* ${money(total)}`);
         if (pay === "Cartão na entrega") {
           lines.push(`💳 *Retorno Maquininha (50%):* Sim (Adicional para retorno do motoboy à loja)`);
@@ -5811,10 +6017,20 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         note: note,
         orderType: orderType,
         items: [...cart],
+        subtotal: subtotal,
+        promoDiscount: totals.discount,
+        promoLabel: totals.discount > 0 || totals.deliveryDiscount > 0 ? totals.label : "",
+        promoValidity: totals.discount > 0 || totals.deliveryDiscount > 0 ? totals.validity : "",
+        promoType: totals.discount > 0 || totals.deliveryDiscount > 0 ? totals.type : "",
+        deliveryDiscount: orderType === "entrega" ? totals.deliveryDiscount : 0,
+        deliveryGrossFeeValue: orderType === "entrega" ? grossDeliveryFee : 0,
+        motoboyFeeValue: orderType === "entrega" ? grossDeliveryFee : 0,
+        storeSettlementValue: orderType === "entrega" ? totals.storeSettlement : 0,
         total: total,
         payment: pay,
         delivery: orderType === "entrega" ? delivery : "Balcão",
         deliveryFeeText: deliveryFee === 0 && orderType === "entrega" ? "Entrega grátis" : money(deliveryFee),
+        deliveryCustomerFeeText: deliveryFee === 0 && orderType === "entrega" ? "Entrega grátis" : money(deliveryFee),
         deliveryFeeValue: deliveryFee,
         deliveryBaseFeeValue: orderType === "entrega" ? baseDeliveryFee : 0,
         deliveryNightExtra: orderType === "entrega" ? nightExtra : 0,
@@ -5857,7 +6073,19 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         try { const mine = v2MyOrderIds(); mine.unshift(String(id)); localStorage.setItem("r1_my_orders", JSON.stringify(mine.slice(0, 30))); } catch (e) {}
         v2WatchOrder(id);
         save();
-        cart = [];
+        r1AvisarRobozinho({
+          tipo: "venda",
+          id: String(id),
+          loja: newOrder.storeName,
+          valor: money(newOrder.total),
+          itens: (newOrder.items || []).map(item => `${item.qty}x ${item.name}`).join(", "),
+          pagamento: newOrder.payment,
+          entrega: newOrder.orderType === "entrega"
+            ? (newOrder.delivery === "R1" ? "Entrega Motoboy R1" : "Entrega da loja")
+            : "Retirada no balcão",
+          cliente: newOrder.customerName
+        });
+        cart = []; window.r1CouponCode="";
         localStorage.removeItem('r1_cart'); localStorage.removeItem('r1_cart_store'); cartStoreId = null;
         updateCart();
         document.getElementById("cNote").value = "";
@@ -6017,7 +6245,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
           ${r1RouteBox(order)}
           <div style="background:#f0fdf4;border:1px dashed var(--green);padding:10px;border-radius:10px;margin:10px 0;">
-            <b style="color:var(--green);font-size:15px;">💰 Valor do Frete: ${r1FeeTextClean(order.deliveryFeeText) || 'R$ 8,00'}</b><br>
+            <b style="color:var(--green);font-size:15px;">💰 Valor do Frete: ${r1OrderMotoboyFeeText(order)}</b><br>
             <small style="color:#444;">Forma de Pagamento do Cliente: <b>${order.payment}</b></small>
           </div>
 
@@ -6565,7 +6793,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <div><b>🏪 Retirada na Loja:</b> ${o.storeName} (${o.storeAddress || 'Consulte endereço'})</div>
                   <div><b>🏠 Entrega no Cliente:</b> ${o.customerName} - ${o.customerAddress}</div>
                   <div style="margin-top:4px;color:var(--primary);font-weight:800;">
-                    🏍️ Taxa da Corrida: ${r1FeeTextClean(o.deliveryFeeText) || 'R$ 8,00'}
+                    🏍️ Taxa da Corrida: ${r1OrderMotoboyFeeText(o)}
                   </div>
                   ${r1RouteBox(o)}
                   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
@@ -6596,7 +6824,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <div><b>Cliente:</b> ${o.customerName} (${o.customerPhone})</div>
                   <div><b>Endereço:</b> ${o.customerAddress}</div>
                   <div><b>Pagamento:</b> ${o.payment}</div>
-                  <div style="color:var(--green);font-weight:800;margin-top:2px;">💰 Valor do Frete: ${r1FeeTextClean(o.deliveryFeeText) || 'R$ 8,00'}</div>
+                  <div style="color:var(--green);font-weight:800;margin-top:2px;">💰 Valor do Frete: ${r1OrderMotoboyFeeText(o)}</div>
                   ${r1RouteBox(o)}
                   
                   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
@@ -7163,8 +7391,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </div>
         <div class="field">
           <label>Pedido Mínimo (R$)</label>
-          <input id="adminEditStoreMinOrder" type="number" step="0.01" value="${p.minOrder || 15}">
+          <input id="adminEditStoreMinOrder" type="number" min="0" step="0.01" value="${p.minOrder != null ? p.minOrder : 15}">
         </div>
+        <div class="field"><label>Tempo estimado</label><input id="adminEditStoreTime" value="${escHtml(p.time || '25 - 40 min')}"></div>
         <h4>5. Horários da semana</h4>
         <div class="field">
           <label>Horários de funcionamento (um por linha)</label>
@@ -7179,7 +7408,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         ${r1ImageSizesHtml()}
         <div class="r1-save-bar"><button class="btn red" onclick="savePartnerDetailsFromAdmin(${p.id})">Salvar Alterações da Loja</button></div>
       `;
-      openModal("partnerDetailsModal");
+      openModal("partnerDetailsModal"); r1PromoPanelPreview();
     }
 
     function savePartnerDetailsFromAdmin(partnerId) {
@@ -7197,7 +7426,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.cityId = document.getElementById("adminEditStoreCity")?.value || p.cityId || "assis-sp";
       p.pixKey = document.getElementById("adminEditStorePix").value.trim();
       p.delivery = document.getElementById("adminEditStoreDelivery").value.trim();
-      p.minOrder = Number(document.getElementById("adminEditStoreMinOrder").value) || 0;
+      p.minOrder = Math.max(0, Number(document.getElementById("adminEditStoreMinOrder").value) || 0);
+      p.time = document.getElementById("adminEditStoreTime")?.value.trim() || p.time || "";
       p.hoursText = (document.getElementById("adminEditStoreHours")?.value || "").trim().slice(0, 400);
       if (document.querySelector(".admin-pay-check")) p.acceptedPayments = r1ReadPaymentPanel("admin-pay-check");
       r1ReadPromoPanel(p);
@@ -8808,8 +9038,12 @@ Cheddar | 3,00"></textarea>
         ${items}
         ${o.note ? `<div class="obs">OBSERVAÇÕES: ${esc(o.note)}</div>` : ""}
         <div class="sep"></div>
-        ${o.orderType === "entrega" ? row("Taxa de entrega:", esc(r1FeeTextClean(o.deliveryFeeText))) : ""}
+        ${row("Subtotal:", money(Number(o.subtotal != null ? o.subtotal : (o.items||[]).reduce((a,i)=>a+(Number(i.price)||0)*(Number(i.qty)||1),0))))}
+        ${Number(o.promoDiscount)>0 ? row(esc((o.promoLabel||"Desconto")+(o.promoValidity?" · "+o.promoValidity:""))+":", "-"+money(Number(o.promoDiscount))) : ""}
+        ${o.orderType === "entrega" ? row("Entrega cliente:", esc(r1FeeTextClean(o.deliveryCustomerFeeText || o.deliveryFeeText))) : ""}
+        ${Number(o.deliveryDiscount)>0 && Number(o.deliveryFeeValue)>0 ? row("Desconto na entrega:", "-"+money(Number(o.deliveryDiscount))) : ""}
         <div class="total">TOTAL: ${money(Number(o.total) || 0)}</div>
+        ${o.orderType === "entrega" ? `<div class="sep"></div>${row("Motoboy recebe:", esc(r1OrderMotoboyFeeText(o)))}${Number(o.storeSettlementValue)>0 ? row("Loja acerta da taxa:", money(Number(o.storeSettlementValue))) : ""}` : ""}
         <div class="sep"></div><div class="r" style="text-align:center">R1 SHOP DELIVERY</div>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
       </body></html>`;
@@ -8913,7 +9147,7 @@ Cheddar | 3,00"></textarea>
             <h4>7. Pedido mínimo, Pix, endereço e entrega</h4>
             <div class="field">
               <label>Valor do Pedido Mínimo (R$)</label>
-              <input value="${p.minOrder || 15.00}" type="number" step="0.01" id="editMinOrder">
+              <input value="${p.minOrder != null ? p.minOrder : 15.00}" type="number" min="0" step="0.01" id="editMinOrder">
             </div>
             <div class="field">
               <label>Tipo de Chave Pix</label>
@@ -8963,6 +9197,7 @@ Cheddar | 3,00"></textarea>
           </div>
         </div>
       `;
+      r1PromoPanelPreview();
     }
 
     function saveStoreData() {
@@ -8980,7 +9215,7 @@ Cheddar | 3,00"></textarea>
       p.deliveryType = document.getElementById("editDeliveryType").value;
       p.username = document.getElementById("editStoreUsername").value.trim() || p.username;
       p.pass = document.getElementById("editStorePass").value.trim() || p.pass;
-      p.minOrder = Number(document.getElementById("editMinOrder").value) || 0;
+      p.minOrder = Math.max(0, Number(document.getElementById("editMinOrder").value) || 0);
       p.pixType = document.getElementById("editPixType").value;
       p.pixKey = document.getElementById("editPixKey").value.trim();
       p.address = document.getElementById("editAddress").value.trim();
@@ -9201,6 +9436,16 @@ Cheddar | 3,00"></textarea>
       });
 
       save();
+      const cidadeCadastro = (db.config?.cities || []).find(c => c.id === cityId);
+      r1AvisarRobozinho({
+        tipo: "cadastro",
+        id: "cadastro-" + String(authUid || (Date.now() + "-" + Math.random().toString(36).slice(2, 8))),
+        loja: name,
+        responsavel: owner,
+        whatsapp: whats,
+        cidade: cidadeCadastro ? `${cidadeCadastro.name}${cidadeCadastro.uf ? " - " + cidadeCadastro.uf : ""}` : cityId,
+        categoria: category
+      });
       closeModal("partnerModal");
       toast("Cadastro enviado para a Central R1!");
     }
@@ -9588,6 +9833,13 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
 .store-page .pay-selo .mc-circles i{width:17px;height:17px}
 .store-page .pay-selo .mc-circles i+i{margin-left:-7px}
 @media(max-width:380px){.store-page .pay-box{padding:14px 14px 16px}.store-page .pay-box-flags{gap:12px 16px}.store-page .pay-flag-item{font-size:15.5px}}
+</style>
+<style id="r1-v42-cupons-fechada">
+.r1-promo-seals{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.r1-promo-seal{display:inline-flex;align-items:center;gap:4px;background:#e8f7ee;color:#08783d;border:1px solid #bfe8cf;border-radius:7px;padding:3px 7px;font-size:12px;font-weight:900;line-height:1.2}.r1-promo-seal small{font-weight:700;color:#278653}
+.store-card.opa.r1-closed{opacity:.58;filter:grayscale(.55);cursor:default}.store-card.opa.r1-closed:hover{transform:none}.r1-closed-label{font-weight:900;color:#555;margin-top:4px;font-size:13px}.r1-store-cat{color:var(--muted);font-size:12.5px;font-weight:700}
+.r1-promo-steps{display:grid;gap:12px}.r1-promo-step{border:1px solid var(--border);border-radius:14px;padding:12px;background:#fff}.r1-promo-step h5{margin:0 0 9px;font-size:15px}.r1-promo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.r1-duration-shortcuts{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0}.r1-duration-shortcuts button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 12px;font-weight:800;min-height:40px}.r1-promo-summary{background:#eefaf2;border:1px solid #bfe8cf;border-radius:12px;padding:11px;font-weight:800}.r1-internal-note{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:11px;font-size:13.5px}
+.r1-cart-summary{display:grid;gap:5px;margin:10px 0;font-size:14px}.r1-cart-summary .row{display:flex;justify-content:space-between;gap:12px}.r1-cart-summary .discount{color:#08783d;font-weight:900}.r1-coupon-row{display:flex;gap:7px;margin:9px 0}.r1-coupon-row input{flex:1;min-width:0;text-transform:uppercase}.r1-coupon-row button{width:auto;padding:10px 14px}
+@media(max-width:560px){.r1-promo-grid{grid-template-columns:1fr}.r1-coupon-row button{padding:10px}}
 </style>
 </body>
 </html>
