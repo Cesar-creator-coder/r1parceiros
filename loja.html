@@ -1047,7 +1047,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               </div>
               <div class="field">
                 <label>Pedido Mínimo (R$)</label>
-                <input id="stMin" type="number" step="0.01" value="${p.minOrder || 15}">
+                <input id="stMin" type="number" min="0" step="0.01" value="${p.minOrder != null ? p.minOrder : 15}">
               </div>
               <div class="field">
                 <label>Chave Pix da Loja (Para recebimento)</label>
@@ -1066,14 +1066,21 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               <p class="hint">Marque somente o que a loja aceita. O cliente vê cada forma e bandeira identificada, com ícone, em Informações. Se marcar cartão, marque também as bandeiras aceitas.</p>
               <div class="r1-pay-choice">${(() => { const list=(p.acceptedPayments||[]).map(x=>String(x)); const has=(re)=>list.some(x=>re.test(x)); const legacy=!has(/cr[eé]dito|d[eé]bito/i)&&(has(/cart[aã]o na entrega/i)||has(/visa|master|elo|hiper|amex|american/i)); const vale=has(/ticket|alelo|pluxee|sodexo|^vr$/i); return [["Pix",has(/^pix$/i)],["Cartão de crédito",has(/cr[eé]dito/i)||legacy],["Cartão de débito",has(/d[eé]bito/i)||legacy],["Dinheiro",has(/dinheiro/i)],["Vale refeição",has(/vale/i)||vale],["Amex",has(/amex|american/i)],["Visa",has(/visa/i)],["Mastercard",has(/master/i)],["Elo",has(/elo/i)],["Hipercard",has(/hiper/i)],["Ticket Refeição",has(/ticket/i)],["Alelo",has(/alelo/i)],["Pluxee",has(/pluxee/i)],["Sodexo",has(/sodexo/i)],["VR",has(/^vr$/i)]].map(o=>'<label><input type="checkbox" class="st-pay-check" value="'+o[0]+'" '+(o[1]?'checked':'')+'> '+o[0]+'</label>').join(""); })()}</div>
               <h4>6. Promoção, cupom, combo ou entrega grátis</h4>
-              <p class="hint">Opcional. Fica escondido para o cliente e só aparece se você ativar aqui. O desconto é sempre da loja, nunca do aplicativo.</p>
-              <div class="field"><label>Ativar promoção da loja</label>
-                <select id="stPromoActive"><option value="false" ${!(p.promo && p.promo.active) ? "selected" : ""}>Não, manter escondido</option><option value="true" ${(p.promo && p.promo.active) ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
-              <div class="field"><label>Tipo de promoção</label>
-                <select id="stPromoType">${[["promocao","Promoção"],["cupom","Cupom de desconto"],["combo","Combo"],["entrega-gratis","Entrega grátis"]].map(o => `<option value="${o[0]}" ${(p.promo && p.promo.type) === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
-              <div class="field"><label>Título da promoção</label><input id="stPromoTitle" maxlength="60" value="${((p.promo && p.promo.title) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Combo do dia"></div>
-              <div class="field"><label>Texto da promoção</label><input id="stPromoText" maxlength="140" value="${((p.promo && p.promo.text) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Na compra de 2 pastéis, o refrigerante sai grátis"></div>
-              <div class="field"><label>Código do cupom (se for cupom)</label><input id="stPromoCode" maxlength="24" value="${((p.promo && p.promo.code) || "").replace(/"/g, "&quot;")}" placeholder="Ex: PASTEL10"></div>
+              <p class="hint">Opcional. Só aparece para o cliente se você ativar. Se não ativar, nenhum selo aparece.</p>
+              <h5>1. Tipo</h5>
+              <div class="field"><label>Ativar</label><select id="stPromoActive"><option value="false" ${!(p.promo && p.promo.active) ? "selected" : ""}>Não, manter escondido</option><option value="true" ${(p.promo && p.promo.active) ? "selected" : ""}>Sim, mostrar para o cliente</option></select></div>
+              <div class="field"><label>O que você quer fazer</label><select id="stPromoType">${[["promocao","Promoção"],["combo","Combo"],["cupom","Cupom de desconto"],["desconto-entrega","Desconto na entrega"],["entrega-gratis","Entrega grátis"]].map(o => `<option value="${o[0]}" ${(p.promo && p.promo.type) === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
+              <h5>2. Valor</h5>
+              <div class="field"><label>Desconto em porcentagem ou reais</label><select id="stPromoDiscountMode"><option value="percent" ${!(p.promo&&p.promo.discountMode==="fixed")?"selected":""}>Porcentagem (%)</option><option value="fixed" ${(p.promo&&p.promo.discountMode==="fixed")?"selected":""}>Valor em reais (R$)</option></select></div>
+              <div class="field"><label>Valor do desconto</label><input id="stPromoValue" type="number" min="0" step="0.01" value="${(p.promo&&Number(p.promo.value)>0)?p.promo.value:""}" placeholder="Ex: 10"></div>
+              <div class="field"><label>Desconto máximo, teto (R$, opcional)</label><input id="stPromoCap" type="number" min="0" step="0.01" value="${(p.promo&&Number(p.promo.cap)>0)?p.promo.cap:""}"></div>
+              <div class="field"><label>Pedido mínimo para usar (R$, opcional)</label><input id="stPromoMinSubtotal" type="number" min="0" step="0.01" value="${(p.promo&&Number(p.promo.minSubtotal)>0)?p.promo.minSubtotal:""}"></div>
+              <div class="field"><label>Título, se quiser</label><input id="stPromoTitle" maxlength="60" value="${((p.promo && p.promo.title) || "").replace(/"/g, "&quot;")}" placeholder="Ex: Combo do dia"></div>
+              <div class="field"><label>Texto, se quiser</label><input id="stPromoText" maxlength="140" value="${((p.promo && p.promo.text) || "").replace(/"/g, "&quot;")}"></div>
+              <div class="field"><label>Código do cupom, se for cupom</label><input id="stPromoCode" maxlength="24" value="${((p.promo && p.promo.code) || "").replace(/"/g, "&quot;")}" placeholder="Ex: PASTEL10"></div>
+              <h5>3. Duração</h5>
+              <div class="field"><label>Quantos dias você quer</label><input id="stPromoDays" type="number" min="1" max="3650" step="1" value="${(p.promo&&Number(p.promo.days)>0)?Math.floor(p.promo.days):7}"><small class="hint">Atalhos: digite 1 para só hoje, 7 para semana, 30 para mês, ou qualquer quantidade.</small></div>
+              <p class="hint"><b>Só o lojista vê:</b> desconto dado pela loja. Plataforma não dá desconto. Em entrega grátis ou desconto na entrega, a loja acerta a parte da taxa e o motoboy recebe o valor normal.</p>
               <h4>7. Imagens da loja, tudo num lugar só</h4>
               <p class="hint">Tudo opcional: subir do celular ou colar link, remover e trocar. Salvar nunca trava por campo vazio, nem por status ou vídeo.</p>
               <div class="r1-img-page">
@@ -1123,7 +1130,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       msg.push(`📦 *Pedido:* ${order.id}`);
       msg.push(`🏪 *Retirada:* ${order.storeName} (${order.storeAddress || ''})`);
       msg.push(`🏠 *Entrega:* ${order.customerName} - ${order.customerAddress}`);
-      msg.push(`💰 *Taxa do Frete:* ${order.deliveryFeeText || 'R$ 8,00'}`);
+      msg.push(`💰 *Taxa do Frete:* ${(Number(order.motoboyFeeValue||order.deliveryGrossFeeValue)>0?money(Number(order.motoboyFeeValue||order.deliveryGrossFeeValue)):(order.deliveryFeeText || 'R$ 8,00'))}`);
       msg.push(`-----------------------------------`);
       msg.push(`👉 *Toque para aceitar:* ${acceptUrl}`);
 
@@ -1407,18 +1414,28 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.address = document.getElementById("stAddr").value.trim();
       p.delivery = document.getElementById("stFee").value.trim();
       p.time = document.getElementById("stTime").value.trim();
-      p.minOrder = Number(document.getElementById("stMin").value) || 0;
+      p.minOrder = Math.max(0, Number(document.getElementById("stMin").value) || 0);
       p.pixKey = document.getElementById("stPix").value.trim();
       p.open = document.getElementById("stOpen").value === "true";
       const _sl=document.getElementById("stLogo"), _sb2=document.getElementById("stBanner"); if(_sl) p.logo=_sl.value.trim(); if(_sb2) p.banner=_sb2.value.trim();
       p.hoursText = (document.getElementById("stHours")?.value || "").trim().slice(0, 400);
       if (document.querySelector(".st-pay-check")) { p.acceptedPayments = []; document.querySelectorAll(".st-pay-check:checked").forEach(cb => p.acceptedPayments.push(cb.value)); }
+      const _oldPromo=p.promo||{}, _promoActive=document.getElementById("stPromoActive").value === "true";
+      const _promoDays=Math.max(1,Math.min(3650,Math.floor(Number(document.getElementById("stPromoDays").value)||1)));
+      let _startsAt=_oldPromo.startsAt||"", _expiresAt=_oldPromo.expiresAt||"";
+      const _keep=_promoActive&&_oldPromo.active&&Number(_oldPromo.days)===_promoDays&&_startsAt&&Date.parse(_expiresAt)>Date.now();
+      if(_promoActive&&!_keep){ const _start=new Date(),_end=new Date(_start);_end.setHours(23,59,59,999);_end.setDate(_end.getDate()+_promoDays-1);_startsAt=_start.toISOString();_expiresAt=_end.toISOString(); }
       p.promo = {
-        active: document.getElementById("stPromoActive").value === "true",
+        active: _promoActive,
         type: document.getElementById("stPromoType").value,
+        discountMode: document.getElementById("stPromoDiscountMode").value,
+        value: Math.max(0,Number(document.getElementById("stPromoValue").value)||0),
+        cap: Math.max(0,Number(document.getElementById("stPromoCap").value)||0),
+        minSubtotal: Math.max(0,Number(document.getElementById("stPromoMinSubtotal").value)||0),
         title: document.getElementById("stPromoTitle").value.trim().slice(0, 60),
         text: document.getElementById("stPromoText").value.trim().slice(0, 140),
-        code: document.getElementById("stPromoCode").value.trim().toUpperCase().slice(0, 24)
+        code: document.getElementById("stPromoCode").value.trim().toUpperCase().slice(0, 24),
+        days:_promoDays,startsAt:_startsAt,expiresAt:_expiresAt
       };
       if (!p.socials) p.socials = {};
       p.socials.instagram = document.getElementById("stInsta").value.trim();
