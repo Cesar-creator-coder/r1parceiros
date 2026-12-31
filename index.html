@@ -3609,7 +3609,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       let text = "";
       try { text = await aiAsk(aiBuildPrompt(q, res)); } catch (e) { text = ""; }
       R1_AI.busy = false;
-      const links = (res.storeHits.length ? res.storeHits : []).slice(0, 3).map(p => `<button type="button" class="ai-chip" onclick="closeModal('aiModal');openCatalog(${p.id})">Abrir ${p.name}</button>`).join("");
+      const links = (res.storeHits.length ? res.storeHits : []).slice(0, 3).map(p => (p.open||p.open24h) ? `<button type="button" class="ai-chip" onclick="closeModal('aiModal');openCatalog(${p.id})">Abrir ${escHtml(p.name)}</button>` : `<button type="button" class="ai-chip" disabled>${escHtml(p.name)} · ${escHtml(r1NextOpeningText(p))}</button>`).join("");
       if (text) {
         if (wait) wait.innerHTML = text.replace(/</g, "&lt;").replace(/\n/g, "<br>") + (links ? "<div class='ai-links'>" + links + "</div>" : "");
       } else {
@@ -4174,23 +4174,35 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }
 
       const hasStory = (p) => !!(p.statuses && p.statuses.length);
-      stores.sort((x, y) => (hasStory(y) ? 1 : 0) - (hasStory(x) ? 1 : 0));
+      stores.sort((x, y) => (((y.open||y.open24h)?1:0)-((x.open||x.open24h)?1:0)) || ((hasStory(y) ? 1 : 0) - (hasStory(x) ? 1 : 0)));
 
       containerBox.classList.remove("hidden");
-      document.getElementById("statusList").innerHTML = stores.map(p => `
+      document.getElementById("statusList").innerHTML = stores.map(p => {
+        const isOpen = !!(p.open || p.open24h);
+        if(!isOpen) return `
+        <div class="status-item r1-closed-status" aria-label="${escHtml(p.name)} fechada">
+          <div class="status-ring plain">
+            <div class="status-avatar">${renderMedia(r1StoreLogo(p), p.name)}</div>
+          </div>
+          <span class="status-name">${escHtml(p.name)}</span>
+          <span class="r1-closed-mini">${escHtml(r1NextOpeningText(p))}</span>
+          ${r1PromoSealHtml(p)}
+        </div>`;
+        return `
         <div class="status-item" onclick="${hasStory(p) ? `openStatusStories(${p.id})` : `openCatalog(${p.id})`}">
           <div class="status-ring ${hasStory(p) ? '' : 'plain'}">
             <div class="status-avatar">${renderMedia(r1StoreLogo(p), p.name)}</div>
           </div>
           <span class="status-name">${escHtml(p.name)}</span>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     function openStatusStories(partnerId) {
       const p = db.partners.find(x => x.id === partnerId);
       const activeCity = getR1ActiveCity();
       if (!p || p.blocked || !p.statuses || !p.statuses.length || (activeCity && p.cityId !== activeCity.id)) return;
+      if (!p.open && !p.open24h && adminMode!=="central" && String(loggedPartnerId || "") !== String(p.id)) return;
 
       activeStoryPartner = p;
       activeStoryIndex = 0;
@@ -4481,13 +4493,21 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
       track.parentElement.classList.remove("hidden");
 
-      const itemsHtml = activePartners.map(p => `
+      const itemsHtml = activePartners.slice().sort((a,b)=>((b.open||b.open24h)?1:0)-((a.open||a.open24h)?1:0)).map(p => {
+        const isOpen = !!(p.open || p.open24h);
+        if(!isOpen) return `
+        <div class="ticker-item r1-closed-ticker" aria-label="${escHtml(p.name)} fechada">
+          <div class="ticker-logo">${renderMedia(r1StoreLogo(p), p.name)}</div>
+          <span>${escHtml(p.name)} · ${escHtml(r1NextOpeningText(p))}</span>
+          <span class="ticker-sep">|</span>
+        </div>`;
+        return `
         <div class="ticker-item" onclick="openCatalog(${p.id})">
           <div class="ticker-logo">${renderMedia(r1StoreLogo(p), p.name)}</div>
           <span>${escHtml(p.name)}</span>
           <span class="ticker-sep">|</span>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
 
       track.innerHTML = itemsHtml + itemsHtml + itemsHtml;
     }
@@ -4548,7 +4568,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           if (window.r1ActiveFilter === "desconto") return r1PromoAtiva(p) && ["cupom","desconto-entrega"].includes(p.promo.type);
           if (window.r1ActiveFilter === "gratis") { const d=String(p.delivery||"").toLowerCase(); const feeText=d.replace(/[^0-9,.-]/g,"").replace(".","").replace(",","."); const fee=(p.deliveryFee!==undefined&&p.deliveryFee!==null&&p.deliveryFee!=="")?Number(p.deliveryFee):(feeText?Number(feeText):NaN); return (r1PromoAtiva(p)&&p.promo.type==="entrega-gratis")||p.deliveryType==='free'||d.includes("grátis")||d.includes("gratis")||fee===0; }
           if (window.r1ActiveFilter === "r1entrega") return String(p.delivery||"").toLowerCase().includes("r1") || p.usesR1Delivery === true;
-          if (window.r1ActiveFilter === "ofertas") return (r1PromoAtiva(p)&&["promocao","combo"].includes(p.promo.type)) || (p.categories||[]).some(c=>(c.products||[]).some(x=>x.isPromo && !x.paused));
+          if (window.r1ActiveFilter === "ofertas") return (r1PromoAtiva(p)&&["promocao","combo"].includes(p.promo.type)) || (p.categories||[]).some(c=>(c.products||[]).some(x=>(x.isPromo||r1ItemPromoAtiva(x)) && !x.paused));
           return true;
         })
         .filter(p => {
@@ -4609,7 +4629,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       (db.partners || []).filter(p => p.status === "approved" && !p.blocked && (p.open || p.open24h) && (!getR1ActiveCity() || !p.cityId || p.cityId === getR1ActiveCity().id)).forEach(p => {
         (p.categories || []).forEach(c => {
           (c.products || []).forEach(x => {
-            if (x.isPromo && !x.paused) {
+            if ((x.isPromo || r1ItemPromoAtiva(x)) && !x.paused) {
               promo.push({ ...x, store: p.name, partner: p.id });
             }
           });
@@ -4622,11 +4642,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("promos").innerHTML = promo.map(x => `
         <div class="promo" onclick="openPromoOffer(${x.partner}, ${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
           <div class="promo-img">${renderMedia(r1ValidImg(x.image || x.imageUrl || x.photo || x.img) || r1StoreLogo((db.partners||[]).find(pp=>pp.id===x.partner)), (x.name || "Oferta") + (x.store ? " · " + x.store : ""))}
-            ${(Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">OFERTA</span>`}
+            ${r1ItemPromoAtiva(x) ? `<span class="promo-off">${escHtml(r1ItemPromoSealLabel(x))}</span>` : (Number(x.oldPrice) > Number(x.price)) ? `<span class="promo-off">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : `<span class="promo-off hot">OFERTA</span>`}
             <span class="promo-plus">+</span>
           </div>
           <small class="r1-from">a partir de</small>
-          <div class="price">${money(x.price)}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
+          <div class="price">${money(r1ItemPrice(x))}${r1ItemPromoAtiva(x) ? ` <s class="promo-old">${money(Number(x.price))}</s>` : (Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
+          ${r1ItemPromoSealHtml(x)}
           <h3>${escHtml(x.name)}</h3>
           <small style="color:var(--muted)">${escHtml(x.store)}</small>
         </div>
@@ -4645,12 +4666,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const section=document.getElementById("serviceDirectorySection"), box=document.getElementById("serviceDirectoryCards");
       if(!section||!box)return;
       const activeCity=getR1ActiveCity();
-      const all=(db.partners||[]).filter(p=>p.status==='approved'&&!p.blocked&&p.profileType==='perfil'&&(!activeCity||p.cityId===activeCity.id)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pt-BR'));
+      const all=(db.partners||[]).filter(p=>p.status==='approved'&&!p.blocked&&p.profileType==='perfil'&&(!activeCity||p.cityId===activeCity.id)).sort((a,b)=>(((b.open||b.open24h)?1:0)-((a.open||a.open24h)?1:0))||String(a.name||'').localeCompare(String(b.name||''),'pt-BR'));
       if(!all.length){section.classList.add('hidden');return;}
       section.classList.remove('hidden');
       const expanded=!!window.r1ShowAllServices;
       const list=expanded?all:all.slice(0,6);
-      box.innerHTML=list.map(p=>`<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`).join('');
+      box.innerHTML=list.map(p=>{const isOpen=!!(p.open||p.open24h); if(!isOpen) return `<article class="promo service-card r1-closed-service" aria-label="${escHtml(p.name)} fechada"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">${escHtml(r1NextOpeningText(p))}</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}</div>${r1PromoSealHtml(p)}<button class="btn service-whatsapp" type="button" disabled>${escHtml(r1NextOpeningText(p))}</button></article>`; return `<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`;}).join('');
       const button=document.getElementById('serviceSeeAllBtn');
       if(button){button.hidden=all.length<=6;button.innerHTML=expanded?'Mostrar menos <span aria-hidden="true">⌃</span>':'Ver todos <span aria-hidden="true">›</span>'; }
     }
@@ -4658,6 +4679,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     function openProfileDirectory(id){
       const p=(db.partners||[]).find(x=>x.id===id); if(!p)return;
+      if(!p.open && !p.open24h && adminMode!=="central" && String(loggedPartnerId || "") !== String(p.id)) return;
       if(p.profileType !== 'perfil'){ toast('O WhatsApp público está disponível somente para Perfis de Divulgação.'); return; }
       const phone=String(p.whatsapp||'').replace(/\D/g,'');
       const msg=encodeURIComponent(`Olá! Vi o perfil de ${p.name} na R1 SHOP DELIVERY e gostaria de mais informações.`);
@@ -5140,6 +5162,214 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       };
     }
 
+    /* v44: pagina Promoções e cupons identificada no painel + promoção
+       em item específico do cardápio. Desconto é da loja, opcional;
+       vencida some sem aviso para o cliente. */
+    function r1ItemPromoAtiva(x){
+      const pr=x&&x.promoItem; if(!pr||!pr.active) return false;
+      const exp=r1PromoExpiresAt(pr); return !exp || exp>Date.now();
+    }
+    function r1ItemPrice(x){
+      const pr=x&&x.promoItem;
+      if(r1ItemPromoAtiva(x)&&Number(pr.newPrice)>0) return r1PromoRound(pr.newPrice);
+      return Number(x&&x.price)||0;
+    }
+    function r1ItemPromoSealLabel(x){
+      if(!r1ItemPromoAtiva(x)) return "";
+      const pr=x.promoItem, price=Number(x.price)||0, np=r1ItemPrice(x);
+      if(pr.mode==="combo") return "Combo "+money(np);
+      if(price>np&&price>0) return "-"+Math.round((1-np/price)*100)+"%";
+      return "Por "+money(np);
+    }
+    function r1ItemPromoValidityText(x){
+      if(!r1ItemPromoAtiva(x)) return "";
+      return r1PromoValidityText({promo:x.promoItem});
+    }
+    function r1ItemPromoSealHtml(x){
+      const label=r1ItemPromoSealLabel(x); if(!label) return "";
+      const validity=r1ItemPromoValidityText(x);
+      return `<div class="r1-promo-seals"><span class="r1-promo-seal">${escHtml(label)}${validity?` <small>${escHtml(validity)}</small>`:""}</span></div>`;
+    }
+    function r1ItemPromoTitle(x){
+      const pr=(x&&x.promoItem)||{}, price=Number(x.price)||0, np=Number(pr.newPrice)||0;
+      if(pr.mode==="combo") return "Combo "+x.name+" por "+money(np);
+      if(pr.mode==="pct") return x.name+" com "+String(pr.value).replace(".",",")+"% OFF, de "+money(price)+" por "+money(np);
+      return x.name+" de "+money(price)+" por "+money(np);
+    }
+    function r1PromoEntries(p){
+      const out=[];
+      if(p&&p.promo&&(p.promo.active||p.promo.type)){
+        out.push({kind:"loja",title:r1PromoSealLabel({promo:{...p.promo,active:true}})||"Promoção da loja",
+          detail:r1PromoAtiva(p)?r1PromoValidityText(p):"Encerrada",active:r1PromoAtiva(p)});
+      }
+      (p&&p.categories||[]).forEach(c=>(c.products||[]).forEach((x,i)=>{
+        if(x.promoItem&&(x.promoItem.active||x.promoItem.newPrice)){
+          out.push({kind:"item",cat:c.name,idx:i,title:r1ItemPromoTitle(x),
+            detail:r1ItemPromoAtiva(x)?r1ItemPromoValidityText(x):"Encerrada",active:r1ItemPromoAtiva(x)});
+        }
+      }));
+      return out;
+    }
+    function r1PromoListHtml(p){
+      const entries=r1PromoEntries(p);
+      const row=e=>`<div class="r1-promo-list-row"><div style="flex:1;min-width:200px;">
+          <span class="r1-promo-tag ${e.active?"":"off"}">${e.active?"Ativa":"Encerrada"}</span>
+          <div style="font-weight:900;margin-top:6px;">${escHtml(e.title)}</div>
+          <small class="hint">${escHtml(e.detail||"")}</small></div>
+        <button type="button" class="btn ${e.active?"outline":"green"}" style="width:auto;min-height:48px;"
+          onclick="${e.kind==="loja"?`r1ToggleStorePromo(${e.active?"false":"true"})`:`r1ToggleItemPromo(${JSON.stringify(e.cat).replace(/"/g,"&quot;")},${e.idx},${e.active?"false":"true"})`}">${e.active?"Desativar":"Ativar de novo"}</button></div>`;
+      const ativas=entries.filter(e=>e.active), encerradas=entries.filter(e=>!e.active);
+      return `<div class="panel" style="margin-top:12px;"><h3>Ativas agora</h3>
+        ${ativas.map(row).join("")||'<p class="hint">Nenhuma ativa. Cliente não vê selo nenhum.</p>'}</div>
+        <div class="panel" style="margin-top:12px;"><h3>Encerradas</h3>
+        ${encerradas.map(row).join("")||'<p class="hint">Nenhuma encerrada.</p>'}</div>`;
+    }
+    function renderPromosPage(container,isCentral){
+      const p=getTargetPartner(); if(!p){container.innerHTML='<div class="panel">Loja não encontrada.</div>';return;}
+      const prods=[]; (p.categories||[]).forEach(c=>(c.products||[]).forEach((x,i)=>prods.push({cat:c.name,idx:i,x})));
+      container.innerHTML=`
+        ${isCentral?`<div class="panel"><label style="font-weight:900;font-size:13px;display:block;margin-bottom:6px;">Selecione a Loja para Gerenciar:</label>
+          <select onchange="changeCentralPartner(this.value,'Promoções e cupons')">
+            ${(db.partners||[]).map(store=>`<option value="${store.id}" ${store.id===p.id?"selected":""}>${escHtml(store.name)}</option>`).join("")}
+          </select></div>`:""}
+        <div class="r1-promos-explain"><h3 style="margin:0 0 8px;">Promoções e cupons da sua loja</h3>
+          <p style="margin:0 0 6px;">É aqui que você cria desconto quando quiser. <b>Quem dá o desconto é a sua loja.</b> Se não ativar nada, não aparece nada para o cliente.</p>
+          <p style="margin:0;">Escolha o tipo, ponha o valor, diga quantos dias vale e ative. O cliente vê selo verde na loja ou no produto, com a validade. Para promoção em um lanche específico, escolha o item abaixo ou toque em <b>Criar promoção neste item</b> no cardápio.</p></div>
+        <div class="panel" style="margin-top:12px;"><h3>Promoção em um item do cardápio</h3>
+          <div class="field"><label>Escolha o item</label>
+            <select id="r1ItemPromoPick" onchange="r1PickItemPromo(this.value)">
+              <option value="">Selecione um produto...</option>
+              ${prods.map(o=>`<option value="${escHtml(o.cat)}|${o.idx}">${escHtml(o.x.name)} — ${money(Number(o.x.price)||0)}</option>`).join("")}
+            </select></div>
+          <div id="r1ItemPromoEditor"></div>
+        </div>
+        <div class="panel" style="margin-top:12px;"><h3>Criar ou editar promoção da loja toda</h3>
+          ${r1PromoPanelHtml(p)}
+          <button type="button" class="btn green" style="margin-top:12px;min-height:52px;font-size:16px;" onclick="r1SavePromoPage()">Salvar promoção da loja</button>
+        </div>
+        ${r1PromoListHtml(p)}`;
+      r1PromoPanelPreview();
+      const t=window.r1ItemPromoTarget;
+      if(t) r1RenderItemPromoEditor(t.cat,t.idx);
+    }
+    function r1SavePromoPage(){
+      const p=getTargetPartner(); if(!p) return;
+      r1ReadPromoPanel(p); save(); renderHome();
+      renderPromosPage(document.getElementById("adminBody"),adminMode==="central");
+      toast(p.promo&&p.promo.active?"Promoção da loja ativada!":"Promoção salva e escondida do cliente.");
+    }
+    function r1ToggleStorePromo(on){
+      const p=getTargetPartner(); if(!p||!p.promo) return;
+      p.promo.active=!!on;
+      if(on&&!r1PromoAtiva(p)){
+        const days=r1PromoDays(p.promo)||7, start=new Date(), end=new Date(start);
+        end.setHours(23,59,59,999); end.setDate(end.getDate()+days-1);
+        p.promo.days=days; p.promo.startsAt=start.toISOString(); p.promo.expiresAt=end.toISOString();
+      }
+      save(); renderHome();
+      renderPromosPage(document.getElementById("adminBody"),adminMode==="central");
+      toast(on?"Promoção ativada de novo!":"Promoção desativada.");
+    }
+    function r1PickItemPromo(v){
+      if(!v) return; const i=v.lastIndexOf("|");
+      r1RenderItemPromoEditor(v.slice(0,i),Number(v.slice(i+1)));
+    }
+    function r1OpenItemPromo(cat,idx){
+      window.r1ItemPromoTarget={cat,idx};
+      if(adminMode==="central") centralTab("Promoções e cupons");
+      else storeTab("Promoções e cupons");
+      setTimeout(()=>{const el=document.getElementById("r1ItemPromoEditor"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});},80);
+    }
+    function r1RenderItemPromoEditor(cat,idx){
+      const p=getTargetPartner(); if(!p) return;
+      const c=(p.categories||[]).find(x=>x.name===cat); const x=c&&(c.products||[])[idx];
+      const box=document.getElementById("r1ItemPromoEditor"); if(!box||!x) return;
+      window.r1ItemPromoTarget={cat,idx};
+      const pr=x.promoItem||{}, mode=pr.mode||"preco";
+      const value=pr.value!=null?pr.value:(mode==="pct"?20:r1PromoRound((Number(x.price)||0)*0.8));
+      const days=r1PromoDays(pr)||3;
+      box.innerHTML=`<div style="border:1px solid var(--border);border-radius:14px;padding:14px;margin-top:12px;">
+        <div class="r1-item-promo-head"><div class="thumb">${renderMedia(r1ValidImg(x.image)||r1StoreLogo(p),x.name)}</div>
+          <div style="flex:1;min-width:200px;"><h3 style="margin:0 0 4px;">${escHtml(x.name)}</h3>
+          ${x.desc?`<p class="hint" style="margin:0 0 4px;">${escHtml(x.desc)}</p>`:""}
+          <div style="font-weight:900;">Preço atual ${money(Number(x.price)||0)}</div>
+          ${r1ItemPromoSealHtml(x)}</div></div>
+        <div class="r1-promo-steps" style="margin-top:12px;">
+          <section class="r1-promo-step"><h5>1. Como quer dar o desconto</h5>
+            <div class="field"><label>Tipo</label><select id="r1ItemPromoMode" onchange="r1ItemPromoPreview()">
+              <option value="preco" ${mode==="preco"?"selected":""}>Novo preço</option>
+              <option value="pct" ${mode==="pct"?"selected":""}>Porcentagem de desconto</option>
+              <option value="combo" ${mode==="combo"?"selected":""}>Combo com outro item, preço fechado</option></select></div>
+          </section>
+          <section class="r1-promo-step"><h5>2. Valor</h5>
+            <div class="field"><label id="r1ItemPromoValueLabel">Valor</label>
+              <input id="r1ItemPromoValue" type="number" min="0" step="0.01" value="${value}" oninput="r1ItemPromoPreview()"></div>
+          </section>
+          <section class="r1-promo-step"><h5>3. Duração</h5>
+            <div class="field"><label>Quantos dias vale? Digite o número que quiser</label>
+              <input id="r1ItemPromoDays" type="number" min="1" max="3650" step="1" value="${days}" oninput="r1ItemPromoPreview()">
+              <div class="r1-duration-shortcuts">
+                <button type="button" onclick="r1ItemPromoSetDays(1)">Só hoje</button>
+                <button type="button" onclick="r1ItemPromoSetDays(3)">3 dias</button>
+                <button type="button" onclick="r1ItemPromoSetDays(7)">7 dias</button>
+                <button type="button" onclick="r1ItemPromoSetDays(30)">30 dias</button></div></div>
+            <div id="r1ItemPromoSummary" class="r1-promo-summary"></div>
+          </section>
+        </div>
+        <button type="button" class="btn green" style="margin-top:12px;min-height:52px;font-size:16px;" onclick="r1SaveItemPromo()">Ativar promoção neste item</button>
+        ${pr.active?`<button type="button" class="btn outline" style="margin-top:8px;min-height:48px;" onclick="r1ToggleItemPromo(${JSON.stringify(cat).replace(/"/g,"&quot;")},${idx},false)">Desativar promoção deste item</button>`:""}
+      </div>`;
+      r1ItemPromoPreview();
+    }
+    function r1ItemPromoSetDays(d){const el=document.getElementById("r1ItemPromoDays"); if(el){el.value=d;r1ItemPromoPreview();}}
+    function r1ItemPromoCalc(){
+      const p=getTargetPartner(), t=window.r1ItemPromoTarget; if(!p||!t) return null;
+      const c=(p.categories||[]).find(x=>x.name===t.cat); const x=c&&(c.products||[])[t.idx]; if(!x) return null;
+      const mode=document.getElementById("r1ItemPromoMode")?.value||"preco";
+      const value=Math.max(0,Number(document.getElementById("r1ItemPromoValue")?.value)||0);
+      const days=Math.max(1,Math.min(3650,Math.floor(Number(document.getElementById("r1ItemPromoDays")?.value)||1)));
+      const price=Number(x.price)||0;
+      const newPrice=mode==="pct"?r1PromoRound(price*(1-value/100)):r1PromoRound(value);
+      return {x,mode,value,days,price,newPrice};
+    }
+    function r1ItemPromoPreview(){
+      const box=document.getElementById("r1ItemPromoSummary"); if(!box) return;
+      const calc=r1ItemPromoCalc(); if(!calc) return;
+      const label=document.getElementById("r1ItemPromoValueLabel");
+      if(label) label.textContent=calc.mode==="pct"?"Desconto em porcentagem (%)":calc.mode==="combo"?"Preço fechado do combo (R$)":"Novo preço (R$)";
+      const end=new Date(); end.setHours(23,59,59,999); end.setDate(end.getDate()+calc.days-1);
+      const fake={name:calc.x.name,price:calc.price,promoItem:{active:true,mode:calc.mode,value:calc.value,newPrice:calc.newPrice,expiresAt:end.toISOString()}};
+      box.innerHTML=`Resumo, o que o cliente vê: <b>${escHtml(r1ItemPromoTitle(fake))}</b> · ${escHtml(r1ItemPromoValidityText(fake))}. Selo verde no produto e preço promocional no carrinho.`;
+    }
+    function r1SaveItemPromo(){
+      const calc=r1ItemPromoCalc(); if(!calc) return;
+      if(calc.mode==="pct"&&(calc.value<=0||calc.value>=100)) return toast("Porcentagem precisa ser maior que 0 e menor que 100.");
+      if(calc.newPrice<=0) return toast("Ponha um valor maior que zero.");
+      const start=new Date(), end=new Date(start);
+      end.setHours(23,59,59,999); end.setDate(end.getDate()+calc.days-1);
+      calc.x.promoItem={active:true,mode:calc.mode,value:calc.value,newPrice:calc.newPrice,
+        days:calc.days,startsAt:start.toISOString(),expiresAt:end.toISOString()};
+      calc.x.isPromo=true;
+      save(); renderHome();
+      renderPromosPage(document.getElementById("adminBody"),adminMode==="central");
+      toast("Promoção ativada neste item!");
+    }
+    function r1ToggleItemPromo(cat,idx,on){
+      const p=getTargetPartner(); if(!p) return;
+      const c=(p.categories||[]).find(x=>x.name===cat); const x=c&&(c.products||[])[idx];
+      if(!x||!x.promoItem) return;
+      x.promoItem.active=!!on;
+      if(on&&!r1ItemPromoAtiva(x)){
+        const days=r1PromoDays(x.promoItem)||3, start=new Date(), end=new Date(start);
+        end.setHours(23,59,59,999); end.setDate(end.getDate()+days-1);
+        x.promoItem.days=days; x.promoItem.startsAt=start.toISOString(); x.promoItem.expiresAt=end.toISOString();
+        x.isPromo=true;
+      }
+      save(); renderHome();
+      renderPromosPage(document.getElementById("adminBody"),adminMode==="central");
+      toast(on?"Promoção do item ativada de novo!":"Promoção do item desativada.");
+    }
+
     function openCatalog(id, initialTab) {
       currentPartner = db.partners.find(p => p.id === id);
       if (!currentPartner || currentPartner.blocked) {
@@ -5201,7 +5431,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           const cp = currentPartner;
           const cats = cp.categories || [];
           const promos = [];
-          cats.forEach(c => (c.products || []).forEach(x => { if (x.isPromo && !x.paused) promos.push(x); }));
+          cats.forEach(c => (c.products || []).forEach(x => { if ((x.isPromo || r1ItemPromoAtiva(x)) && !x.paused) promos.push(x); }));
           const count = {};
           (db.orders || []).filter(o => o.storeId === cp.id && o.status !== "Cancelado").forEach(o => (o.items || []).forEach(it => {
             const k = it.name || it.title;
@@ -5214,17 +5444,18 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           }).filter(Boolean);
           const promoOn = promos.length > 0;
           const card = (x, rank) => {
-            const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
+            const off = r1ItemPromoAtiva(x) && Number(x.price) > r1ItemPrice(x) ? Math.round((1 - r1ItemPrice(x) / Number(x.price)) * 100) : Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-mini" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
               <div class="img">${renderMedia(r1ValidImg(x.image) || r1StoreLogo(currentPartner), x.name)}${rank ? `<span class="rank">${rank}</span>` : ""}${off ? `<span class="promo-off">-${off}%</span>` : ""}</div>
               <h4>${escHtml(x.name)}</h4>
-              <div class="price">${off ? `<small>a partir de</small> ` : ""}${money(Number(x.price))}${off ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div>
+              <div class="price">${off ? `<small>a partir de</small> ` : ""}${money(r1ItemPrice(x))}${off ? ` <s class="promo-old">${money(r1ItemPromoAtiva(x) ? Number(x.price) : Number(x.oldPrice))}</s>` : ""}</div>
+              ${r1ItemPromoSealHtml(x)}
             </div>`;
           };
           const topRow = (x, rank) => {
-            const off = Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
+            const off = r1ItemPromoAtiva(x) && Number(x.price) > r1ItemPrice(x) ? Math.round((1 - r1ItemPrice(x) / Number(x.price)) * 100) : Number(x.oldPrice) > Number(x.price) ? Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100) : 0;
             return `<div class="store-top-row" onclick="scrollToStoreProduct(${JSON.stringify(x.name).replace(/"/g, '&quot;')})">
-              <div class="store-top-txt"><span class="store-top-rank">${rank}º mais vendido</span><h4>${escHtml(x.name)}</h4>${x.desc ? `<p>${escHtml(x.desc)}</p>` : ""}<div class="price">${money(Number(x.price))}${off && promoOn ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s>` : ""}</div></div>
+              <div class="store-top-txt"><span class="store-top-rank">${rank}º mais vendido</span><h4>${escHtml(x.name)}</h4>${x.desc ? `<p>${escHtml(x.desc)}</p>` : ""}<div class="price">${money(r1ItemPrice(x))}${off && promoOn ? ` <s class="promo-old">${money(r1ItemPromoAtiva(x) ? Number(x.price) : Number(x.oldPrice))}</s>` : ""}</div>${r1ItemPromoSealHtml(x)}</div>
               <div class="store-top-img">${renderMedia(r1ValidImg(x.image) || r1StoreLogo(currentPartner), x.name)}</div>
             </div>`;
           };
@@ -5248,14 +5479,15 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                 ${(c.products || []).map(x => `
                   <article class="product ${x.paused ? 'paused' : ''}">
                     <div>
-                      ${x.isPromo ? `<span class="tag-highlight">PROMOÇÃO DA LOJA</span><br>` : ''}
+                      ${(x.isPromo || r1ItemPromoAtiva(x)) ? `<span class="tag-highlight">PROMOÇÃO DA LOJA</span><br>` : ''}
+                      ${r1ItemPromoSealHtml(x)}
                       <h3>${escHtml(x.name)} ${x.paused ? '<small style="color:red">(Pausado)</small>' : ''}</h3>
                       <p>${escHtml(x.desc || "")}</p>
-                      <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => (x.isPromo && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(Number(x.price))}${(Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
+                      <div class="price">${(x.sizes || []).length ? "a partir de " + money(Math.min(...x.sizes.map(s => ((x.isPromo || r1ItemPromoAtiva(x)) && Number(s.promoPrice) > 0) ? Number(s.promoPrice) : Number(s.price)))) : money(r1ItemPrice(x))}${r1ItemPromoAtiva(x) && !(x.sizes || []).length ? ` <s class="promo-old">${money(Number(x.price))}</s>` : (Number(x.oldPrice) > Number(x.price)) ? ` <s class="promo-old">${money(Number(x.oldPrice))}</s> <span class="promo-off" style="position:static;">-${Math.round((1 - Number(x.price) / Number(x.oldPrice)) * 100)}%</span>` : ''}</div>
                     </div>
                     <div style="display:flex;flex-direction:column;align-items:center;">
                       <div class="prod-media">${renderMedia(r1ValidImg(x.image) || r1StoreLogo(currentPartner), x.name)}</div>
-                      ${!x.paused ? `<button class="add" onclick='${((x.addons||[]).length || (x.sizes||[]).length) ? `openProductOptions(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')},${JSON.stringify(x.addons||[])},${JSON.stringify(x.sizes||[])},${x.isPromo ? 'true' : 'false'})` : `addCart(${JSON.stringify(x.name)},${Number(x.price)},${JSON.stringify(x.image||'')})`}' >+</button>` : ''}
+                      ${!x.paused ? `<button class="add" onclick='${((x.addons||[]).length || (x.sizes||[]).length) ? `openProductOptions(${JSON.stringify(x.name)},${r1ItemPrice(x)},${JSON.stringify(x.image||'')},${JSON.stringify(x.addons||[])},${JSON.stringify(x.sizes||[])},${(x.isPromo || r1ItemPromoAtiva(x)) ? 'true' : 'false'})` : `addCart(${JSON.stringify(x.name)},${r1ItemPrice(x)},${JSON.stringify(x.image||'')})`}' >+</button>` : ''}
                     </div>
                   </article>
                 `).join("") || '<p style="padding:15px;color:var(--muted)">Nenhum produto nesta categoria.</p>'}
@@ -6466,13 +6698,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (adminMode === "central") {
         document.getElementById("adminTitle").textContent = db.config.appName || "Central R1";
         document.getElementById("adminSubtitle").textContent = "Gestão total, mapa de frota, parceiros e finanças";
-        tabs = ["Visão geral", "Imagens", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
+        tabs = ["Visão geral", "Imagens", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Promoções e cupons", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
       } else if (adminMode === "store") {
         document.getElementById("adminTitle").textContent = "Painel do Lojista";
         document.getElementById("adminSubtitle").textContent = "Produtos, pedidos, mapa e dados da loja";
         const sp = getTargetPartner();
         const menuLabel = (sp && sp.profileType === "catalogo") ? "Catálogo" : "Cardápio";
-        tabs = ["Início", "Pedidos", menuLabel, "Imagens", "Vídeos & Capa", "Minha Loja"];
+        tabs = ["Início", "Pedidos", menuLabel, "Promoções e cupons", "Imagens", "Vídeos & Capa", "Minha Loja"];
       } else {
         document.getElementById("adminTitle").textContent = "Painel do Entregador R1";
         document.getElementById("adminSubtitle").textContent = "Corridas disponíveis, entregas e repasses";
@@ -6481,7 +6713,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         
       const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Imagens":"🖼️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Módulos & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Rotas de Entrega":"🛵","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
       document.getElementById("adminTabs").innerHTML = tabs.map((t, i) => `
-        <button class="tab ${i === 0 ? 'active' : ''}" data-tab="${t}" onclick="adminTab('${t}', this, true)">${tabIcons[t]||'•'} ${t}</button>
+        <button class="tab ${t === "Promoções e cupons" ? "r1-promo-tab" : ""} ${i === 0 ? 'active' : ''}" data-tab="${t}" onclick="adminTab('${t}', this, true)">${t === "Promoções e cupons" ? "" : (tabIcons[t]||'•') + " "}${t}</button>
       `).join("");
       
       openModal("adminModal");
@@ -6583,6 +6815,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         renderPartnersAndPlans(body);
       } else if (tab === "Produtos da Loja") {
         renderProductManager(body, true);
+      } else if (tab === "Promoções e cupons") {
+        renderPromosPage(body, true);
       } else if (tab === "Status & Vídeos 9:16") {
         renderStatusMediaManager(body, true);
       } else if (tab === "Relatórios Financeiros") {
@@ -7640,6 +7874,8 @@ ${r1ImageSizesHtml()}
       } else if (tab === "Categorias") {
         renderCategoriesManager(body);
         addMenuSubtabs(body, "categorias");
+      } else if (tab === "Promoções e cupons") {
+        renderPromosPage(body, false);
       } else if (tab === "Imagens") {
         renderStoreImagesPage(body, false);
       } else if (tab === "Vídeos & Capa" || tab === "Status 9:16 & Capa") {
@@ -7853,6 +8089,8 @@ Cheddar | 3,00"></textarea>
                   <button class="btn ${x.isPromo ? 'warning' : 'outline'}" style="padding:5px 8px;font-size:12.5px;" onclick="togglePromoProduct('${c.name}', ${pIdx})">
                     ${x.isPromo ? 'Tirar Promo' : 'Promo'}
                   </button>
+                  <button type="button" class="r1-item-promo-btn" onclick="r1OpenItemPromo(${JSON.stringify(c.name).replace(/"/g, '&quot;')}, ${pIdx})">Criar promoção neste item</button>
+                  ${r1ItemPromoSealHtml(x)}
                   <button class="btn dark" style="padding:5px 8px;font-size:12.5px;" onclick="togglePauseProduct('${c.name}', ${pIdx})">
                     ${x.paused ? 'Ativar' : 'Pausar'}
                   </button>
@@ -8636,8 +8874,8 @@ Cheddar | 3,00"></textarea>
     function r1BestPromo(p) {
       let best = null;
       (p.categories || []).forEach(c => (c.products || []).forEach(x => {
-        if (x.paused || !x.isPromo) return;
-        const price = Number(x.price) || 0, oldPrice = Number(x.oldPrice) || 0;
+        if (x.paused || (!x.isPromo && !r1ItemPromoAtiva(x))) return;
+        const price = r1ItemPrice(x), oldPrice = r1ItemPromoAtiva(x) ? (Number(x.price) || 0) : (Number(x.oldPrice) || 0);
         const off = oldPrice > price && price > 0 ? Math.round((1 - price / oldPrice) * 100) : 0;
         if (!best || off > best.off) best = { name: x.name, price, oldPrice, off };
       }));
@@ -8762,9 +9000,9 @@ Cheddar | 3,00"></textarea>
       const prod = r1LiveProducts(p).find(x => x.name === p.live.pinnedProductName);
       if (!prod) return toast("Produto fixado não encontrado.");
       if ((prod.addons || []).length || (prod.sizes || []).length) {
-        openProductOptions(prod.name, Number(prod.price), prod.image || "", prod.addons || [], prod.sizes || [], !!prod.isPromo);
+        openProductOptions(prod.name, r1ItemPrice(prod), prod.image || "", prod.addons || [], prod.sizes || [], !!(prod.isPromo || r1ItemPromoAtiva(prod)));
       } else {
-        addCart(prod.name, Number(prod.price), prod.image || "");
+        addCart(prod.name, r1ItemPrice(prod), prod.image || "");
       }
     }
     function r1LiveHtml(p) {
@@ -9837,9 +10075,27 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
 <style id="r1-v42-cupons-fechada">
 .r1-promo-seals{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.r1-promo-seal{display:inline-flex;align-items:center;gap:4px;background:#e8f7ee;color:#08783d;border:1px solid #bfe8cf;border-radius:7px;padding:3px 7px;font-size:12px;font-weight:900;line-height:1.2}.r1-promo-seal small{font-weight:700;color:#278653}
 .store-card.opa.r1-closed{opacity:.58;filter:grayscale(.55);cursor:default}.store-card.opa.r1-closed:hover{transform:none}.r1-closed-label{font-weight:900;color:#555;margin-top:4px;font-size:13px}.r1-store-cat{color:var(--muted);font-size:12.5px;font-weight:700}
+#adminTabs .tab.r1-promo-tab{background:#0a7a3d;color:#fff;border-color:#0a7a3d;font-size:15px;padding:13px 16px;box-shadow:0 5px 12px rgba(10,122,61,.25)}
+#adminTabs .tab.r1-promo-tab.active{background:#065c2e;border-color:#065c2e}
+.r1-promos-explain{background:#eefaf2;border:1px solid #bfe8cf;border-radius:14px;padding:14px;font-size:15px;line-height:1.5}
+.r1-promo-list-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+.r1-promo-tag{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:12.5px;background:#0a7a3d;color:#fff}
+.r1-promo-tag.off{background:#e8eaed;color:#5f6368}
+.r1-item-promo-btn{background:#0a7a3d;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer;width:100%;margin-top:8px;min-height:48px}
+.r1-item-promo-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.r1-item-promo-head .thumb{width:84px;height:84px;border-radius:16px;overflow:hidden;background:#f4f5f7;display:grid;place-items:center;flex:0 0 84px}
+.r1-item-promo-head .thumb img{width:100%;height:100%;object-fit:cover}
+@media(max-width:600px){#adminTabs .tab.r1-promo-tab{grid-column:1/-1;order:-1;font-size:16px;min-height:56px}}
 .r1-promo-steps{display:grid;gap:12px}.r1-promo-step{border:1px solid var(--border);border-radius:14px;padding:12px;background:#fff}.r1-promo-step h5{margin:0 0 9px;font-size:15px}.r1-promo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.r1-duration-shortcuts{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0}.r1-duration-shortcuts button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 12px;font-weight:800;min-height:40px}.r1-promo-summary{background:#eefaf2;border:1px solid #bfe8cf;border-radius:12px;padding:11px;font-weight:800}.r1-internal-note{background:#fff8e6;border:1px solid #f0d48a;border-radius:12px;padding:11px;font-size:13.5px}
 .r1-cart-summary{display:grid;gap:5px;margin:10px 0;font-size:14px}.r1-cart-summary .row{display:flex;justify-content:space-between;gap:12px}.r1-cart-summary .discount{color:#08783d;font-weight:900}.r1-coupon-row{display:flex;gap:7px;margin:9px 0}.r1-coupon-row input{flex:1;min-width:0;text-transform:uppercase}.r1-coupon-row button{width:auto;padding:10px 14px}
 @media(max-width:560px){.r1-promo-grid{grid-template-columns:1fr}.r1-coupon-row button{padding:10px}}
+</style>
+<style id="r1-v43-fechada-destaques">
+.status-item.r1-closed-status{opacity:.55;filter:grayscale(.6);cursor:default}
+.r1-closed-mini{display:block;font-size:12px;font-weight:900;color:#555;text-align:center;margin-top:2px}
+.status-item.r1-closed-status .r1-promo-seals{justify-content:center}.status-item.r1-closed-status .r1-promo-seal{font-size:11px;padding:2px 5px}
+.ticker-item.r1-closed-ticker{opacity:.55;filter:grayscale(.6);cursor:default}.ticker-item.r1-closed-ticker:hover{opacity:.55}
+.service-card.r1-closed-service{opacity:.58;filter:grayscale(.55);cursor:default}
 </style>
 </body>
 </html>
