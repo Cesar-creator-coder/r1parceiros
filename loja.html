@@ -418,6 +418,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-img-card .file-preview{height:130px;margin-top:8px}.r1-opt{display:inline-block;background:#eef6ee;color:#1d6b35;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800;margin-left:6px}
 #adminTabs{padding:10px 2px 12px}
 #adminTabs .tab{min-height:50px;border-radius:14px;font-size:13.5px;padding:9px 12px}
+.tabs .tab.r1-promo-tab{background:#0a7a3d;color:#fff;border-color:#0a7a3d;font-size:15px;padding:13px 16px}
+.tabs .tab.r1-promo-tab.active{background:#065c2e}
+.r1-promos-explain{background:#eefaf2;border:1px solid #bfe8cf;border-radius:14px;padding:14px;font-size:15px;line-height:1.5}
+.r1-item-promo-btn{background:#0a7a3d;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer;width:100%;margin-top:8px;min-height:48px}
+.r1-promo-tag{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:12.5px;background:#0a7a3d;color:#fff}
+.r1-promo-tag.off{background:#e8eaed;color:#5f6368}
 .panel-tabs,.tabs,.subtabs{scrollbar-width:none}
 .panel-tabs button,.tabs button,.subtabs button{min-height:48px;border-radius:13px}
 .admin-grid{gap:10px}
@@ -487,6 +493,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       <div class="tabs">
         <button type="button" class="tab active" onclick="switchTab('pedidos', this, event)">Pedidos ao Vivo</button>
         <button type="button" class="tab" onclick="switchTab('produtos', this, event)">Cardápio & Promoções</button>
+        <button type="button" class="tab r1-promo-tab" onclick="switchTab('promocoes', this, event)">Promoções e cupons</button>
         <button type="button" class="tab" onclick="switchTab('lote', this, event)">Importar em Lote / Foto</button>
         <button type="button" class="tab" onclick="switchTab('status', this, event)">Stories 9:16 & Capa</button>
         <button type="button" class="tab" onclick="switchTab('relatorios', this, event)">Relatório de Vendas</button>
@@ -735,6 +742,187 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       toast("Sessão finalizada.");
     }
 
+
+    /* v44: pagina Promoções e cupons identificada + promoção em item.
+       Mesmo modelo de dados do index: p.promo e x.promoItem. */
+    function lpEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function lpPromoAtiva(pr){ if(!pr||!pr.active) return false; const e=Date.parse(pr.expiresAt||""); return !Number.isFinite(e)||e>Date.now(); }
+    function lpValidity(pr){
+      const e=Date.parse((pr||{}).expiresAt||""); if(!Number.isFinite(e)) return "";
+      const a=new Date(); a.setHours(0,0,0,0); const b=new Date(e); b.setHours(0,0,0,0);
+      const d=Math.round((b-a)/86400000);
+      return d<=0?"Vale só hoje":d===1?"Vale até amanhã":"Vale até "+String(b.getDate()).padStart(2,"0")+"/"+String(b.getMonth()+1).padStart(2,"0");
+    }
+    function lpStorePromoTitle(p){
+      const pr=p.promo||{}, v=Number(pr.value)||0, pct=pr.discountMode!=="fixed";
+      const val=v?(pct?String(v).replace(".",",")+"% OFF":money(v)+" OFF"):"";
+      if(pr.type==="entrega-gratis") return "Entrega grátis";
+      if(pr.type==="desconto-entrega") return val?val+" na entrega":"Desconto na entrega";
+      if(pr.type==="combo") return String(pr.title||"").trim()||(val?"Combo "+val:"Combo");
+      if(pr.type==="cupom") return val||"Cupom";
+      return String(pr.title||"").trim()||val||"Promoção";
+    }
+    function lpItemTitle(x){
+      const pr=x.promoItem||{};
+      if(pr.mode==="combo") return "Combo "+x.name+" por "+money(pr.newPrice);
+      if(pr.mode==="pct") return x.name+" com "+String(pr.value).replace(".",",")+"% OFF, de "+money(x.price)+" por "+money(pr.newPrice);
+      return x.name+" de "+money(x.price)+" por "+money(pr.newPrice);
+    }
+    function renderPromosPageLoja(container){
+      const p=loggedPartner; if(!p) return;
+      const pr=p.promo||{};
+      const entries=[];
+      if(pr.active||pr.type) entries.push({kind:"loja",title:lpStorePromoTitle(p),active:lpPromoAtiva(pr),detail:lpPromoAtiva(pr)?lpValidity(pr):"Encerrada"});
+      (p.categories||[]).forEach(c=>(c.products||[]).forEach((x,i)=>{
+        if(x.promoItem&&(x.promoItem.active||x.promoItem.newPrice))
+          entries.push({kind:"item",cat:c.name,idx:i,title:lpItemTitle(x),active:lpPromoAtiva(x.promoItem),detail:lpPromoAtiva(x.promoItem)?lpValidity(x.promoItem):"Encerrada"});
+      }));
+      const row=e=>`<div class="row"><div style="flex:1;min-width:200px;">
+          <span class="r1-promo-tag ${e.active?"":"off"}">${e.active?"Ativa":"Encerrada"}</span>
+          <div style="font-weight:900;margin-top:6px;">${lpEsc(e.title)}</div><small class="hint">${lpEsc(e.detail)}</small></div>
+        <button type="button" class="btn ${e.active?"outline":"green"}" style="width:auto;min-height:48px;"
+          onclick="${e.kind==="loja"?`lpToggleStorePromo(${e.active?"false":"true"})`:`lpToggleItemPromo(${JSON.stringify(e.cat).replace(/"/g,"&quot;")},${e.idx},${e.active?"false":"true"})`}">${e.active?"Desativar":"Ativar de novo"}</button></div>`;
+      const prods=[]; (p.categories||[]).forEach(c=>(c.products||[]).forEach((x,i)=>prods.push({cat:c.name,idx:i,x})));
+      container.innerHTML=`
+        <div class="r1-promos-explain"><h3 style="margin:0 0 8px;">Promoções e cupons da sua loja</h3>
+          <p style="margin:0 0 6px;">É aqui que você cria desconto quando quiser. <b>Quem dá o desconto é a sua loja.</b> Se não ativar nada, não aparece nada para o cliente.</p>
+          <p style="margin:0;">Escolha o tipo, ponha o valor, diga quantos dias vale e ative. Para um lanche específico, escolha o item abaixo ou toque em <b>Criar promoção neste item</b> no cardápio.</p></div>
+        <div class="panel" style="margin-top:12px;"><h3>Promoção em um item do cardápio</h3>
+          <div class="field"><label>Escolha o item</label>
+            <select onchange="lpPickItem(this.value)"><option value="">Selecione um produto...</option>
+            ${prods.map(o=>`<option value="${lpEsc(o.cat)}|${o.idx}">${lpEsc(o.x.name)} — ${money(o.x.price)}</option>`).join("")}</select></div>
+          <div id="lpItemEditor"></div></div>
+        <div class="panel" style="margin-top:12px;"><h3>Criar ou editar promoção da loja toda</h3>
+          <div class="form">
+            <div class="field"><label>1. Ativar</label><select id="lpActive">
+              <option value="false" ${!lpPromoAtiva(pr)?"selected":""}>Não, manter escondido</option>
+              <option value="true" ${lpPromoAtiva(pr)?"selected":""}>Sim, mostrar para o cliente</option></select></div>
+            <div class="field"><label>Tipo</label><select id="lpType">
+              ${[["promocao","Promoção"],["combo","Combo"],["cupom","Cupom de desconto"],["desconto-entrega","Desconto na entrega"],["entrega-gratis","Entrega grátis"]].map(o=>`<option value="${o[0]}" ${pr.type===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+            <div class="field"><label>2. Desconto em porcentagem ou reais</label><select id="lpMode">
+              <option value="percent" ${pr.discountMode!=="fixed"?"selected":""}>Porcentagem (%)</option>
+              <option value="fixed" ${pr.discountMode==="fixed"?"selected":""}>Valor em reais (R$)</option></select></div>
+            <div class="field"><label>Valor do desconto</label><input id="lpValue" type="number" min="0" step="0.01" value="${Number(pr.value)>0?pr.value:""}" placeholder="Ex: 10"></div>
+            <div class="field"><label>Desconto máximo, teto (R$, opcional)</label><input id="lpCap" type="number" min="0" step="0.01" value="${Number(pr.cap)>0?pr.cap:""}"></div>
+            <div class="field"><label>Pedido mínimo para usar (R$, opcional)</label><input id="lpMin" type="number" min="0" step="0.01" value="${Number(pr.minSubtotal)>0?pr.minSubtotal:""}"></div>
+            <div class="field"><label>Título, se quiser</label><input id="lpTitle" maxlength="60" value="${lpEsc(pr.title||"")}"></div>
+            <div class="field"><label>Texto, se quiser</label><input id="lpText" maxlength="140" value="${lpEsc(pr.text||"")}"></div>
+            <div class="field"><label>Código do cupom, se for cupom</label><input id="lpCode" maxlength="24" value="${lpEsc(pr.code||"")}" placeholder="Ex: PASTEL10"></div>
+            <div class="field"><label>3. Quantos dias você quer? Digite o número que quiser</label>
+              <input id="lpDays" type="number" min="1" max="3650" step="1" value="${Number(pr.days)>0?Math.floor(pr.days):7}">
+              <small class="hint">Só hoje = 1, semana = 7, mês = 30, ou qualquer quantidade: 2, 3, 5, 10...</small></div>
+            <button type="button" class="btn green" style="min-height:52px;font-size:16px;" onclick="lpSaveStorePromo()">Salvar promoção da loja</button>
+          </div></div>
+        <div class="panel" style="margin-top:12px;"><h3>Ativas agora</h3>
+          ${entries.filter(e=>e.active).map(row).join("")||'<p class="hint">Nenhuma ativa. Cliente não vê selo nenhum.</p>'}</div>
+        <div class="panel" style="margin-top:12px;"><h3>Encerradas</h3>
+          ${entries.filter(e=>!e.active).map(row).join("")||'<p class="hint">Nenhuma encerrada.</p>'}</div>`;
+      const t=window.lpItemTarget; if(t) lpRenderItemEditor(t.cat,t.idx);
+    }
+    function lpDates(days){ const start=new Date(), end=new Date(start);
+      end.setHours(23,59,59,999); end.setDate(end.getDate()+days-1);
+      return {startsAt:start.toISOString(),expiresAt:end.toISOString()}; }
+    function lpSaveStorePromo(){
+      const p=loggedPartner; if(!p) return;
+      const old=p.promo||{}, active=document.getElementById("lpActive").value==="true";
+      const days=Math.max(1,Math.min(3650,Math.floor(Number(document.getElementById("lpDays").value)||1)));
+      const keep=active&&lpPromoAtiva(old)&&Number(old.days)===days;
+      const dates=keep?{startsAt:old.startsAt,expiresAt:old.expiresAt}:lpDates(days);
+      p.promo={active,type:document.getElementById("lpType").value,
+        discountMode:document.getElementById("lpMode").value,
+        value:Math.max(0,Number(document.getElementById("lpValue").value)||0),
+        cap:Math.max(0,Number(document.getElementById("lpCap").value)||0),
+        minSubtotal:Math.max(0,Number(document.getElementById("lpMin").value)||0),
+        title:document.getElementById("lpTitle").value.trim().slice(0,60),
+        text:document.getElementById("lpText").value.trim().slice(0,140),
+        code:document.getElementById("lpCode").value.trim().toUpperCase().slice(0,24),
+        days,...dates};
+      saveDb(); renderPromosPageLoja(document.getElementById("tabContent"));
+      toast(active?"Promoção da loja ativada!":"Promoção salva e escondida do cliente.");
+    }
+    function lpToggleStorePromo(on){
+      const p=loggedPartner; if(!p||!p.promo) return;
+      p.promo.active=!!on;
+      if(on&&!lpPromoAtiva(p.promo)){ const days=Math.max(1,Math.floor(Number(p.promo.days)||7));
+        Object.assign(p.promo,{days},lpDates(days)); }
+      saveDb(); renderPromosPageLoja(document.getElementById("tabContent"));
+      toast(on?"Promoção ativada de novo!":"Promoção desativada.");
+    }
+    function lpPickItem(v){ if(!v) return; const i=v.lastIndexOf("|"); lpRenderItemEditor(v.slice(0,i),Number(v.slice(i+1))); }
+    function lpOpenItemPromo(cat,idx){
+      window.lpItemTarget={cat,idx};
+      const btn=document.querySelector(".tab.r1-promo-tab");
+      switchTab("promocoes",btn);
+      setTimeout(()=>{const el=document.getElementById("lpItemEditor"); if(el) el.scrollIntoView({behavior:"smooth"});},80);
+    }
+    function lpRenderItemEditor(cat,idx){
+      const p=loggedPartner; if(!p) return;
+      const c=(p.categories||[]).find(x=>x.name===cat); const x=c&&(c.products||[])[idx];
+      const box=document.getElementById("lpItemEditor"); if(!box||!x) return;
+      window.lpItemTarget={cat,idx};
+      const pr=x.promoItem||{}, mode=pr.mode||"preco";
+      const value=pr.value!=null?pr.value:(mode==="pct"?20:Math.round((Number(x.price)||0)*80)/100);
+      box.innerHTML=`<div style="border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-top:12px;">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <div style="width:84px;height:84px;border-radius:16px;overflow:hidden;background:#f4f5f7;display:grid;place-items:center;flex:0 0 84px;">
+            ${x.image?`<img src="${lpEsc(x.image)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`:"Sem foto"}</div>
+          <div style="flex:1;min-width:200px;"><h3 style="margin:0 0 4px;">${lpEsc(x.name)}</h3>
+            ${x.desc?`<p class="hint" style="margin:0 0 4px;">${lpEsc(x.desc)}</p>`:""}
+            <div style="font-weight:900;">Preço atual ${money(x.price)}</div></div></div>
+        <div class="form" style="margin-top:12px;">
+          <div class="field"><label>1. Como quer dar o desconto</label><select id="lpItemMode" onchange="lpItemPreview()">
+            <option value="preco" ${mode==="preco"?"selected":""}>Novo preço</option>
+            <option value="pct" ${mode==="pct"?"selected":""}>Porcentagem de desconto</option>
+            <option value="combo" ${mode==="combo"?"selected":""}>Combo com outro item, preço fechado</option></select></div>
+          <div class="field"><label id="lpItemValueLabel">2. Valor</label>
+            <input id="lpItemValue" type="number" min="0" step="0.01" value="${value}" oninput="lpItemPreview()"></div>
+          <div class="field"><label>3. Quantos dias vale? Digite o número que quiser</label>
+            <input id="lpItemDays" type="number" min="1" max="3650" step="1" value="${Number(pr.days)>0?Math.floor(pr.days):3}" oninput="lpItemPreview()">
+            <small class="hint">Só hoje = 1, 3 dias, semana = 7, mês = 30, ou qualquer quantidade.</small></div>
+          <div id="lpItemSummary" style="background:#eefaf2;border:1px solid #bfe8cf;border-radius:12px;padding:11px;font-weight:800;"></div>
+          <button type="button" class="btn green" style="min-height:52px;font-size:16px;" onclick="lpSaveItemPromo()">Ativar promoção neste item</button>
+          ${pr.active?`<button type="button" class="btn outline" style="min-height:48px;" onclick="lpToggleItemPromo(${JSON.stringify(cat).replace(/"/g,"&quot;")},${idx},false)">Desativar promoção deste item</button>`:""}
+        </div></div>`;
+      lpItemPreview();
+    }
+    function lpItemCalc(){
+      const p=loggedPartner, t=window.lpItemTarget; if(!p||!t) return null;
+      const c=(p.categories||[]).find(x=>x.name===t.cat); const x=c&&(c.products||[])[t.idx]; if(!x) return null;
+      const mode=document.getElementById("lpItemMode")?.value||"preco";
+      const value=Math.max(0,Number(document.getElementById("lpItemValue")?.value)||0);
+      const days=Math.max(1,Math.min(3650,Math.floor(Number(document.getElementById("lpItemDays")?.value)||1)));
+      const price=Number(x.price)||0;
+      const newPrice=Math.round((mode==="pct"?price*(1-value/100):value)*100)/100;
+      return {x,mode,value,days,price,newPrice};
+    }
+    function lpItemPreview(){
+      const box=document.getElementById("lpItemSummary"); if(!box) return;
+      const calc=lpItemCalc(); if(!calc) return;
+      const label=document.getElementById("lpItemValueLabel");
+      if(label) label.textContent=calc.mode==="pct"?"2. Desconto em porcentagem (%)":calc.mode==="combo"?"2. Preço fechado do combo (R$)":"2. Novo preço (R$)";
+      const fake={name:calc.x.name,price:calc.price,promoItem:{mode:calc.mode,value:calc.value,newPrice:calc.newPrice,...lpDates(calc.days)}};
+      box.textContent="Resumo, o que o cliente vê: "+lpItemTitle(fake)+" · "+lpValidity(fake.promoItem)+". Selo verde no produto e preço promocional no carrinho.";
+    }
+    function lpSaveItemPromo(){
+      const calc=lpItemCalc(); if(!calc) return;
+      if(calc.mode==="pct"&&(calc.value<=0||calc.value>=100)) return toast("Porcentagem precisa ser maior que 0 e menor que 100.");
+      if(calc.newPrice<=0) return toast("Ponha um valor maior que zero.");
+      calc.x.promoItem={active:true,mode:calc.mode,value:calc.value,newPrice:calc.newPrice,days:calc.days,...lpDates(calc.days)};
+      calc.x.isPromo=true;
+      saveDb(); renderPromosPageLoja(document.getElementById("tabContent"));
+      toast("Promoção ativada neste item!");
+    }
+    function lpToggleItemPromo(cat,idx,on){
+      const p=loggedPartner; if(!p) return;
+      const c=(p.categories||[]).find(x=>x.name===cat); const x=c&&(c.products||[])[idx];
+      if(!x||!x.promoItem) return;
+      x.promoItem.active=!!on;
+      if(on&&!lpPromoAtiva(x.promoItem)){ const days=Math.max(1,Math.floor(Number(x.promoItem.days)||3));
+        Object.assign(x.promoItem,{days},lpDates(days)); x.isPromo=true; }
+      saveDb(); renderPromosPageLoja(document.getElementById("tabContent"));
+      toast(on?"Promoção do item ativada de novo!":"Promoção do item desativada.");
+    }
+
     function switchTab(tab, btn, ev) {
       if (ev) ev.preventDefault();
       currentTab = tab;
@@ -854,11 +1042,14 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                     <button type="button" class="btn dark" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="togglePauseProduct('${c.name}', ${idx})">${x.paused ? 'Ativar' : 'Pausar'}</button>
                     <button type="button" class="btn red" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeProduct('${c.name}', ${idx})">✕</button>
                   </div>
+                  <button type="button" class="r1-item-promo-btn" onclick="lpOpenItemPromo(${JSON.stringify(c.name).replace(/"/g, '&quot;')}, ${idx})">Criar promoção neste item</button>
                 </div>
               `).join("") || '<p class="hint">Nenhum produto nesta categoria.</p>'}
             `).join("")}
           </div>
         `;
+      } else if (currentTab === "promocoes") {
+        renderPromosPageLoja(container);
       } else if (currentTab === "lote") {
         container.innerHTML = `
           <!-- MÓDULO INTELIGÊNCIA ARTIFICIAL: LEITURA DE FOTO -->
