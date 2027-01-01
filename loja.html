@@ -445,6 +445,25 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 }
 @media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
 </style>
+<style id="r1-v46-botoes">
+.btn.r1-del{min-height:44px;white-space:normal}
+@media (max-width:560px){.row{flex-wrap:wrap}.row>div{flex-wrap:wrap;max-width:100%}}
+.r1-bulk-img{border:1px solid #f0c9cf;border-radius:12px;padding:12px;margin:10px 0 14px;background:#fff8f9}
+.r1-bulk-img h4{margin:0 0 4px;font-size:15px}
+.r1-bulk-img .r1-bulk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r1-bulk-img .r1-bulk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.r1-bulk-img .r1-bulk-actions .btn{flex:1 1 220px;min-height:44px;white-space:normal}
+.r1-bulk-img .file-preview{max-width:180px}
+@media (max-width:560px){.r1-bulk-img .r1-bulk-grid{grid-template-columns:1fr}.r1-bulk-img .r1-bulk-actions .btn{flex-basis:100%}}
+.r1-howto{border:1px solid #f0c9cf;border-radius:10px;background:#fff8f9;margin:8px 0 12px}
+.r1-howto summary{cursor:pointer;font-weight:900;font-size:14px;padding:12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;list-style:none}
+.r1-howto summary::-webkit-details-marker{display:none}
+.r1-howto summary::after{content:"▸";margin-left:auto;font-size:16px}
+.r1-howto[open] summary::after{content:"▾"}
+.r1-howto-body{padding:0 12px 12px;font-size:13.5px;line-height:1.55;color:#3d4452}
+.r1-howto-body ol{margin:6px 0;padding-left:20px}
+.r1-howto-body code{display:block;background:#fff;border:1px solid #f0d7db;border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+</style>
 </head>
 <body>
   <div class="app">
@@ -509,7 +528,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <h2 style="margin:0;font-size:18px;">✏️ Editar Produto</h2>
-        <button type="button" class="btn outline" style="width:auto;padding:6px 10px;" onclick="closeModal('editProductModal')">✕</button>
+        <button type="button" class="btn outline" style="width:auto;padding:6px 10px;" onclick="closeModal('editProductModal')" aria-label="Fechar" title="Fechar">✕</button>
       </div>
       <div class="form">
         <input type="hidden" id="editProdCatName">
@@ -784,9 +803,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           onclick="${e.kind==="loja"?`lpToggleStorePromo(${e.active?"false":"true"})`:`lpToggleItemPromo(${JSON.stringify(e.cat).replace(/"/g,"&quot;")},${e.idx},${e.active?"false":"true"})`}">${e.active?"Desativar":"Ativar de novo"}</button></div>`;
       const prods=[]; (p.categories||[]).forEach(c=>(c.products||[]).forEach((x,i)=>prods.push({cat:c.name,idx:i,x})));
       container.innerHTML=`
-        <div class="r1-promos-explain"><h3 style="margin:0 0 8px;">Promoções e cupons da sua loja</h3>
+        <details class="r1-howto"><summary>Como usar — promoções e cupons</summary><div class="r1-howto-body"><h3 style="margin:0 0 8px;">Promoções e cupons da sua loja</h3>
           <p style="margin:0 0 6px;">É aqui que você cria desconto quando quiser. <b>Quem dá o desconto é a sua loja.</b> Se não ativar nada, não aparece nada para o cliente.</p>
-          <p style="margin:0;">Escolha o tipo, ponha o valor, diga quantos dias vale e ative. Para um lanche específico, escolha o item abaixo ou toque em <b>Criar promoção neste item</b> no cardápio.</p></div>
+          <p style="margin:0;">Escolha o tipo, ponha o valor, diga quantos dias vale e ative. Para um lanche específico, escolha o item abaixo ou toque em <b>Criar promoção neste item</b> no cardápio.</p></div></details>
         <div class="panel" style="margin-top:12px;"><h3>Promoção em um item do cardápio</h3>
           <div class="field"><label>Escolha o item</label>
             <select onchange="lpPickItem(this.value)"><option value="">Selecione um produto...</option>
@@ -945,7 +964,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               <h3>📋 Pedidos em Tempo Real (${myOrders.length})</h3>
               <span class="status ${p.open ? '' : 'closed'}">${p.open ? '● Aberto' : '● Fechado'}</span>
             </div>
-            <p class="hint">Gerencie o preparo, despacho e acione os motoboys da Equipe R1.</p>
+            <p class="hint">Gerencie o preparo, despacho e acione os motoboys da Equipe R1.</p><details class="r1-howto"><summary>Como usar — pedidos ao vivo</summary><div class="r1-howto-body">Pedido chegou: confira os itens e o pagamento. <b>Chamar Motoboys R1</b> avisa o grupo para pegar a entrega. <b>Despachado</b> é quando saiu da loja e <b>Concluído</b> quando entregou. <b>Ocultar</b> só tira o pedido da sua tela.</div></details>
 
             <div style="margin-top:10px;">
               ${myOrders.map(o => `
@@ -986,6 +1005,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         container.innerHTML = `
           <div class="panel">
             <h3>Cadastrar novo produto</h3><p class="r1-panel-guide"><b>Foto do produto: 800 × 800 px</b>, quadrada 1:1. Preencha nome, preço e foto; promoção é opcional.</p>
+            <details class="r1-howto"><summary>Como usar — cadastrar itens</summary><div class="r1-howto-body"><b>Dois jeitos de cadastrar:</b> um item por vez aqui, ou a lista inteira de uma vez na aba <b>Importar em Lote / Foto</b>. Depois, a foto de cada item pode ser trocada no botão <b>Editar produto</b>.</div></details>
             <div class="form">
               <div class="field">
                 <label>Categoria</label>
@@ -1024,6 +1044,38 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
           <div class="panel">
             <h3>Cardápio Cadastrado (${(p.categories || []).reduce((a, c) => a + (c.products || []).length, 0)} itens)</h3>
+            ${(p.categories || []).length ? `
+          <div class="r1-bulk-img">
+            <h4>Mesma imagem em todos os itens da categoria (opcional)</h4>
+            <details class="r1-howto"><summary>Como usar — mesma imagem</summary><div class="r1-howto-body">
+              <b>Serve para não subir a mesma foto item por item.</b>
+              <ol><li>Escolha a categoria.</li><li>Suba a imagem do celular <b>ou</b> cole o link dela.</li><li>Escolha um dos dois botões abaixo.</li></ol>
+              <b>Aplicar só nos itens sem imagem</b> não mexe em quem já tem foto. <b>Aplicar em todos desta categoria</b> troca a foto de todos e pede confirmação antes. Depois, cada item continua podendo trocar a imagem sozinho no <b>Editar produto</b>.
+            </div></details>
+            <div class="form" style="margin-top:10px;">
+              <div class="r1-bulk-grid">
+                <div class="field">
+                  <label>1. Categoria</label>
+                  <select id="bulkImgCat">
+                    ${(p.categories || []).map((c, ci) => `<option value="${ci}">${c.name} (${(c.products || []).length} itens)</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>2. Link da imagem (800 × 800 px, quadrada)</label>
+                  <input id="bulkImgUrl" placeholder="Cole o link da imagem (https://...)" oninput="previewDirect('bulkImgUrl', 'bulkImgPreview')">
+                </div>
+              </div>
+              <div class="field">
+                <label>Ou 2. Subir imagem do celular (800 × 800 px, quadrada)</label>
+                <input type="file" accept="image/*" onchange="previewUpload(this, 'bulkImgPreview', 'bulkImgUrl', 400)">
+                <div id="bulkImgPreview" class="file-preview">Prévia da imagem</div>
+              </div>
+              <div class="r1-bulk-actions">
+                <button type="button" class="btn outline" onclick="applyBulkCategoryImage(false)">Aplicar só nos itens sem imagem</button>
+                <button type="button" class="btn red" onclick="applyBulkCategoryImage(true)">Aplicar em todos desta categoria</button>
+              </div>
+            </div>
+          </div>` : ''}
             ${(p.categories || []).map(c => `
               <p style="margin:12px 0 4px;font-weight:900;color:var(--dark);">📂 ${c.name}</p>
               ${(c.products || []).map((x, idx) => `
@@ -1037,10 +1089,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                       <small style="color:var(--muted);">${x.paused ? '<b style="color:red">Pausado</b>' : 'Ativo'}</small>
                     </span>
                   </div>
-                  <div style="display:flex;gap:4px;">
-                    <button type="button" class="btn outline" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="openEditProduct('${c.name}', ${idx})">✏️</button>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button type="button" class="btn outline" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="openEditProduct('${c.name}', ${idx})">✏️ Editar produto</button>
                     <button type="button" class="btn dark" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="togglePauseProduct('${c.name}', ${idx})">${x.paused ? 'Ativar' : 'Pausar'}</button>
-                    <button type="button" class="btn red" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeProduct('${c.name}', ${idx})">✕</button>
+                    <button type="button" class="btn red r1-del" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeProduct('${c.name}', ${idx})">✕ Excluir produto</button>
                   </div>
                   <button type="button" class="r1-item-promo-btn" onclick="lpOpenItemPromo(${JSON.stringify(c.name).replace(/"/g, '&quot;')}, ${idx})">Criar promoção neste item</button>
                 </div>
@@ -1064,24 +1116,28 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
           <!-- MÓDULO IMPORTAÇÃO EM TEXTO -->
           <div class="panel">
-            <h3>📋 Importação Rápida por Lista de Texto</h3>
-            <div class="hint">
-              Cole sua lista no formato:<br>
-              <code>Nome - Descrição - Preço</code><br>
-              <i>Ex: Pastel de Queijo - Queijo mussarela derretido - 14.00</i>
-            </div>
+            <h3>📋 ${p.profileType === "catalogo" ? "Importar lista do catálogo" : "Importar lista do cardápio"}</h3>
+            <details class="r1-howto"><summary>Como usar — importar lista</summary><div class="r1-howto-body">
+              <b>Serve para cadastrar muitos itens de uma vez, sem digitar um por um.</b>
+              <ol><li>Cole sua lista na caixa abaixo.</li><li>Escreva a categoria em letras maiúsculas numa linha, e um item por linha com o preço no fim.</li><li>Toque em <b>Cadastrar itens da lista</b> e confira no cardápio.</li></ol>
+              Exemplo:<code>CARNE
+Carne com queijo R$ 13,00
+Queijo mussarela derretido
+Carne com bacon R$ 16,00</code>
+              A linha logo abaixo do item, sem preço, vira a <b>descrição</b> dele (opcional). Se a lista já tiver a categoria em maiúsculas, ela é criada sozinha. O campo <b>Categoria</b> abaixo só vale para itens colados sem categoria na lista. Também aceita o formato antigo: Nome - Descrição - 28,50.
+            </div></details>
             <div class="form">
               <div class="field">
-                <label>Categoria de Destino</label>
+                <label>1. Categoria (só se a lista não tiver categoria)</label>
                 <select id="batchCat">
                   ${(p.categories || []).map(c => `<option value="${c.name}">${c.name}</option>`).join("") || '<option value="GERAL">GERAL</option>'}
                 </select>
               </div>
               <div class="field">
-                <label>Cole os itens (um por linha)</label>
-                <textarea id="batchText" style="min-height:160px;" placeholder="Item 1 - Descrição - 15.00&#10;Item 2 - Descrição - 20.00"></textarea>
+                <label>2. Cole a lista aqui (um item por linha)</label>
+                <textarea id="batchText" style="min-height:160px;" placeholder="CARNE&#10;Carne com queijo R$ 13,00&#10;Queijo mussarela derretido&#10;Carne com bacon R$ 16,00"></textarea>
               </div>
-              <button type="button" class="btn red" onclick="processBatch()">Processar e Cadastrar Todos</button>
+              <button type="button" class="btn red" onclick="processBatch()">Cadastrar itens da lista</button>
             </div>
           </div>
         `;
@@ -1089,7 +1145,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         if (!p.statuses) p.statuses = [];
         container.innerHTML = `
           <div class="panel">
-            <h3>Publicar Status / Stories</h3><p class="r1-panel-guide"><b>Tamanho exato: 1080 × 1920 px</b>, vertical 9:16, celular em pé. Vídeo até 700 KB.</p>
+            <h3>Publicar Status / Stories</h3><p class="r1-panel-guide"><b>Tamanho exato: 1080 × 1920 px</b>, vertical 9:16, celular em pé. Vídeo até 700 KB.</p><details class="r1-howto"><summary>Como usar — stories e capa</summary><div class="r1-howto-body"><b>Status/Stories</b> é foto ou vídeo em pé, 1080 × 1920 px, que aparece nos círculos no topo da tela inicial. <b>Capa da loja</b> é a foto grande horizontal, 1200 × 500 px, do card na vitrine e do topo do cardápio. Suba do celular ou cole o link, confira a prévia e salve.</div></details>
             <div class="form">
               <div class="field">
                 <label>Título da Oferta do Vídeo</label>
@@ -1199,7 +1255,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         const soc = p.socials || {};
         container.innerHTML = `
           <div class="panel">
-            <h3>Dados e configurações: ${p.name}</h3><p class="r1-panel-guide"><b>Preencha por seções, sem pressa.</b> Pagamento e promoção só aparecem para o cliente do jeito que você marcar. Salve no botão no final.</p>
+            <h3>Dados e configurações: ${p.name}</h3><p class="r1-panel-guide"><b>Preencha por seções, sem pressa.</b> Pagamento e promoção só aparecem para o cliente do jeito que você marcar. Salve no botão no final.</p><details class="r1-howto"><summary>Como usar — dados da loja</summary><div class="r1-howto-body">Preencha uma seção de cada vez e salve no botão do final. Confira WhatsApp, endereço, taxa de entrega, tempo estimado e pedido mínimo: é isso que o cliente vê e usa para pedir.</div></details>
             <div class="form">
               <h4>1. Dados básicos e acesso</h4>
               <div class="field">
@@ -1451,43 +1507,102 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }
     }
 
+
+    function applyBulkCategoryImage(replaceExisting) {
+      const p = loggedPartner;
+      if (!p) return;
+      const catSel = document.getElementById("bulkImgCat");
+      const imgInput = document.getElementById("bulkImgUrl");
+      const c = (p.categories || [])[Number(catSel && catSel.value)];
+      const image = String((imgInput && imgInput.value) || "").trim();
+      if (!c) return toast("Escolha a categoria.");
+      if (!image) return toast("Suba uma imagem ou cole o link da imagem primeiro.");
+      if (!/^(https?:\/\/|data:image\/)/i.test(image)) return toast("Link de imagem inválido. Cole um link https:// ou suba a imagem do celular.");
+      const products = c.products || [];
+      if (!products.length) return toast("Esta categoria ainda não tem itens.");
+      const hasImg = (x) => !!(x && (x.image || x.imageUrl || x.photo || x.img));
+      const existing = products.filter(hasImg).length;
+      const targets = replaceExisting ? products : products.filter(x => !hasImg(x));
+      if (!targets.length) return toast("Todos os itens desta categoria já têm imagem. Nada foi alterado.");
+      if (replaceExisting && existing > 0 &&
+          !confirm(`Aplicar esta imagem em todos os ${products.length} itens de "${c.name}"? ${existing} ${existing === 1 ? "item já tem imagem e ela será substituída" : "itens já têm imagem e elas serão substituídas"}. Depois você pode trocar uma por uma no Editar produto.`)) {
+        return toast("Cancelado. Nenhuma imagem foi alterada.");
+      }
+      targets.forEach(x => { x.image = image; });
+      saveDb();
+      renderCurrentTab();
+      toast(targets.length === 1 ? `Imagem aplicada em 1 item de "${c.name}".` : `Imagem aplicada em ${targets.length} itens de "${c.name}".`);
+    }
+
     function processBatch() {
       const p = loggedPartner;
-      const cat = document.getElementById("batchCat").value;
+      if (!p) return;
+      const selectedCat = document.getElementById("batchCat").value || "GERAL";
       const text = document.getElementById("batchText").value.trim();
+      if (!text) return toast("Cole a lista de itens para importar.");
 
-      if (!text) return toast("Cole a lista para importar.");
+      const priceAtEnd = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:\s*[,\.]\s*(\d{2}))?\s*(?:R\$)?\s*$/i;
+      const parsePrice = (raw) => {
+        const m = String(raw || "").trim().match(priceAtEnd);
+        if (!m) return 0;
+        const whole = m[1].replace(/\./g, "");
+        return parseFloat(whole + "." + (m[2] || "00")) || 0;
+      };
+      const isCategoryLine = (line) => {
+        const clean = line.replace(/:$/, "").trim();
+        return clean.length >= 2 && /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(clean) &&
+          clean === clean.toLocaleUpperCase("pt-BR") && !/\d/.test(clean) && !/R\$/i.test(clean);
+      };
 
-      const lines = text.split("\n");
-      let count = 0;
+      let currentCat = selectedCat;
+      const parsed = [];
+      let lastItem = null;
+      text.split(/\r?\n/).forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (isCategoryLine(line)) { currentCat = line.replace(/:$/, "").trim(); lastItem = null; return; }
 
-      if (!p.categories) p.categories = [];
-      let c = p.categories.find(x => x.name === cat);
-      if (!c) {
-        c = { name: cat || "GERAL", products: [] };
-        p.categories.push(c);
-      }
-
-      lines.forEach(line => {
-        const parts = line.split("-").map(s => s.trim());
-        if (parts.length >= 2) {
-          const name = parts[0];
-          let desc = parts.length >= 3 ? parts[1] : "";
-          let price = parseFloat((parts.length >= 3 ? parts[2] : parts[1]).replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
-
-          if (name && price > 0) {
-            c.products.push({
-              id: "p_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
-              name, desc, price, image: "", isPromo: false, paused: false
-            });
-            count++;
+        let name = "", desc = "", price = 0;
+        const oldParts = line.split(/\s+-\s+/).map(x => x.trim()).filter(Boolean);
+        if (oldParts.length >= 3 && parsePrice(oldParts[oldParts.length - 1]) > 0) {
+          name = oldParts[0];
+          desc = oldParts.slice(1, -1).join(" - ");
+          price = parsePrice(oldParts[oldParts.length - 1]);
+        } else {
+          const m = line.match(priceAtEnd);
+          if (m) {
+            price = parsePrice(m[0]);
+            name = line.slice(0, m.index).replace(/[\s\-–—:]+$/, "").trim();
           }
         }
+        if (name && price > 0) {
+          lastItem = { category: currentCat, name, desc, price };
+          parsed.push(lastItem);
+        } else if (lastItem) {
+          // Linha sem preço logo abaixo do item = descrição dele (opcional).
+          lastItem.desc = lastItem.desc ? lastItem.desc + " " + line : line;
+        }
+      });
+
+      if (!parsed.length) {
+        return toast("Nenhum item importado. Confira a lista: categoria em MAIÚSCULAS e item com preço, ex.: Carne com queijo R$ 13,00");
+      }
+
+      if (!p.categories) p.categories = [];
+      parsed.forEach(item => {
+        let c = p.categories.find(x => String(x.name || "").toLocaleUpperCase("pt-BR") === item.category.toLocaleUpperCase("pt-BR"));
+        if (!c) { c = { name: item.category, products: [] }; p.categories.push(c); }
+        if (!Array.isArray(c.products)) c.products = [];
+        c.products.push({
+          id: "p_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+          name: item.name, desc: item.desc, price: item.price,
+          image: "", isPromo: false, paused: false
+        });
       });
 
       saveDb();
       switchTab("produtos", document.querySelectorAll(".tab")[1]);
-      toast(`🎉 ${count} produtos importados!`);
+      toast(parsed.length === 1 ? "1 produto importado com sucesso!" : `${parsed.length} produtos importados com sucesso!`);
     }
 
     /* 3. LEITURA DE FOTO DE CARDÁPIO COM A IA DO GEMINI */
