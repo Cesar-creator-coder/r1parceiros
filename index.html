@@ -2150,6 +2150,25 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 #promos .promo>small{font-size:12.5px!important}
 @media(min-width:700px){#promos .promo{flex-basis:140px!important;width:140px!important;min-width:140px!important;max-width:140px!important}#promos .promo-img{width:124px!important;height:124px!important}}
 </style>
+<style id="r1-v46-botoes">
+.btn.r1-del{min-height:44px;white-space:normal}
+@media (max-width:560px){.row{flex-wrap:wrap}.row>div{flex-wrap:wrap;max-width:100%}}
+.r1-bulk-img{border:1px solid #f0c9cf;border-radius:12px;padding:12px;margin:10px 0 14px;background:#fff8f9}
+.r1-bulk-img h4{margin:0 0 4px;font-size:15px}
+.r1-bulk-img .r1-bulk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r1-bulk-img .r1-bulk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.r1-bulk-img .r1-bulk-actions .btn{flex:1 1 220px;min-height:44px;white-space:normal}
+.r1-bulk-img .file-preview{max-width:180px}
+@media (max-width:560px){.r1-bulk-img .r1-bulk-grid{grid-template-columns:1fr}.r1-bulk-img .r1-bulk-actions .btn{flex-basis:100%}}
+.r1-howto{border:1px solid #f0c9cf;border-radius:10px;background:#fff8f9;margin:8px 0 12px}
+.r1-howto summary{cursor:pointer;font-weight:900;font-size:14px;padding:12px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:6px;list-style:none}
+.r1-howto summary::-webkit-details-marker{display:none}
+.r1-howto summary::after{content:"▸";margin-left:auto;font-size:16px}
+.r1-howto[open] summary::after{content:"▾"}
+.r1-howto-body{padding:0 12px 12px;font-size:13.5px;line-height:1.55;color:#3d4452}
+.r1-howto-body ol{margin:6px 0;padding-left:20px}
+.r1-howto-body code{display:block;background:#fff;border:1px solid #f0d7db;border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -2193,7 +2212,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       <div style="font-size:13px;font-weight:700;">📲 Deseja instalar o app R1 SHOP no seu celular?</div>
       <div style="display:flex;gap:6px;">
         <button class="btn green" style="width:auto;padding:6px 12px;font-size:12.5px;" onclick="triggerInstallFlow()">Instalar</button>
-        <button class="btn outline" style="width:auto;padding:6px 8px;font-size:12.5px;" onclick="document.getElementById('pwaBanner').classList.add('hidden')">✕</button>
+        <button class="btn outline" style="width:auto;padding:6px 8px;font-size:12.5px;" onclick="document.getElementById('pwaBanner').classList.add('hidden')" aria-label="Fechar" title="Fechar">✕</button>
       </div>
     </div>
 
@@ -2389,10 +2408,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <small id="catalogAddress" style="color:var(--muted)"></small>
         </div>
         <div style="display:flex;gap:6px;">
-          <button class="close" onclick="shareStore()" title="Compartilhar Loja">
+          <button class="close" aria-label="Compartilhar loja" onclick="shareStore()" title="Compartilhar Loja">
             <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
           </button>
-          <button class="close" onclick="closeModal('catalogModal')">
+          <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('catalogModal')">
             <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
           </button>
         </div>
@@ -2411,18 +2430,18 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       <div id="storeFloatingBubble" class="floating-story-bubble hidden" onclick="openCurrentStoreStory()">
         <div class="floating-story-avatar" id="bubbleMediaPreview">🎬</div>
         <span style="font-size:12.5px;font-weight:800;pointer-events:none;">Ver Destaque</span>
-        <button class="close-bubble-btn" onclick="event.stopPropagation(); document.getElementById('storeFloatingBubble').classList.add('hidden')">✕</button>
+        <button class="close-bubble-btn" aria-label="Fechar" title="Fechar" onclick="event.stopPropagation(); document.getElementById('storeFloatingBubble').classList.add('hidden')">✕</button>
       </div>
     </div>
   </div>
 
-  <div id="productOptionsModal" class="modal"><div class="sheet center"><div class="sheet-head"><h2 id="optionsProductName">Personalizar produto</h2><button class="close" onclick="closeModal('productOptionsModal')">✕</button></div><div id="productOptionsBody" class="form"></div><button class="btn red" onclick="confirmProductOptions()">Adicionar ao carrinho</button></div></div>
+  <div id="productOptionsModal" class="modal"><div class="sheet center"><div class="sheet-head"><h2 id="optionsProductName">Personalizar produto</h2><button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('productOptionsModal')">✕</button></div><div id="productOptionsBody" class="form"></div><button class="btn red" onclick="confirmProductOptions()">Adicionar ao carrinho</button></div></div>
 
   <div id="cartModal" class="modal">
     <div class="sheet">
       <div class="sheet-head">
         <h2>Finalizar Pedido</h2>
-        <button class="close" onclick="closeModal('cartModal')">
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('cartModal')">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
@@ -2568,7 +2587,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <h2 id="trackOrderTitle">🛵 Rastreio do Pedido</h2>
           <small id="trackOrderSubtitle" style="color:var(--muted)"></small>
         </div>
-        <button class="close" onclick="closeModal('trackingModal')">✕</button>
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('trackingModal')">✕</button>
       </div>
 
       <div style="background:#f8f9fa;padding:12px;border-radius:14px;margin-bottom:10px;border:1px solid var(--border);">
@@ -2603,7 +2622,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet center">
       <div class="sheet-head">
         <h2>🛵 Nova Corrida Disponível</h2>
-        <button class="close" onclick="closeModal('orderDecisionModal')">✕</button>
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('orderDecisionModal')">✕</button>
       </div>
       <div id="orderDecisionBody"></div>
     </div>
@@ -2613,7 +2632,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet center">
       <div class="sheet-head">
         <h2>Acesso ao Sistema</h2>
-        <button class="close" onclick="closeModal('loginModal')">
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('loginModal')">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
@@ -2641,7 +2660,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Senha de Acesso</label>
           <div class="password-wrapper">
             <input type="password" id="loginPass" placeholder="Sua senha">
-            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('loginPass')">
+            <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('loginPass')">
               <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
             </button>
           </div>
@@ -2695,7 +2714,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet">
       <div class="sheet-head">
         <h2>🏍️ Seja um Motoboy Parceiro R1</h2>
-        <button class="close" onclick="closeModal('motoboyRegisterModal')">✕</button>
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('motoboyRegisterModal')">✕</button>
       </div>
       <div class="form">
         <div class="field">
@@ -2726,7 +2745,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Crie uma senha (mínimo 6 caracteres)</label>
           <div class="password-wrapper">
             <input id="motoRegPassword" type="password" placeholder="Senha do app" autocomplete="new-password">
-            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('motoRegPassword')">👁️</button>
+            <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('motoRegPassword')">👁️</button>
           </div>
           <small class="hint">Use pelo menos 6 caracteres. Toque no olho para conferir o que digitou.</small>
         </div>
@@ -2741,7 +2760,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet center">
       <div class="sheet-head">
         <h2>✏️ Editar Produto</h2>
-        <button class="close" onclick="closeModal('editProductModal')">✕</button>
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('editProductModal')">✕</button>
       </div>
       <div class="form">
         <input type="hidden" id="editProdCatName">
@@ -2798,7 +2817,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet center">
       <div class="sheet-head">
         <h2>📄 Ficha Cadastral da Loja</h2>
-        <button class="close" onclick="closeModal('partnerDetailsModal')">✕</button>
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('partnerDetailsModal')">✕</button>
       </div>
       <div class="form" id="partnerDetailsContent"></div>
     </div>
@@ -2810,7 +2829,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet">
       <div class="sheet-head">
         <h2>🤖 Assistente R1</h2>
-        <button class="close" onclick="closeModal('aiModal')">✕</button>
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('aiModal')">✕</button>
       </div>
       <div id="aiMsgs" class="ai-msgs"></div>
       <small class="hint">Respostas por IA podem errar. Não envie dados pessoais.</small>
@@ -2824,7 +2843,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     <div class="sheet">
       <div class="sheet-head">
         <h2>Seja parceiro R1</h2>
-        <button class="close" onclick="closeModal('partnerModal')">
+        <button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('partnerModal')">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
@@ -2853,7 +2872,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Crie uma senha (mínimo 6 caracteres)</label>
           <div class="password-wrapper">
             <input id="pPassword" type="password" placeholder="Senha do painel" autocomplete="new-password">
-            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pPassword')">👁️</button>
+            <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pPassword')">👁️</button>
           </div>
           <small class="hint">Use pelo menos 6 caracteres (letras, números ou símbolos). Toque no olho para conferir o que digitou.</small>
         </div>
@@ -2953,10 +2972,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
   </div>
 
   <div id="termsModal" class="modal">
-    <div class="sheet center"><div class="sheet-head"><h2>Termos de Uso — R1 SHOP DELIVERY</h2><button class="close" onclick="closeModal('termsModal')">✕</button></div><div class="form"><p>O R1 SHOP DELIVERY disponibiliza uma plataforma de tecnologia e intermediação para aproximar clientes e parceiros. O parceiro é responsável pela veracidade das informações cadastradas, disponibilidade, preços, preparo, embalagem, qualidade e atendimento dos produtos ou serviços anunciados.</p><p>O cadastro é voluntário e não cria obrigação de permanência. O parceiro pode solicitar pausa ou encerramento do cadastro. A plataforma poderá restringir acessos em caso de fraude, informações falsas, uso indevido ou violação das regras básicas.</p><p>Pedidos, entregas, pagamentos e comunicações devem seguir as informações apresentadas na plataforma e as combinações feitas entre cliente e parceiro, conforme a modalidade escolhida.</p><p>O parceiro deve manter seus dados atualizados e não pode cadastrar conteúdo que viole direitos de terceiros ou a legislação aplicável.</p><p>Estes termos poderão ser atualizados para acompanhar a evolução do serviço. A versão vigente será apresentada no cadastro.</p></div></div>
+    <div class="sheet center"><div class="sheet-head"><h2>Termos de Uso — R1 SHOP DELIVERY</h2><button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('termsModal')">✕</button></div><div class="form"><p>O R1 SHOP DELIVERY disponibiliza uma plataforma de tecnologia e intermediação para aproximar clientes e parceiros. O parceiro é responsável pela veracidade das informações cadastradas, disponibilidade, preços, preparo, embalagem, qualidade e atendimento dos produtos ou serviços anunciados.</p><p>O cadastro é voluntário e não cria obrigação de permanência. O parceiro pode solicitar pausa ou encerramento do cadastro. A plataforma poderá restringir acessos em caso de fraude, informações falsas, uso indevido ou violação das regras básicas.</p><p>Pedidos, entregas, pagamentos e comunicações devem seguir as informações apresentadas na plataforma e as combinações feitas entre cliente e parceiro, conforme a modalidade escolhida.</p><p>O parceiro deve manter seus dados atualizados e não pode cadastrar conteúdo que viole direitos de terceiros ou a legislação aplicável.</p><p>Estes termos poderão ser atualizados para acompanhar a evolução do serviço. A versão vigente será apresentada no cadastro.</p></div></div>
   </div>
   <div id="privacyModal" class="modal">
-    <div class="sheet center"><div class="sheet-head"><h2>Política de Privacidade</h2><button class="close" onclick="closeModal('privacyModal')">✕</button></div><div class="form"><p>O R1 SHOP DELIVERY utiliza os dados fornecidos para criar contas, analisar cadastros, apresentar lojas, organizar pedidos, permitir comunicação e prestar suporte.</p><p>Os dados são acessados somente por pessoas e serviços necessários ao funcionamento da plataforma, respeitando a finalidade do cadastro e do pedido.</p><p>O parceiro deve informar dados verdadeiros e pode solicitar atualização ou revisão de seus dados pelos canais disponíveis.</p><p>Não cadastramos dados de cartão nesta etapa. As formas de pagamento atuais permanecem conforme já disponíveis no sistema.</p><p>Em caso de dúvida sobre privacidade, o usuário poderá procurar a Central R1.</p></div></div>
+    <div class="sheet center"><div class="sheet-head"><h2>Política de Privacidade</h2><button class="close" aria-label="Fechar" title="Fechar" onclick="closeModal('privacyModal')">✕</button></div><div class="form"><p>O R1 SHOP DELIVERY utiliza os dados fornecidos para criar contas, analisar cadastros, apresentar lojas, organizar pedidos, permitir comunicação e prestar suporte.</p><p>Os dados são acessados somente por pessoas e serviços necessários ao funcionamento da plataforma, respeitando a finalidade do cadastro e do pedido.</p><p>O parceiro deve informar dados verdadeiros e pode solicitar atualização ou revisão de seus dados pelos canais disponíveis.</p><p>Não cadastramos dados de cartão nesta etapa. As formas de pagamento atuais permanecem conforme já disponíveis no sistema.</p><p>Em caso de dúvida sobre privacidade, o usuário poderá procurar a Central R1.</p></div></div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -3987,7 +4006,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     function renderStoreImagesPage(container, isCentral){
       const p=getTargetPartner(); if(!p) return;
       container.innerHTML=`<div class="panel"><h3>Imagens da loja: ${escHtml(p.name||"")}</h3>
-      <p class="r1-panel-guide"><b>Tudo num lugar só.</b> Cada imagem com tamanho identificado, subir do celular ou colar link, remover e trocar. Tudo opcional, salvar nunca trava por campo vazio.</p>
+      <p class="r1-panel-guide"><b>Tudo num lugar só.</b> Cada imagem com tamanho identificado, subir do celular ou colar link, remover e trocar. Tudo opcional, salvar nunca trava por campo vazio.</p><details class="r1-howto"><summary>Como usar — imagens da loja</summary><div class="r1-howto-body"><b>Logo</b> é a foto quadrada da loja. <b>Capa</b> é a foto grande horizontal do card e do topo do cardápio. <b>Banner da Central</b> é divulgação da plataforma, quem coloca é a Central. Suba do celular ou cole o link, confira a prévia e toque em <b>Salvar imagens</b>. Campo vazio não trava nada.</div></details>
       ${isCentral?`<div class="field"><label>Loja</label><select onchange="changeCentralPartner(this.value, 'Imagens')">${(db.partners||[]).map(s=>`<option value="${s.id}" ${s.id===p.id?'selected':''}>${escHtml(s.name||"")}</option>`).join("")}</select></div>`:""}
       ${r1ImagesPageHtml(p, isCentral?"central":"store")}
       <div class="r1-save-bar"><button type="button" class="btn red" onclick="saveStoreImagesPage(${isCentral?"true":"false"})">Salvar imagens</button></div></div>`;
@@ -4539,7 +4558,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
     function renderCitiesManager(container){
       ensureDbIntegrity(); const cities=db.config.cities||[];
-      container.innerHTML=`<div class="panel"><h3>🏙️ Cidades</h3><p class="hint">Cadastre cidades manualmente. Somente cidades ativas aparecem para os clientes.</p><div style="display:grid;grid-template-columns:1fr 100px auto;gap:6px;margin-bottom:12px;"><input id="newCityName" placeholder="Nome da cidade"><input id="newCityUf" placeholder="UF" maxlength="2"><button class="btn red" style="width:auto;" onclick="addR1City()">Adicionar</button></div>${cities.map(c=>`<div class="order-card-history" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><b>${c.name} - ${c.uf}</b><small style="display:block;color:#777;">Status: ${c.status}</small></div><button class="btn ${c.status==='active'?'red':'green'}" style="width:auto;padding:7px 10px;" onclick="toggleR1City('${c.id}')">${c.status==='active'?'Pausar':'Ativar'}</button></div>`).join('')}</div>`;
+      container.innerHTML=`<div class="panel"><h3>🏙️ Cidades</h3><p class="hint">Cadastre cidades manualmente. Somente cidades ativas aparecem para os clientes.</p><details class="r1-howto"><summary>Como usar — cidades</summary><div class="r1-howto-body">Cidade nova entra como <b>planejada</b> e não aparece para o cliente. Toque em <b>Ativar</b> só quando a cidade estiver pronta para receber pedidos. <b>Pausar</b> esconde a cidade de novo, sem apagar o cadastro.</div></details><div style="display:grid;grid-template-columns:1fr 100px auto;gap:6px;margin-bottom:12px;"><input id="newCityName" placeholder="Nome da cidade"><input id="newCityUf" placeholder="UF" maxlength="2"><button class="btn red" style="width:auto;" onclick="addR1City()">Adicionar</button></div>${cities.map(c=>`<div class="order-card-history" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><b>${c.name} - ${c.uf}</b><small style="display:block;color:#777;">Status: ${c.status}</small></div><button class="btn ${c.status==='active'?'red':'green'}" style="width:auto;padding:7px 10px;" onclick="toggleR1City('${c.id}')">${c.status==='active'?'Pausar':'Ativar'}</button></div>`).join('')}</div>`;
     }
     function addR1City(){
       const n=document.getElementById('newCityName')?.value.trim(), uf=(document.getElementById('newCityUf')?.value.trim()||'SP').toUpperCase();
@@ -5232,9 +5251,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <select onchange="changeCentralPartner(this.value,'Promoções e cupons')">
             ${(db.partners||[]).map(store=>`<option value="${store.id}" ${store.id===p.id?"selected":""}>${escHtml(store.name)}</option>`).join("")}
           </select></div>`:""}
-        <div class="r1-promos-explain"><h3 style="margin:0 0 8px;">Promoções e cupons da sua loja</h3>
+        <details class="r1-howto"><summary>Como usar — promoções e cupons</summary><div class="r1-howto-body"><h3 style="margin:0 0 8px;">Promoções e cupons da sua loja</h3>
           <p style="margin:0 0 6px;">É aqui que você cria desconto quando quiser. <b>Quem dá o desconto é a sua loja.</b> Se não ativar nada, não aparece nada para o cliente.</p>
-          <p style="margin:0;">Escolha o tipo, ponha o valor, diga quantos dias vale e ative. O cliente vê selo verde na loja ou no produto, com a validade. Para promoção em um lanche específico, escolha o item abaixo ou toque em <b>Criar promoção neste item</b> no cardápio.</p></div>
+          <p style="margin:0;">Escolha o tipo, ponha o valor, diga quantos dias vale e ative. O cliente vê selo verde na loja ou no produto, com a validade. Para promoção em um lanche específico, escolha o item abaixo ou toque em <b>Criar promoção neste item</b> no cardápio.</p></div></details>
         <div class="panel" style="margin-top:12px;"><h3>Promoção em um item do cardápio</h3>
           <div class="field"><label>Escolha o item</label>
             <select id="r1ItemPromoPick" onchange="r1PickItemPromo(this.value)">
@@ -6771,7 +6790,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
           <div class="panel" style="margin-top:12px;">
             <h3>Central Administrativa R1</h3>
-            <p class="hint">Gestão completa e modular de lojas, mapa de frota ao vivo, clientes, entregadores e relatórios financeiros auditados.</p>
+            <p class="hint">Gestão completa e modular de lojas, mapa de frota ao vivo, clientes, entregadores e relatórios financeiros auditados.</p><details class="r1-howto"><summary>Como usar — Central</summary><div class="r1-howto-body"><b>Baixar backup</b> guarda uma cópia dos dados: faça isso antes de mexer em algo importante. <b>Restaurar as 9 lojas</b> é só para emergência, se as lojas sumirem da vitrine. Em <b>Cliques e acessos</b>, acesso conta cada abertura da tela, não é número de pessoas nem de clientes.</div></details>
             <button class="btn outline" style="margin-top:10px;" onclick="downloadBackup()">💾 Baixar backup dos dados</button>
             <button class="btn" style="margin-top:10px;background:#d9233e;color:#fff;" onclick="r1RestoreStores()">Restaurar as 9 lojas</button>
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
@@ -6876,7 +6895,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     function renderCentralApprovals(container) {
       container.innerHTML = `
         <div class="panel">
-          <h3>Novas Lojas Pendentes (${db.pending.length})</h3>
+          <h3>Novas Lojas Pendentes (${db.pending.length})</h3><details class="r1-howto"><summary>Como usar — cadastros pendentes</summary><div class="r1-howto-body">Confira nome, responsável, endereço e WhatsApp antes de aprovar. <b>Aprovar Loja</b> coloca a loja no ar. <b>Aprovar Motoboy</b> libera o motoboy para receber corridas. Se estiver faltando dado, fale com a pessoa antes de aprovar.</div></details>
           ${db.pending.length ? db.pending.map((p, i) => `
             <div class="row">
               <span>
@@ -6910,6 +6929,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <h3>🏍️ Frota de Motoboys Cadastrados (${db.motoboys.length})</h3>
             <button class="btn green" style="width:auto;padding:6px 12px;font-size:12px;" onclick="openModal('motoboyRegisterModal')">+ Novo Motoboy</button>
           </div>
+          <details class="r1-howto"><summary>Como usar — motoboys</summary><div class="r1-howto-body"><b>Online</b> é quem pode receber corrida; <b>Offline</b> não recebe. <b>Criar acesso por e-mail</b> é para o motoboy entrar com e-mail e senha. <b>Excluir motoboy</b> tira ele da frota, então só use se ele saiu de vez.</div></details>
           <div class="list">
             ${db.motoboys.map((m, idx) => `
               <div class="row" style="flex-wrap:wrap;">
@@ -6924,7 +6944,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <button class="btn ${m.online ? 'dark' : 'green'}" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="toggleMotoOnlineStatus(${m.id})">
                     ${m.online ? 'Colocar Offline' : 'Colocar Online'}
                   </button>
-                  <button class="btn red" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeMotoboy(${idx})">✕</button>
+                  <button class="btn red r1-del" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeMotoboy(${idx})">✕ Excluir motoboy</button>
                 </div>
               </div>
             `).join("")}
@@ -7172,9 +7192,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <h3 style="margin-top:18px;">🔐 Minha senha</h3>
             <p class="hint">Você entra com o e-mail <b>${moto.email || ''}</b>. A nova senha precisa ter <b>no mínimo 6 caracteres</b>.</p>
             <div class="form">
-              <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
-              <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
-              <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwNew2')">👁️</button></div></div>
+              <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
+              <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
+              <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew2')">👁️</button></div></div>
               <button type="button" class="btn dark" onclick="changeMyPassword()">Trocar minha senha</button>
               <button type="button" class="btn outline" style="margin-top:8px;" onclick="sendMyPasswordReset()">Esqueci a senha atual (receber e-mail)</button>
             </div>` : ''}
@@ -7299,7 +7319,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <button class="btn green" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="sendClientPromo('${c.phone}', '${c.name}')">
                     Disparar Promoção
                   </button>
-                  <button class="btn red" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeClient(${i})">✕</button>
+                  <button class="btn red r1-del" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeClient(${i})">✕ Excluir cliente</button>
                 </div>
               </div>
             `).join("") || '<p class="hint">Nenhum cliente registrado ainda.</p>'}
@@ -7328,7 +7348,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const banners = db.config.banners;
       container.innerHTML = `
         <div class="panel">
-          <h3>Banners de divulgação da Central R1</h3><p class="r1-panel-guide"><b>Tamanho exato do banner: 1200 × 450 px</b>, horizontal 8:3. Ele aparece no carrossel no topo da tela inicial.</p>
+          <h3>Banners de divulgação da Central R1</h3><p class="r1-panel-guide"><b>Tamanho exato do banner: 1200 × 450 px</b>, horizontal 8:3. Ele aparece no carrossel no topo da tela inicial.</p><details class="r1-howto"><summary>Como usar — banners da Central</summary><div class="r1-howto-body">O banner aparece no carrossel do topo da tela inicial, na cidade escolhida. Suba a imagem ou cole o link, confira a prévia e toque em <b>Adicionar Banner</b>. O link ao clicar é opcional: sem ele, o banner só mostra a arte.</div></details>
           <div class="spec-card">
             <b>Exibição:</b> Carrossel no topo da tela inicial. Tamanho exato: <b>1200 × 450 px, horizontal 8:3</b>. O sistema otimiza o upload sozinho.
           </div>
@@ -7370,7 +7390,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   </div>
                   <span><b>${b.title || 'Banner'}</b><small style="display:block;color:#777;">Cidade: ${(db.config.cities||[]).find(c=>c.id===(b.cityId||'assis-sp'))?.name || (b.cityId==='all'?'Todas':'Assis')}</small></span>
                 </div>
-                <button class="btn red" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeCentralBanner(${idx})">✕</button>
+                <button class="btn red r1-del" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeCentralBanner(${idx})">✕ Excluir banner</button>
               </div>
             `).join("") || '<p class="hint">Nenhum banner cadastrado.</p>'}
           </div>
@@ -7408,7 +7428,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const c = db.config || {};
       container.innerHTML = `
         <div class="panel">
-          <h3>📲 1. Link do Grupo de Motoboys no WhatsApp</h3>
+          <details class="r1-howto"><summary>Como usar — módulos e APIs</summary><div class="r1-howto-body">Aqui ficam ajustes da plataforma inteira: grupo dos motoboys, taxa de entrega, inteligência artificial e notificação. <b>Chave/token é senha:</b> nunca mande para ninguém nem coloque em lugar público. Mexeu em algo? Toque em <b>Salvar Configurações</b> no fim e confira a taxa num pedido de teste.</div></details><h3>📲 1. Link do Grupo de Motoboys no WhatsApp</h3>
           <div class="spec-card">
             <b>Automação sem API:</b> Cole aqui o Link de Convite do Grupo da Equipe R1 no WhatsApp. Ao clicar em "Chamar Grupo", o app abre direto o seu grupo!
           </div>
@@ -7540,7 +7560,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const groups = {}; list.forEach(x => { const k=cityName(x.p.cityId); (groups[k] ||= []).push(x); });
       container.innerHTML = `
         <div class="panel">
-          <h3>Lojas Parceiras e Planos de Cobrança (${db.partners.length})</h3>
+          <h3>Lojas Parceiras e Planos de Cobrança (${db.partners.length})</h3><details class="r1-howto"><summary>Como usar — lojas parceiras</summary><div class="r1-howto-body"><b>Pausar</b> fecha a loja por enquanto. <b>Bloquear</b> impede a loja de funcionar até desbloquear. <b>Marcar como Pago</b> só registra a mensalidade. <b>Excluir loja</b> apaga a loja de vez: só use se tiver certeza e backup baixado.</div></details>
           <div style="display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap;">
             <span style="font-size:20px;">⌕</span><input id="centralPartnerSearch" value="${q.replace(/"/g,'&quot;')}" placeholder="Pesquisar loja, responsável, cidade ou categoria" oninput="r1PartnerSearchInput(this)" style="flex:1;min-width:220px;">
           </div>
@@ -7556,7 +7576,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                     <button class="btn ${p.paymentStatus === 'paid' ? 'outline' : 'green'}" style="padding:5px 8px;font-size:12.5px;" onclick="togglePaymentStatus(${p.id})">${p.paymentStatus === 'paid' ? 'Desmarcar Pago' : 'Marcar como Pago'}</button>
                     <button class="btn ${p.open ? 'dark' : 'green'}" style="padding:5px 8px;font-size:12.5px;" onclick="toggleStoreOpenStatus(${p.id})">${p.open ? 'Pausar' : 'Abrir'}</button>
                     <button class="btn ${p.blocked ? 'green' : 'warning'}" style="padding:5px 8px;font-size:12.5px;" onclick="toggleStoreBlockStatus(${p.id})">${p.blocked ? 'Desbloquear' : 'Bloquear'}</button>
-                    <button class="btn red" style="padding:5px 8px;font-size:12.5px;" onclick="removePartner(${idx})">✕</button>
+                    <button class="btn red r1-del" style="padding:5px 8px;font-size:12.5px;" onclick="removePartner(${idx})">✕ Excluir loja</button>
                   </div>
                 </div>`).join('')}</div>
             </div>`).join('') || '<p class="hint">Nenhum parceiro encontrado.</p>'}
@@ -7909,24 +7929,28 @@ ${r1ImageSizesHtml()}
       if (!p) return;
       container.innerHTML = `
         <div class="panel">
-          <h3>📋 Importação Rápida de Produtos por Lote</h3>
-          <div class="spec-card">
-            <b>Como usar:</b> Cole a lista do seu cardápio, com a categoria em letras maiúsculas e um item por linha:<br>
-            <code>CARNE<br>Carne com queijo R$ 13,00<br>Carne com bacon R$ 16,00</code><br>
-            <i>Descrição é opcional. Também aceita: Nome do Item - Descrição - 28,50</i>
-          </div>
+          <h3>📋 ${p.profileType === "catalogo" ? "Importar lista do catálogo" : "Importar lista do cardápio"}</h3>
+          <details class="r1-howto"><summary>Como usar — importar lista</summary><div class="r1-howto-body">
+            <b>Serve para cadastrar muitos itens de uma vez, sem digitar um por um.</b>
+            <ol><li>Cole sua lista na caixa abaixo.</li><li>Escreva a categoria em letras maiúsculas numa linha, e um item por linha com o preço no fim.</li><li>Toque em <b>Cadastrar itens da lista</b> e confira no cardápio.</li></ol>
+            Exemplo:<code>CARNE
+Carne com queijo R$ 13,00
+Queijo mussarela derretido
+Carne com bacon R$ 16,00</code>
+            A linha logo abaixo do item, sem preço, vira a <b>descrição</b> dele (opcional). Se a lista já tiver a categoria em maiúsculas, ela é criada sozinha. O campo <b>Categoria</b> abaixo só vale para itens colados sem categoria na lista. Também aceita o formato antigo: Nome - Descrição - 28,50.
+          </div></details>
           <div class="form">
             <div class="field">
-              <label>1. Categoria de Destino</label>
+              <label>1. Categoria (só se a lista não tiver categoria)</label>
               <select id="batchCat">
                 ${(p.categories || []).map(c => `<option value="${c.name}">${c.name}</option>`).join("") || '<option value="GERAL">GERAL</option>'}
               </select>
             </div>
             <div class="field">
-              <label>2. Cole os itens (um por linha)</label>
-              <textarea id="batchText" style="min-height:160px;" placeholder="X-Burguer Tradicional - Pão, hambúrguer e queijo - 22.00&#10;X-Salada - Pão, hambúrguer, alface e tomate - 24.00"></textarea>
+              <label>2. Cole a lista aqui (um item por linha)</label>
+              <textarea id="batchText" style="min-height:160px;" placeholder="CARNE&#10;Carne com queijo R$ 13,00&#10;Queijo mussarela derretido&#10;Carne com bacon R$ 16,00"></textarea>
             </div>
-            <button class="btn red" onclick="processBatchImport()">Processar e Cadastrar Todos</button>
+            <button class="btn red" onclick="processBatchImport()">Cadastrar itens da lista</button>
           </div>
         </div>
       `;
@@ -7954,10 +7978,11 @@ ${r1ImageSizesHtml()}
 
       let currentCat = selectedCat;
       const parsed = [];
+      let lastItem = null;
       text.split(/\r?\n/).forEach(rawLine => {
         const line = rawLine.trim();
         if (!line) return;
-        if (isCategoryLine(line)) { currentCat = line.replace(/:$/, "").trim(); return; }
+        if (isCategoryLine(line)) { currentCat = line.replace(/:$/, "").trim(); lastItem = null; return; }
 
         let name = "", desc = "", price = 0;
         const oldParts = line.split(/\s+-\s+/).map(x => x.trim()).filter(Boolean);
@@ -7972,7 +7997,13 @@ ${r1ImageSizesHtml()}
             name = line.slice(0, m.index).replace(/[\s\-–—:]+$/, "").trim();
           }
         }
-        if (name && price > 0) parsed.push({ category: currentCat, name, desc, price });
+        if (name && price > 0) {
+          lastItem = { category: currentCat, name, desc, price };
+          parsed.push(lastItem);
+        } else if (lastItem) {
+          // Linha sem preço logo abaixo do item = descrição dele (opcional).
+          lastItem.desc = lastItem.desc ? lastItem.desc + " " + line : line;
+        }
       });
 
       if (!parsed.length) {
@@ -7997,6 +8028,35 @@ ${r1ImageSizesHtml()}
       toast(parsed.length === 1 ? "1 produto importado com sucesso!" : `${parsed.length} produtos importados com sucesso!`);
     }
 
+
+    function applyBulkCategoryImage(replaceExisting) {
+      const p = getTargetPartner();
+      if (!p) return;
+      const catSel = document.getElementById("bulkImgCat");
+      const imgInput = document.getElementById("bulkImgUrl");
+      const c = (p.categories || [])[Number(catSel && catSel.value)];
+      const image = String((imgInput && imgInput.value) || "").trim();
+      if (!c) return toast("Escolha a categoria.");
+      if (!image) return toast("Suba uma imagem ou cole o link da imagem primeiro.");
+      if (!/^(https?:\/\/|data:image\/)/i.test(image)) return toast("Link de imagem inválido. Cole um link https:// ou suba a imagem do celular.");
+      const products = c.products || [];
+      if (!products.length) return toast("Esta categoria ainda não tem itens.");
+      const hasImg = (x) => !!(x && (x.image || x.imageUrl || x.photo || x.img));
+      const existing = products.filter(hasImg).length;
+      const targets = replaceExisting ? products : products.filter(x => !hasImg(x));
+      if (!targets.length) return toast("Todos os itens desta categoria já têm imagem. Nada foi alterado.");
+      if (replaceExisting && existing > 0 &&
+          !confirm(`Aplicar esta imagem em todos os ${products.length} itens de "${c.name}"? ${existing} ${existing === 1 ? "item já tem imagem e ela será substituída" : "itens já têm imagem e elas serão substituídas"}. Depois você pode trocar uma por uma no Editar.`)) {
+        return toast("Cancelado. Nenhuma imagem foi alterada.");
+      }
+      targets.forEach(x => { x.image = image; });
+      save();
+      renderHome();
+      if (adminMode === "central") centralTab("Produtos da Loja");
+      else storeTab("Produtos & Promoções");
+      toast(targets.length === 1 ? `Imagem aplicada em 1 item de "${c.name}".` : `Imagem aplicada em ${targets.length} itens de "${c.name}".`);
+    }
+
     function renderProductManager(container, isCentral) {
       const p = getTargetPartner();
       if (!p) return;
@@ -8014,6 +8074,7 @@ ${r1ImageSizesHtml()}
         <div class="panel">
           ${p.profileType === "cardapio" ? `<label class="field-checkbox" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;"><input type="checkbox" ${p.kind === "pizzaria" ? "checked" : ""} onchange="setStoreKindPizzaria(this.checked)"> <span>🍕 Minha loja é pizzaria (ativa o meio a meio)</span></label>` : ""}
           <h3>${p.profileType === "catalogo" ? "Cadastrar produto no catálogo de " : "Cadastrar item no cardápio de "}${p.name}</h3><p class="r1-panel-guide"><b>Foto do produto: 800 × 800 px</b>, quadrada 1:1. Preencha nome, preço e foto; promoção e tamanhos são opcionais.</p>
+          <details class="r1-howto"><summary>Como usar — cadastrar itens</summary><div class="r1-howto-body"><b>Dois jeitos de cadastrar:</b> um item por vez aqui, ou a lista inteira de uma vez na aba <b>Importar lista</b>. Depois, a foto de cada item pode ser trocada no botão <b>Editar</b>.</div></details>
           <div class="spec-card" style="margin:8px 0 12px;">
             <b>Produtos ativos:</b> ${(p.categories || []).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0)} · sem limite no plano
             <small style="display:block;margin-top:4px;color:var(--muted);">Plano Parceiro Fundador: 3 meses grátis, depois R$ 49,90/mês fixo, sem comissão sobre vendas.</small>
@@ -8080,6 +8141,38 @@ Cheddar | 3,00"></textarea>
 
         <div class="panel">
           <h3>📋 Itens Cadastrados no Cardápio (${(p.categories || []).reduce((acc, c) => acc + (c.products || []).length, 0)})</h3>
+          ${(p.categories || []).length ? `
+          <div class="r1-bulk-img">
+            <h4>Mesma imagem em todos os itens da categoria (opcional)</h4>
+            <details class="r1-howto"><summary>Como usar — mesma imagem</summary><div class="r1-howto-body">
+              <b>Serve para não subir a mesma foto item por item.</b>
+              <ol><li>Escolha a categoria.</li><li>Suba a imagem do celular <b>ou</b> cole o link dela.</li><li>Escolha um dos dois botões abaixo.</li></ol>
+              <b>Aplicar só nos itens sem imagem</b> não mexe em quem já tem foto. <b>Aplicar em todos desta categoria</b> troca a foto de todos e pede confirmação antes. Depois, cada item continua podendo trocar a imagem sozinho no <b>Editar</b>.
+            </div></details>
+            <div class="form" style="margin-top:10px;">
+              <div class="r1-bulk-grid">
+                <div class="field">
+                  <label>1. Categoria</label>
+                  <select id="bulkImgCat">
+                    ${(p.categories || []).map((c, ci) => `<option value="${ci}">${escHtml(c.name)} (${(c.products || []).length} itens)</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label>2. Link da imagem (800 × 800 px, quadrada)</label>
+                  <input id="bulkImgUrl" placeholder="Cole o link da imagem (https://...)" oninput="previewDirect('bulkImgUrl', 'bulkImgPreview')">
+                </div>
+              </div>
+              <div class="field">
+                <label>Ou 2. Subir imagem do celular (800 × 800 px, quadrada)</label>
+                <input type="file" accept="image/*" onchange="previewUpload(this, 'bulkImgPreview', 'bulkImgUrl', 400)">
+                <div id="bulkImgPreview" class="file-preview">Prévia da imagem</div>
+              </div>
+              <div class="r1-bulk-actions">
+                <button type="button" class="btn outline" onclick="applyBulkCategoryImage(false)">Aplicar só nos itens sem imagem</button>
+                <button type="button" class="btn red" onclick="applyBulkCategoryImage(true)">Aplicar em todos desta categoria</button>
+              </div>
+            </div>
+          </div>` : ''}
           ${(p.categories || []).map(c => `
             <p style="margin:14px 0 6px;font-size:14px;color:var(--dark);"><b>📂 Categoria: ${c.name}</b></p>
             ${(c.products || []).map((x, pIdx) => `
@@ -8106,7 +8199,7 @@ Cheddar | 3,00"></textarea>
                   <button class="btn dark" style="padding:5px 8px;font-size:12.5px;" onclick="togglePauseProduct('${c.name}', ${pIdx})">
                     ${x.paused ? 'Ativar' : 'Pausar'}
                   </button>
-                  <button class="btn red" style="padding:5px 8px;font-size:12.5px;" onclick="removeProduct('${c.name}', ${pIdx})">✕</button>
+                  <button class="btn red r1-del" style="padding:5px 8px;font-size:12.5px;" onclick="removeProduct('${c.name}', ${pIdx})">✕ Excluir produto</button>
                 </div>
               </div>
             `).join("") || '<p class="hint">Nenhum produto nesta categoria.</p>'}
@@ -8269,14 +8362,14 @@ Cheddar | 3,00"></textarea>
       if (!p) return;
       container.innerHTML = `
         <div class="panel">
-          <h3>Categorias de ${p.name}</h3>
+          <h3>Categorias de ${p.name}</h3><details class="r1-howto"><summary>Como usar — categorias</summary><div class="r1-howto-body">Categoria é o grupo onde os itens ficam no cardápio, por exemplo CARNE, QUEIJO e BEBIDAS. Crie a categoria aqui ou direto na lista importada. <b>Excluir categoria apaga também os itens dela</b>, então confira antes.</div></details>
           <div class="list">
             ${(p.categories || []).map((c, idx) => `
               <div class="row">
                 <b>${c.name}</b>
                 <div style="display:flex;align-items:center;gap:8px;">
                   <small style="color:var(--muted)">${(c.products || []).length} itens</small>
-                  <button class="btn red" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeCategory(${idx})">✕</button>
+                  <button class="btn red r1-del" style="width:auto;padding:5px 8px;font-size:12.5px;" onclick="removeCategory(${idx})">✕ Excluir categoria</button>
                 </div>
               </div>
             `).join("")}
@@ -8578,6 +8671,7 @@ Cheddar | 3,00"></textarea>
             </button>
           </div>
 
+          <details class="r1-howto"><summary>Como usar — pedidos e relatório</summary><div class="r1-howto-body">Pedido novo: escolha o <b>tempo de preparo</b> e toque em <b>Aceitar pedido</b>; o motoboy é chamado 10 minutos antes de ficar pronto. Use o filtro de período para conferir as vendas e <b>Imprimir / PDF</b> para guardar ou imprimir. ${isCentral ? '<b>Excluir pedido</b> apaga o pedido de vez.' : '<b>Ocultar pedido</b> só tira o pedido da sua tela, não apaga da Central.'}</div></details>
           ${isCentral ? `
             <div style="margin-bottom:12px;">
               <label style="font-weight:800;font-size:12px;">Filtrar por Estabelecimento:</label>
@@ -8612,11 +8706,11 @@ Cheddar | 3,00"></textarea>
 
             ${orders.map((o) => `
               <div class="order-card-history">
-                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:6px;margin-bottom:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid #eee;padding-bottom:6px;margin-bottom:6px;">
                   <span><b>${o.id}</b> · ${o.storeName}</span>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span style="color:var(--green);font-weight:900;">${money(o.total)}</span>
-                    <button class="btn red" style="width:auto;padding:3px 6px;font-size:12.5px;" onclick="handleRemoveOrder('${o.id}', ${isCentral})" title="Remover pedido">✕</button>
+                    <button class="btn red r1-del" style="width:auto;padding:3px 6px;font-size:12.5px;" onclick="handleRemoveOrder('${o.id}', ${isCentral})" title="${isCentral ? 'Excluir pedido' : 'Ocultar pedido'}">${isCentral ? '✕ Excluir pedido' : '✕ Ocultar pedido'}</button>
                   </div>
                 </div>
                 <div><b>Cliente:</b> ${o.customerName} (${o.customerPhone})</div>
@@ -8924,7 +9018,7 @@ Cheddar | 3,00"></textarea>
       const routes = r1Routes();
       container.innerHTML = `<div class="panel">
         <h3>🛵 Tabela de rotas por bairro</h3>
-        <p class="hint">Cadastre bairro de retirada → bairro de entrega e o preço. Aparece na página inicial em "Quanto custa a entrega?". Valores são seus: edite à vontade.</p>
+        <p class="hint">Cadastre bairro de retirada → bairro de entrega e o preço. Aparece na página inicial em "Quanto custa a entrega?". Valores são seus: edite à vontade.</p><details class="r1-howto"><summary>Como usar — rotas de entrega</summary><div class="r1-howto-body">Esta tabela é só para o cliente consultar preço por bairro na página inicial. Para mudar um preço, digite o valor novo na caixinha da rota. <b>Excluir rota</b> tira aquela linha da consulta e pede confirmação antes.</div></details>
         <div style="display:grid;grid-template-columns:1fr 1fr 110px auto;gap:6px;margin:10px 0;">
           <input id="routeFrom" placeholder="Bairro retirada">
           <input id="routeTo" placeholder="Bairro entrega">
@@ -8936,7 +9030,7 @@ Cheddar | 3,00"></textarea>
         ${routes.map((r, i) => `<div class="order-card-history" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
           <span>🛵 <b>${escHtml(r.from)} → ${escHtml(r.to)}</b>${r.example ? ' <small style="color:#b7791f;">exemplo</small>' : ""}</span>
           <span style="display:flex;gap:6px;align-items:center;">R$ <input type="number" step="0.5" min="0" value="${Number(r.price) || 0}" style="width:80px;" onchange="r1EditRoutePrice(${i}, this.value)">
-          <button class="btn red" style="width:auto;padding:6px 10px;" onclick="r1RemoveRoute(${i})">✕</button></span>
+          <button class="btn red r1-del" style="width:auto;padding:6px 10px;" onclick="r1RemoveRoute(${i})">✕ Excluir rota</button></span>
         </div>`).join("") || '<p class="hint">Nenhuma rota cadastrada ainda.</p>'}
         </div></div>`;
     }
@@ -8950,7 +9044,7 @@ Cheddar | 3,00"></textarea>
       save(); renderHome(); centralTab("Rotas de Entrega"); toast("Rota adicionada!");
     }
     function r1EditRoutePrice(i, v) { const r = r1Routes()[i]; if (!r) return; r.price = Number(v) || 0; delete r.example; save(); renderHome(); toast("Preço atualizado."); }
-    function r1RemoveRoute(i) { r1Routes().splice(i, 1); save(); renderHome(); centralTab("Rotas de Entrega"); }
+    function r1RemoveRoute(i) { const r = r1Routes()[i]; if (!r) return; if (!confirm(`Excluir a rota ${r.from} → ${r.to}?`)) return; r1Routes().splice(i, 1); save(); renderHome(); centralTab("Rotas de Entrega"); toast("Rota excluída."); }
     function r1SeedRouteExamples() {
       db.config.deliveryRoutes = [
         { from: "Centro", to: "Centro", price: 0, example: true },
@@ -9315,7 +9409,7 @@ Cheddar | 3,00"></textarea>
 
       container.innerHTML = `
         <div class="panel">
-          <h3>Dados da loja: ${p.name}</h3><p class="r1-panel-guide"><b>Preencha por seções, sem pressa.</b> Pagamento e promoção só aparecem para o cliente do jeito que você marcar. Salve no botão no final.</p>
+          <h3>Dados da loja: ${p.name}</h3><p class="r1-panel-guide"><b>Preencha por seções, sem pressa.</b> Pagamento e promoção só aparecem para o cliente do jeito que você marcar. Salve no botão no final.</p><details class="r1-howto"><summary>Como usar — dados da loja</summary><div class="r1-howto-body">Preencha uma seção de cada vez e salve no botão do final. Só aparece para o cliente o que estiver marcado: forma de pagamento, bandeira de cartão e promoção. Horário, pedido mínimo, tempo estimado e taxa de entrega são os que o cliente vê na loja, então confira antes de salvar.</div></details>
           <div class="form">
             <h4>1. Dados básicos</h4>
             <div class="field">
@@ -9363,9 +9457,9 @@ Cheddar | 3,00"></textarea>
             ${p.authUid ? `
             <h4>5. Acesso ao painel</h4>
             <p class="hint">Você entra com o e-mail <b>${p.email || ''}</b>. A nova senha precisa ter <b>no mínimo 6 caracteres</b>.</p>
-            <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
-            <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
-            <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('pwNew2')">👁️</button></div></div>
+            <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
+            <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
+            <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew2')">👁️</button></div></div>
             <button type="button" class="btn dark" onclick="changeMyPassword()">Trocar minha senha</button>
             <button type="button" class="btn outline" style="margin-top:8px;" onclick="sendMyPasswordReset()">Esqueci a senha atual (receber e-mail)</button>
             ` : ''}
@@ -9379,7 +9473,7 @@ Cheddar | 3,00"></textarea>
               <label>Senha da Loja</label>
               <div class="password-wrapper">
                 <input type="password" id="editStorePass" value="" placeholder="Deixe vazio para manter a atual">
-                <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('editStorePass')">
+                <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('editStorePass')">
                   <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
                 </button>
               </div>
