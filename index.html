@@ -7911,9 +7911,9 @@ ${r1ImageSizesHtml()}
         <div class="panel">
           <h3>📋 Importação Rápida de Produtos por Lote</h3>
           <div class="spec-card">
-            <b>Como usar:</b> Selecione a categoria e cole sua lista no formato:<br>
-            <code>Nome do Item - Descrição detalhada do produto - Preço</code><br>
-            <i>Exemplo: X-Bacon Especial - Pão, hambúrguer 150g, bacon crocante, cheddar - 28.50</i>
+            <b>Como usar:</b> Cole a lista do seu cardápio, com a categoria em letras maiúsculas e um item por linha:<br>
+            <code>CARNE<br>Carne com queijo R$ 13,00<br>Carne com bacon R$ 16,00</code><br>
+            <i>Descrição é opcional. Também aceita: Nome do Item - Descrição - 28,50</i>
           </div>
           <div class="form">
             <div class="field">
@@ -7935,54 +7935,66 @@ ${r1ImageSizesHtml()}
     function processBatchImport() {
       const p = getTargetPartner();
       if (!p) return;
-      const cat = document.getElementById("batchCat").value;
+      const selectedCat = document.getElementById("batchCat").value || "GERAL";
       const text = document.getElementById("batchText").value.trim();
-
       if (!text) return toast("Cole a lista de itens para importar.");
 
-      const lines = text.split("\n");
-      let count = 0;
+      const priceAtEnd = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:\s*[,\.]\s*(\d{2}))?\s*(?:R\$)?\s*$/i;
+      const parsePrice = (raw) => {
+        const m = String(raw || "").trim().match(priceAtEnd);
+        if (!m) return 0;
+        const whole = m[1].replace(/\./g, "");
+        return parseFloat(whole + "." + (m[2] || "00")) || 0;
+      };
+      const isCategoryLine = (line) => {
+        const clean = line.replace(/:$/, "").trim();
+        return clean.length >= 2 && /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(clean) &&
+          clean === clean.toLocaleUpperCase("pt-BR") && !/\d/.test(clean) && !/R\$/i.test(clean);
+      };
 
-      if (!p.categories) p.categories = [];
-      let c = p.categories.find(x => x.name === cat);
-      if (!c) {
-        c = { name: cat || "GERAL", products: [] };
-        p.categories.push(c);
-      }
+      let currentCat = selectedCat;
+      const parsed = [];
+      text.split(/\r?\n/).forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (isCategoryLine(line)) { currentCat = line.replace(/:$/, "").trim(); return; }
 
-      lines.forEach(line => {
-        const parts = line.split("-").map(s => s.trim());
-        if (parts.length >= 2) {
-          const name = parts[0];
-          let desc = "";
-          let price = 0;
-
-          if (parts.length >= 3) {
-            desc = parts[1];
-            price = parseFloat(parts[2].replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
-          } else {
-            price = parseFloat(parts[1].replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
-          }
-
-          if (name && price > 0) {
-            c.products.push({
-              id: "p_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
-              name: name,
-              desc: desc,
-              price: price,
-              image: "",
-              isPromo: false,
-              paused: false
-            });
-            count++;
+        let name = "", desc = "", price = 0;
+        const oldParts = line.split(/\s+-\s+/).map(x => x.trim()).filter(Boolean);
+        if (oldParts.length >= 3 && parsePrice(oldParts[oldParts.length - 1]) > 0) {
+          name = oldParts[0];
+          desc = oldParts.slice(1, -1).join(" - ");
+          price = parsePrice(oldParts[oldParts.length - 1]);
+        } else {
+          const m = line.match(priceAtEnd);
+          if (m) {
+            price = parsePrice(m[0]);
+            name = line.slice(0, m.index).replace(/[\s\-–—:]+$/, "").trim();
           }
         }
+        if (name && price > 0) parsed.push({ category: currentCat, name, desc, price });
+      });
+
+      if (!parsed.length) {
+        return toast("Nenhum item importado. Confira a lista: categoria em MAIÚSCULAS e item com preço, ex.: Carne com queijo R$ 13,00");
+      }
+
+      if (!p.categories) p.categories = [];
+      parsed.forEach(item => {
+        let c = p.categories.find(x => String(x.name || "").toLocaleUpperCase("pt-BR") === item.category.toLocaleUpperCase("pt-BR"));
+        if (!c) { c = { name: item.category, products: [] }; p.categories.push(c); }
+        if (!Array.isArray(c.products)) c.products = [];
+        c.products.push({
+          id: "p_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+          name: item.name, desc: item.desc, price: item.price,
+          image: "", isPromo: false, paused: false
+        });
       });
 
       save();
       renderHome();
       storeTab("Produtos & Promoções");
-      toast(`🎉 ${count} produtos importados com sucesso!`);
+      toast(parsed.length === 1 ? "1 produto importado com sucesso!" : `${parsed.length} produtos importados com sucesso!`);
     }
 
     function renderProductManager(container, isCentral) {
