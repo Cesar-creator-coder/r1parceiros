@@ -1179,7 +1179,45 @@
 .r1-categories::-webkit-scrollbar{display:none}
 .r1-category{min-width:76px;border:1px solid var(--border);background:#fff;border-radius:14px;padding:9px 8px;text-align:center;font-size:12.5px;font-weight:800;color:var(--text);box-shadow:var(--shadow-card)}
 .r1-category span{display:flex;align-items:center;justify-content:center;height:30px;margin-bottom:3px}.r1-category span svg{width:27px;height:27px;stroke:var(--primary);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.access-choice{min-height:76px!important;font-size:12px!important;font-weight:900!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.access-choice svg{width:28px;height:28px;stroke:var(--primary);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.access-choice span{display:block}
+/* v60: Acesso ao Sistema com icones vetoriais profissionais */
+.access-icon{width:22px;height:22px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.access-choice .access-icon{width:32px;height:32px;stroke:var(--primary)}
+.login-submit,.login-signup .btn,.login-deliverer{display:flex;align-items:center;justify-content:center;gap:9px}
+.login-submit .access-icon,.login-signup .btn .access-icon{width:21px;height:21px}
+.login-link{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.login-link .access-icon{width:18px;height:18px}
+.login-deliverer .access-icon{width:24px;height:24px;stroke:var(--primary)}
+.toggle-password-btn{width:44px;height:44px;right:3px;border-radius:12px;cursor:pointer}
+.toggle-password-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toggle-password-btn .eye-slash{display:none}
+.toggle-password-btn.is-visible{color:var(--primary)}
+.toggle-password-btn.is-visible .eye-slash{display:block}
+.toggle-password-btn:focus-visible{outline:3px solid rgba(217,35,62,.35);outline-offset:1px}
+.password-wrapper input{padding-right:52px}
+@media(max-width:380px){.access-choice .access-icon{width:29px;height:29px}.login-submit,.login-signup .btn,.login-deliverer{gap:7px}}
+/* v59: Acesso ao Sistema limpo, sem duplicidades */
+.login-box{max-width:440px!important;padding:4px 2px 8px!important}
+.access-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 16px}
+.access-choice{min-height:82px!important;font-size:13px!important;font-weight:900!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--border)!important;background:#fff!important;color:var(--text)!important;border-radius:16px!important;transition:border-color .15s,background .15s,box-shadow .15s}
+.access-choice svg{width:30px;height:30px;stroke:var(--primary);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.access-choice span{display:block;line-height:1.2}
+.access-choice.active{border-color:var(--primary)!important;background:#fff1f3!important;color:var(--primary)!important;box-shadow:0 0 0 3px rgba(217,35,62,.12)}
+.access-choice:focus-visible,.login-link:focus-visible,.login-signup-btn:focus-visible{outline:3px solid rgba(217,35,62,.35);outline-offset:2px}
+.login-box .field{margin-bottom:12px}
+.login-box input,.login-box select{min-height:50px;font-size:15px}
+.login-submit{min-height:52px;font-size:15px!important}
+.login-help{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:12px;text-align:center}
+.login-link{background:transparent;border:0;color:var(--primary);font-size:13px;font-weight:800;text-decoration:underline;cursor:pointer;padding:8px 2px;min-height:40px}
+.login-link.muted{color:#666;font-weight:600}
+.login-separator{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:#888;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.login-separator::before,.login-separator::after{content:"";height:1px;background:var(--border);flex:1}
+.login-signup{background:#fff8f9;border:1px solid #f0c9cf;border-radius:16px;padding:14px;text-align:center}
+.login-signup b{display:block;color:var(--primary);font-size:15px;margin-bottom:3px}
+.login-signup small{display:block;color:#555;margin-bottom:10px}
+.login-signup .btn{min-height:46px}
+.login-deliverer{width:100%;margin-top:10px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-deliverer svg{width:22px;height:22px;stroke:var(--primary);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:380px){.access-choice{min-height:76px!important;font-size:12px!important}.login-help{flex-direction:column;gap:0}}
 .r1-category:active{transform:scale(.96);border-color:var(--primary);color:var(--primary)}
 
 /* R1 Home visual v3 */
@@ -2676,47 +2714,44 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </button>
       </div>
       <div class="login-box form">
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;">
-          <button type="button" class="btn outline access-choice" onclick="chooseAccessType('store')"><svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM5 10l2-5h10l2 5M8 14h8M7 20v-4M17 20v-4"/></svg><span>Entrar como Lojista</span></button>
-          <button type="button" class="btn outline access-choice" onclick="chooseAccessType('motoboy')"><svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M7 17l4-7h4l3 7M11 10H8M15 10l2-3h3"/></svg><span>Entrar como Motoboy</span></button>
+        <div class="access-choices" id="accessChoices" role="group" aria-label="Tipo de acesso">
+          <button type="button" class="btn outline access-choice active" data-access-type="store" aria-pressed="true" onclick="chooseAccessType('store')"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5V20h16v-9.5"/><path d="M3 10.5 5.2 4h13.6L21 10.5c0 1.7-1.3 3-3 3-1.2 0-2.3-.7-2.8-1.8-.5 1.1-1.6 1.8-2.9 1.8s-2.4-.7-2.9-1.8c-.5 1.1-1.6 1.8-2.8 1.8-1.7 0-3-1.3-3-3Z"/><path d="M9.5 20v-5h5v5"/></svg><span>Entrar como Lojista</span></button>
+          <button type="button" class="btn outline access-choice" data-access-type="motoboy" aria-pressed="false" onclick="chooseAccessType('motoboy')"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="17" r="3.2"/><circle cx="18.5" cy="17" r="3.2"/><path d="M5.5 17 9 10h4l2.2 4.2L18.5 17"/><path d="M8.5 10H6.2L4.8 7H2.5M13 10l2.4-4h3.1M10.8 13.8h4.4"/></svg><span>Entrar como Motoboy</span></button>
         </div>
-        <div style="background:#fff8f9;border:1px solid #f0c9cf;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px;">
-          <b style="display:block;color:var(--primary);">🚀 Quer vender pela R1?</b><small>Cadastre sua loja e receba pedidos online.</small><br><button type="button" class="btn red" style="width:auto;padding:7px 12px;margin-top:7px;font-size:12.5px;" onclick="closeModal('loginModal');openModal('partnerModal')">Quero ser parceiro</button>
-        </div>
-        <div style="text-align:center;margin:-3px 0 12px;"><button type="button" style="background:transparent;border:0;color:#666;text-decoration:underline;font-size:12.5px;cursor:pointer;" onclick="closeModal('loginModal');openModal('motoboyRegisterModal')">🏍️ Quero trabalhar como entregador</button></div>
-        <div class="field">
-          <label>Tipo de acesso</label>
+        <div class="field" id="loginTypeField" hidden>
+          <label for="loginType">Tipo de acesso</label>
           <select id="loginType" onchange="updateLoginHint()">
             <option value="store">Painel do Lojista</option>
             <option value="motoboy">Entregador / Motoboy R1</option>
           </select>
         </div>
         <div class="field">
-          <label>Usuário / Login Cadastrado</label>
-          <input id="loginUser" placeholder="admin, usuário da loja ou motoboy">
+          <label for="loginUser" id="loginUserLabel">Usuário ou e-mail da loja</label>
+          <input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="E-mail ou usuário cadastrado" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
         </div>
         <div class="field">
-          <label>Senha de Acesso</label>
+          <label for="loginPass">Senha</label>
           <div class="password-wrapper">
-            <input type="password" id="loginPass" placeholder="Sua senha">
-            <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('loginPass')">
-              <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            <input type="password" id="loginPass" autocomplete="current-password" placeholder="Sua senha" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
+            <button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('loginPass')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg>
             </button>
           </div>
         </div>
-        <button class="btn red" onclick="doLogin()">Entrar no Painel</button>
-        <p class="hint" id="loginHint">Informe suas credenciais autorizadas para gerenciar a plataforma ou o seu estabelecimento.</p>
-        
-        <div style="text-align:center;margin-top:14px;display:flex;flex-direction:column;gap:8px;">
-          <button type="button" style="background:transparent;border:0;color:var(--primary);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;" onclick="resetPasswordByEmail()">
-            ✉️ Esqueci minha senha (receber por e-mail)
-          </button>
-          <button type="button" style="background:transparent;border:0;color:var(--primary);font-size:12px;text-decoration:underline;cursor:pointer;" onclick="requestPasswordResetWhatsApp()">
-            🔑 Esqueceu a senha? Falar com o suporte no WhatsApp
-          </button>
-          <button type="button" style="background:transparent;border:0;color:#666;font-size:12px;text-decoration:underline;cursor:pointer;" onclick="closeModal('loginModal'); openModal('motoboyRegisterModal');">
-            🏍️ Cadastrar como Motoboy Parceiro R1
-          </button>
+        <button type="button" class="btn red login-submit" id="loginSubmitBtn" onclick="doLogin()"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="m15 8 4 4-4 4M19 12H9"/></svg><span>Entrar no Painel</span></button>
+        <p class="hint" id="loginHint" style="text-align:center;">Informe o e-mail e a senha da sua loja.</p>
+        <div class="login-help">
+          <button type="button" class="login-link" onclick="resetPasswordByEmail()"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></svg><span>Esqueci minha senha</span></button>
+          <button type="button" class="login-link muted" onclick="requestPasswordResetWhatsApp()"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M4 13v3a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2ZM20 13v3a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2Z"/><path d="M17 18v1a3 3 0 0 1-3 3h-3"/></svg><span>Precisa de ajuda? Suporte no WhatsApp</span></button>
+        </div>
+        <div id="loginSignupArea">
+          <div class="login-separator">Ainda não tem acesso?</div>
+          <div class="login-signup">
+            <b>Quer vender pela R1?</b>
+            <small>Cadastre sua loja e receba pedidos online.</small>
+            <button type="button" class="btn red" onclick="closeModal('loginModal');openModal('partnerModal')"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9.5M15 20V9.5"/><path d="M2.5 9.5 4.3 4h9.4l1.8 5.5c0 1.5-1.1 2.7-2.6 2.7-1 0-1.9-.6-2.4-1.5-.5.9-1.4 1.5-2.4 1.5S6.2 11.6 5.7 10.7c-.5.9-1.4 1.5-2.4 1.5-1.5 0-2.6-1.2-2.6-2.7Z"/><circle cx="18" cy="17" r="4"/><path d="M18 14.8v4.4M15.8 17h4.4"/></svg><span>Quero ser parceiro</span></button>
+          </div>
+          <button type="button" class="btn outline login-deliverer" onclick="closeModal('loginModal');openModal('motoboyRegisterModal')"><svg class="access-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="17" r="3.2"/><circle cx="18.5" cy="17" r="3.2"/><path d="M5.5 17 9 10h4l2.2 4.2L18.5 17"/><path d="M8.5 10H6.2L4.8 7H2.5M13 10l2.4-4h3.1M10.8 13.8h4.4"/></svg><span>Quero trabalhar como entregador</span></button>
         </div>
       </div>
     </div>
@@ -2784,7 +2819,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Crie uma senha (mínimo 6 caracteres)</label>
           <div class="password-wrapper">
             <input id="motoRegPassword" type="password" placeholder="Senha do app" autocomplete="new-password">
-            <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('motoRegPassword')">👁️</button>
+            <button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('motoRegPassword')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button>
           </div>
           <small class="hint">Use pelo menos 6 caracteres. Toque no olho para conferir o que digitou.</small>
         </div>
@@ -2911,7 +2946,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Crie uma senha (mínimo 6 caracteres)</label>
           <div class="password-wrapper">
             <input id="pPassword" type="password" placeholder="Senha do painel" autocomplete="new-password">
-            <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pPassword')">👁️</button>
+            <button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pPassword')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button>
           </div>
           <small class="hint">Use pelo menos 6 caracteres (letras, números ou símbolos). Toque no olho para conferir o que digitou.</small>
         </div>
@@ -3899,6 +3934,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     function escHtml(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
     function safeHttpsUrl(v){ try{ const u=new URL(String(v||"")); return u.protocol==="https:"?u.href:""; }catch(e){ return ""; } }
     function openModal(id) {
+      if (id === 'loginModal' && !window.__r1PreserveLoginType && typeof resetLoginAccess === 'function') resetLoginAccess();
       if (id === 'partnerModal' && typeof renderR1CitySelector === 'function') { try { renderR1CitySelector(); } catch(e) {} }
       const el = document.getElementById(id);
       if (el) el.classList.add("show");
@@ -3915,7 +3951,16 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     function togglePasswordVisibility(inputId) {
       const input = document.getElementById(inputId);
-      if (input) input.type = (input.type === "password") ? "text" : "password";
+      if (!input) return;
+      const showing = input.type === "password";
+      input.type = showing ? "text" : "password";
+      const btn = input.parentElement ? input.parentElement.querySelector(".toggle-password-btn") : null;
+      if (btn) {
+        btn.classList.toggle("is-visible", showing);
+        btn.setAttribute("aria-pressed", showing ? "true" : "false");
+        btn.setAttribute("aria-label", showing ? "Ocultar senha" : "Mostrar senha");
+        btn.title = showing ? "Ocultar senha" : "Mostrar senha";
+      }
     }
 
     function handleSecretLogoClick() {
@@ -3932,13 +3977,14 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           option.textContent = "Central R1 — Administrador";
           select.insertBefore(option, select.firstChild);
         }
-        document.querySelectorAll(".access-choice").forEach(btn => btn.style.display = "none");
-        if (select) { select.value = "central"; select.style.display = "block"; }
+        if (select) select.value = "central";
         updateLoginHint();
         if (adminSessionActive && adminMode === "central") {
           openAdminPanel();
         } else {
+          window.__r1PreserveLoginType = true;
           openModal("loginModal");
+          window.__r1PreserveLoginType = false;
           toast("Acesso Central R1");
         }
       }
@@ -3946,12 +3992,14 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     function openStoreLoginDirect(storeId) {
       document.getElementById("loginType").value = "store";
+      window.__r1PreserveLoginType = true;
       const partner = db.partners.find(p => p.id === storeId);
       if (partner) {
         document.getElementById("loginUser").value = partner.username || partner.id;
       }
       updateLoginHint();
       openModal("loginModal");
+      window.__r1PreserveLoginType = false;
     }
 
     function requestPasswordResetWhatsApp() {
@@ -6991,15 +7039,46 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("loginUser")?.focus();
     }
 
+    function resetLoginAccess(){
+      const select=document.getElementById("loginType");
+      if(select) select.value="store";
+      updateLoginHint();
+    }
+
     function updateLoginHint() {
-      const type = document.getElementById("loginType").value;
+      const select=document.getElementById("loginType");
+      const type = select ? select.value : "store";
       const hint = document.getElementById("loginHint");
-      if (type === "central") {
-        hint.innerHTML = "Acesso Central R1: informe o e-mail e a senha de administrador.";
+      const choices=document.getElementById("accessChoices");
+      const typeField=document.getElementById("loginTypeField");
+      const signup=document.getElementById("loginSignupArea");
+      const userLabel=document.getElementById("loginUserLabel");
+      const userInput=document.getElementById("loginUser");
+      const submit=document.getElementById("loginSubmitBtn");
+      const central = type === "central";
+      if(choices) choices.hidden = central;
+      if(typeField) typeField.hidden = !central;
+      if(signup) signup.hidden = central;
+      document.querySelectorAll(".access-choice").forEach(btn=>{
+        const active=btn.dataset.accessType===type;
+        btn.classList.toggle("active",active);
+        btn.setAttribute("aria-pressed",active?"true":"false");
+      });
+      if (central) {
+        if(hint) hint.textContent = "Informe o e-mail e a senha de administrador.";
+        if(userLabel) userLabel.textContent = "E-mail de administrador";
+        if(userInput) userInput.placeholder = "E-mail da Central R1";
+        if(submit) submit.textContent = "Entrar na Central R1";
       } else if (type === "store") {
-        hint.innerHTML = "Acesso Lojista: informe o e-mail e a senha da sua loja (a senha tem no mínimo 6 caracteres).";
+        if(hint) hint.textContent = "Informe o e-mail e a senha da sua loja.";
+        if(userLabel) userLabel.textContent = "Usuário ou e-mail da loja";
+        if(userInput) userInput.placeholder = "E-mail ou usuário cadastrado";
+        if(submit) submit.textContent = "Entrar no Painel";
       } else {
-        hint.innerHTML = "Acesso Motoboy R1: informe o e-mail e a senha do seu cadastro (mínimo 6 caracteres).";
+        if(hint) hint.textContent = "Informe o e-mail e a senha do seu cadastro de entregador.";
+        if(userLabel) userLabel.textContent = "Usuário ou e-mail do entregador";
+        if(userInput) userInput.placeholder = "E-mail ou usuário cadastrado";
+        if(submit) submit.textContent = "Entrar no Painel";
       }
     }
 
@@ -7056,8 +7135,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         }
         const partner = (db.partners || []).find(x => 
           (x.username && x.username.toLowerCase() === u.toLowerCase()) || 
-          (x.id && x.id.toString() === u) ||
-          (x.whatsapp && x.whatsapp.replace(/\D/g, "") === u.replace(/\D/g, ""))
+          (x.id && (x.id != null && x.id.toString() === u)) ||
+          (x.whatsapp && u.replace(/\D/g, "") && x.whatsapp.replace(/\D/g, "") === u.replace(/\D/g, ""))
         );
         if (V2.on) return toast("Use o e-mail e a senha do seu cadastro.");
         if (partner && !partner.authUid && partner.pass && partner.pass.toString() === p) {
@@ -7095,7 +7174,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         const moto = (db.motoboys || []).find(x => 
           (x.username && x.username.toLowerCase() === u.toLowerCase()) || 
           (x.phone && x.phone.includes(u)) || 
-          x.id.toString() === u
+          (x.id != null && x.id.toString() === u)
         );
         if (V2.on) return toast("Use o e-mail e a senha do seu cadastro.");
         if (moto && !moto.authUid && moto.pass && moto.pass.toString() === p) {
@@ -7239,7 +7318,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v58 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v60 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -7625,9 +7704,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <h3 style="margin-top:18px;">🔐 Minha senha</h3>
             <p class="hint">Você entra com o e-mail <b>${moto.email || ''}</b>. A nova senha precisa ter <b>no mínimo 6 caracteres</b>.</p>
             <div class="form">
-              <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
-              <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
-              <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew2')">👁️</button></div></div>
+              <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwCurrent')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
+              <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
+              <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew2')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
               <button type="button" class="btn dark" onclick="changeMyPassword()">Trocar minha senha</button>
               <button type="button" class="btn outline" style="margin-top:8px;" onclick="sendMyPasswordReset()">Esqueci a senha atual (receber e-mail)</button>
             </div>` : ''}
@@ -9898,9 +9977,9 @@ Cheddar | 3,00"></textarea>
             ${p.authUid ? `
             <h4>5. Acesso ao painel</h4>
             <p class="hint">Você entra com o e-mail <b>${p.email || ''}</b>. A nova senha precisa ter <b>no mínimo 6 caracteres</b>.</p>
-            <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwCurrent')">👁️</button></div></div>
-            <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew')">👁️</button></div></div>
-            <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew2')">👁️</button></div></div>
+            <div class="field"><label>Senha atual</label><div class="password-wrapper"><input type="password" id="pwCurrent" autocomplete="current-password"><button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwCurrent')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
+            <div class="field"><label>Nova senha</label><div class="password-wrapper"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
+            <div class="field"><label>Repita a nova senha</label><div class="password-wrapper"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('pwNew2')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
             <button type="button" class="btn dark" onclick="changeMyPassword()">Trocar minha senha</button>
             <button type="button" class="btn outline" style="margin-top:8px;" onclick="sendMyPasswordReset()">Esqueci a senha atual (receber e-mail)</button>
             ` : ''}
@@ -9914,7 +9993,7 @@ Cheddar | 3,00"></textarea>
               <label>Senha da Loja</label>
               <div class="password-wrapper">
                 <input type="password" id="editStorePass" value="" placeholder="Deixe vazio para manter a atual">
-                <button type="button" class="toggle-password-btn" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('editStorePass')">
+                <button type="button" class="toggle-password-btn" aria-pressed="false" aria-label="Mostrar senha" title="Mostrar senha" onclick="togglePasswordVisibility('editStorePass')">
                   <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
                 </button>
               </div>
@@ -10261,7 +10340,9 @@ Cheddar | 3,00"></textarea>
           const s = document.getElementById("loginType");
           if (s) s.value = "store";
           updateLoginHint();
+          window.__r1PreserveLoginType = true;
           openModal("loginModal");
+          window.__r1PreserveLoginType = false;
         }, 300);
       }
 
