@@ -12,6 +12,7 @@
   <link rel="manifest" href="./manifest-loja.json">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%23121417'/><circle cx='256' cy='256' r='210' fill='none' stroke='%23d9233e' stroke-width='16'/><path d='M120 200l25-80h222l25 80v200H120V200zm60 40c16.5 0 30-13.5 30-30s-13.5-30-30-30-30 13.5-30 30 13.5 30 30 30zm152 0c16.5 0 30-13.5 30-30s-13.5-30-30-30-30 13.5-30 30 13.5 30 30 30z' fill='%23d9233e'/><text x='50%25' y='460' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='56'>R1 LOJAS</text></svg>">
 
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
@@ -463,6 +464,19 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-howto-body{padding:0 12px 12px;font-size:13.5px;line-height:1.55;color:#3d4452}
 .r1-howto-body ol{margin:6px 0;padding-left:20px}
 .r1-howto-body code{display:block;background:#fff;border:1px solid #f0d7db;border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+</style>
+
+<style id="r1-v50-horario">
+/* v50: horario automatico estruturado, responsivo */
+.r1-sched{border:1.5px solid #dfe4eb;border-radius:14px;padding:12px;background:#fbfbfc;margin:10px 0}
+.r1-sched-auto{display:flex;gap:10px;align-items:flex-start;min-height:48px;font-weight:800;line-height:1.35;cursor:pointer}
+.r1-sched-auto input{width:24px;height:24px;flex:0 0 auto;accent-color:#d9233e;margin-top:2px}
+.r1-sched-rows{display:grid;gap:8px;margin-top:8px}
+.r1-sched-row{display:grid;grid-template-columns:minmax(92px,1.1fr) minmax(104px,1fr) minmax(86px,.8fr) minmax(86px,.8fr);gap:8px;align-items:center}
+.r1-sched-row b{font-size:14px;line-height:1.25}
+.r1-sched-row select,.r1-sched-row input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:9px;border:1.5px solid #d7dce3;border-radius:11px;background:#fff;color:#171a20;font-size:16px}
+.r1-sched-row label{font-size:12px;font-weight:700;color:#5b6270;display:grid;gap:3px}
+@media(max-width:560px){.r1-sched-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r1-sched-row b{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -962,7 +976,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <h3>📋 Pedidos em Tempo Real (${myOrders.length})</h3>
-              <span class="status ${p.open ? '' : 'closed'}">${p.open ? '● Aberto' : '● Fechado'}</span>
+              <span class="status ${r1LojaIsOpen(p) ? '' : 'closed'}">${p.temporarilyClosed ? '● Fechada temporariamente' : (r1LojaIsOpen(p) ? '● Aberto' : '● Fechado')}</span>
+              <button type="button" class="btn ${r1LojaIsOpen(p) ? 'red' : 'green'}" style="width:auto;min-height:44px;padding:10px 14px;" onclick="toggleMyStorePause()">${p.temporarilyClosed ? 'Reabrir minha loja' : (r1LojaIsOpen(p) ? 'Pausar minha loja' : 'Abrir fora do horário')}</button>
             </div>
             <p class="hint">Gerencie o preparo, despacho e acione os motoboys da Equipe R1.</p><details class="r1-howto"><summary>Como usar — pedidos ao vivo</summary><div class="r1-howto-body">Pedido chegou: confira os itens e o pagamento. <b>Chamar Motoboys R1</b> avisa o grupo para pegar a entrega. <b>Despachado</b> é quando saiu da loja e <b>Concluído</b> quando entregou. <b>Ocultar</b> só tira o pedido da sua tela.</div></details>
 
@@ -1306,8 +1321,10 @@ Carne com bacon R$ 16,00</code>
                 <input id="stInsta" value="${soc.instagram || ''}">
               </div>
               <div class="field">
-                <label>Horários de funcionamento (um por linha)</label>
+                ${r1ScheduleEditorHtml(p,"stSched")}
+                <label>Texto livre de horários e observações (opcional, fica guardado)</label>
                 <textarea id="stHours" rows="4" maxlength="400" placeholder="Segunda a sexta: 11:00 às 22:00&#10;Sábado: 11:00 às 16:00&#10;Domingo: fechado">${(p.hoursText || "").replace(/</g, "&lt;")}</textarea>
+                <small class="hint">O texto antigo não é apagado. Quem abre e fecha sozinho é o horário automático acima.</small>
               </div>
               <h4>5. Pagamento, cartões e bandeiras</h4>
               <p class="hint">Marque somente o que a loja aceita. O cliente vê cada forma e bandeira identificada, com ícone, em Informações. Se marcar cartão, marque também as bandeiras aceitas.</p>
@@ -1356,8 +1373,8 @@ Carne com bacon R$ 16,00</code>
               <div class="field">
                 <label>Status de Funcionamento</label>
                 <select id="stOpen">
-                  <option value="true" ${p.open ? 'selected' : ''}>Aberto para pedidos</option>
-                  <option value="false" ${!p.open ? 'selected' : ''}>Fechado temporariamente</option>
+                  <option value="true" ${!p.temporarilyClosed ? 'selected' : ''}>Funcionamento normal, segue o horário automático</option>
+                  <option value="false" ${p.temporarilyClosed ? 'selected' : ''}>Pausada temporariamente, não recebe pedido</option>
                 </select>
               </div>
               <div class="r1-save-bar"><button type="button" class="btn red" onclick="saveStoreSettings()">Salvar Alterações</button></div>
@@ -1710,8 +1727,221 @@ Carne com bacon R$ 16,00</code>
       toast("Capa salva com sucesso!");
     }
 
+
+    function r1StoreNormTxt(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+    function r1StoreHoursWeekFromText(p){
+      const days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
+      const keys=[["segunda","seg"],["terca","ter"],["quarta","qua"],["quinta","qui"],["sexta","sex"],["sabado","sab"],["domingo","dom"]];
+      const week=days.map(d=>({day:d,value:p&&p.open24h?"Aberto 24 horas":"Sem horário cadastrado"}));
+      if(p&&p.open24h) return week;
+      const lines=String((p&&p.hoursText)||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+      const dayIdx=w=>{ const x=r1StoreNormTxt(w).replace(/-feira/g,""); return keys.findIndex(k=>k.includes(x)); };
+      const clean=raw=>{ let v=String(raw||"").replace(/^[\s:;,\-–—]+/,"").trim();
+        if(/fechad/i.test(v)&&!/\d{1,2}:\d{2}/.test(v)) return "Fechado";
+        const t=v.match(/\d{1,2}:\d{2}/g);
+        if(t&&t.length>=2) return t[0]+" – "+t[1];
+        return v||"Sem horário cadastrado"; };
+      lines.forEach(line=>line.split(/;/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{
+        const norm=r1StoreNormTxt(seg);
+        if(/todos os dias|diariamente/.test(norm)){ const v=clean(seg.replace(/todos os dias|diariamente/i,"")); week.forEach(d=>d.value=v); return; }
+        if(/fim de semana|final de semana/.test(norm)){ const v=clean(seg.replace(/fim de semana|final de semana/i,"")); week[5].value=v; week[6].value=v; return; }
+        const dayRe="(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)(?:-feira)?";
+        const range=norm.match(new RegExp(dayRe+"\\s*(?:a|ate|-)\\s*"+dayRe));
+        if(range){ const a=dayIdx(range[1]),b=dayIdx(range[2]);
+          if(a>=0&&b>=0){ const rest=seg.slice(seg.toLowerCase().indexOf(range[2])+range[2].length).replace(/^-feira/i,""); const v=clean(rest);
+            for(let i=a;;i=(i+1)%7){ week[i].value=v; if(i===b) break; } return; } }
+        const single=norm.match(new RegExp("\\b"+dayRe+"\\b"));
+        if(single){ const a=dayIdx(single[1]);
+          if(a>=0){ const rest=seg.slice(seg.toLowerCase().indexOf(single[1])+single[1].length).replace(/^-feira/i,""); week[a].value=clean(rest); return; } }
+        if(/\d{1,2}:\d{2}|fechad/i.test(seg)&&week.every(d=>d.value==="Sem horário cadastrado")){ const v=clean(seg); week.forEach(d=>d.value=v); }
+      }));
+      return week;
+    }
+
+    /* ===== v50: HORÁRIO AUTOMÁTICO (America/Sao_Paulo) =====
+       openingHours: 7 dias, segunda a domingo:
+       [{closed:false, open:"11:00", close:"22:00"}, ...]
+       Fechar menor que abrir = vira a madrugada (18:00 às 02:00).
+       00:00 às 00:00 = dia inteiro. Pausa manda por cima de tudo.
+       Sem horário estruturado nem texto aproveitável: vale o manual antigo. */
+    const R1_DAY_NAMES=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
+    const R1_DAY_SHORT=["segunda","terça","quarta","quinta","sexta","sábado","domingo"];
+    function r1TimeToMin(t){ const m=String(t||"").match(/^(\d{1,2}):(\d{2})$/); if(!m) return null; const h=Number(m[1]),mi=Number(m[2]); if(h>23||mi>59) return null; return h*60+mi; }
+    function r1MinToTime(v){ return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0"); }
+    function r1NowSP(input){
+      const date=input instanceof Date?input:new Date();
+      try{
+        const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
+        const get=t=>(parts.find(x=>x.type===t)||{}).value;
+        const map={Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6};
+        return {date:date,day:map[get("weekday")],minutes:(Number(get("hour"))%24)*60+Number(get("minute")),seconds:Number(get("second"))||0};
+      }catch(e){ return {date:date,day:(date.getDay()+6)%7,minutes:date.getHours()*60+date.getMinutes(),seconds:date.getSeconds()}; }
+    }
+    function r1NormalizeSchedule(raw){
+      if(!Array.isArray(raw)||raw.length!==7) return null;
+      let any=false;
+      const out=raw.map(d=>{
+        if(!d||typeof d!=="object") return {closed:true,open:"11:00",close:"22:00"};
+        any=true;
+        const o=r1TimeToMin(d.open),c=r1TimeToMin(d.close);
+        return {closed:!!d.closed,open:o==null?"11:00":r1MinToTime(o),close:c==null?"22:00":r1MinToTime(c)};
+      });
+      return any?out:null;
+    }
+    function r1ScheduleFromHoursText(p){
+      if(!p||p.open24h) return null;
+      let week; try{ week=r1StoreHoursWeekFromText(p); }catch(e){ return null; }
+      let anyOpen=false;
+      const out=week.map(d=>{
+        const v=String(d&&d.value||"");
+        const times=v.match(/\d{1,2}:\d{2}/g)||[];
+        if(times.length>=2){ anyOpen=true; return {closed:false,open:r1MinToTime(r1TimeToMin(times[0])||0),close:r1MinToTime(r1TimeToMin(times[1])||0)}; }
+        return {closed:true,open:"11:00",close:"22:00"};
+      });
+      return anyOpen?out:null;
+    }
+    function r1EffectiveSchedule(p){
+      if(!p||p.scheduleAuto===false) return null;
+      return r1NormalizeSchedule(p.openingHours)||r1ScheduleFromHoursText(p);
+    }
+    function r1ScheduleIsOpenAt(schedule,now){
+      if(!schedule||!now||now.day==null) return false;
+      const today=schedule[now.day];
+      if(today&&!today.closed){
+        const o=r1TimeToMin(today.open),c=r1TimeToMin(today.close);
+        if(o!=null&&c!=null){
+          if(o===c) return true;
+          if(c>o&&now.minutes>=o&&now.minutes<c) return true;
+          if(c<o&&now.minutes>=o) return true;
+        }
+      }
+      const y=schedule[(now.day+6)%7];
+      if(y&&!y.closed){
+        const o=r1TimeToMin(y.open),c=r1TimeToMin(y.close);
+        if(o!=null&&c!=null&&c<o&&now.minutes<c) return true;
+      }
+      return false;
+    }
+    function r1LojaIsOpen(p,input){
+      if(!p||p.temporarilyClosed) return false;
+      if(p.open24h) return true;
+      const date=input instanceof Date?input:new Date();
+      if(Number(p.manualOpenUntil)>date.getTime()) return true;
+      const schedule=r1EffectiveSchedule(p);
+      if(schedule) return r1ScheduleIsOpenAt(schedule,r1NowSP(date));
+      return !!p.open;
+    }
+    function r1LojaNextOpeningText(p,input){
+      if(!p) return "";
+      if(p.temporarilyClosed) return "Fechada temporariamente";
+      if(r1LojaIsOpen(p,input)) return "";
+      const schedule=r1EffectiveSchedule(p);
+      if(!schedule) return "Fechado";
+      const now=r1NowSP(input instanceof Date?input:new Date());
+      for(let offset=0;offset<8;offset++){
+        const day=(now.day+offset)%7,entry=schedule[day];
+        if(!entry||entry.closed) continue;
+        const o=r1TimeToMin(entry.open); if(o==null) continue;
+        if(offset===0&&o<=now.minutes) continue;
+        const when=offset===0?"hoje":(offset===1?"amanhã":R1_DAY_SHORT[day]);
+        return "Abre "+when+" às "+r1MinToTime(o);
+      }
+      return "Fechado";
+    }
+    function r1StoreHoursWeek(p){
+      const days=R1_DAY_NAMES;
+      if(p&&p.open24h) return days.map(d=>({day:d,value:"Aberto 24 horas"}));
+      const schedule=r1EffectiveSchedule(p);
+      if(!schedule) return r1StoreHoursWeekFromText(p);
+      const week=schedule.map((d,i)=>({day:days[i],value:d.closed?"Fechado":(d.open==="00:00"&&d.close==="00:00"?"Aberto 24 horas":d.open+" – "+d.close)}));
+      /* texto livre antigo continua guardado e aparece como observacao */
+      try{ const old=r1StoreHoursWeekFromText(p); if(old&&old.notes&&old.notes.length) week.notes=old.notes; }catch(e){}
+      return week;
+    }
+    function r1PauseStore(p){ if(!p) return; p.temporarilyClosed=true; delete p.manualOpenUntil; }
+    function r1OpenStoreNow(p){
+      if(!p) return;
+      p.temporarilyClosed=false;
+      const schedule=r1EffectiveSchedule(p);
+      if(p.open24h||!schedule){ if(!schedule) p.open=true; delete p.manualOpenUntil; return; }
+      if(r1ScheduleIsOpenAt(schedule,r1NowSP())){ delete p.manualOpenUntil; return; }
+      /* Abrir fora do horario: vale ate abrir pelo horario, ou ate meia-noite. */
+      const now=r1NowSP(),today=schedule[now.day];
+      let diff=1440-now.minutes;
+      if(today&&!today.closed){ const o=r1TimeToMin(today.open); if(o!=null&&o>now.minutes) diff=o-now.minutes; }
+      p.manualOpenUntil=Date.now()+Math.max(1,diff)*60000;
+    }
+    function r1ScheduleEditorHtml(p,prefix){
+      const parsed=r1NormalizeSchedule(p&&p.openingHours)||r1ScheduleFromHoursText(p);
+      const auto=!!parsed&&(p.scheduleAuto!==false);
+      const schedule=parsed||R1_DAY_NAMES.map((d,i)=>({closed:i===6,open:"11:00",close:"22:00"}));
+      const rows=schedule.map((d,i)=>`
+        <div class="r1-sched-row">
+          <b>${R1_DAY_NAMES[i]}</b>
+          <label>Funcionamento<select id="${prefix}Day${i}State" aria-label="${R1_DAY_NAMES[i]} aberta ou fechada"><option value="open" ${d.closed?"":"selected"}>Aberta</option><option value="closed" ${d.closed?"selected":""}>Fechada</option></select></label>
+          <label>Abre às<input type="time" id="${prefix}Day${i}Open" value="${d.open}" aria-label="${R1_DAY_NAMES[i]} abre às"></label>
+          <label>Fecha às<input type="time" id="${prefix}Day${i}Close" value="${d.close}" aria-label="${R1_DAY_NAMES[i]} fecha às"></label>
+        </div>`).join("");
+      return `<div class="r1-sched">
+        <label class="r1-sched-auto"><input type="checkbox" id="${prefix}Auto" ${auto?"checked":""}> Abrir e fechar automaticamente pelo horário abaixo</label>
+        <p class="hint" style="margin:4px 0 0;">Horário de Brasília (America/Sao_Paulo). Chegou a hora de abrir, a loja abre sozinha; chegou a hora de fechar, fecha sozinha e para de receber pedido. Pausar minha loja manda por cima. Fecha menor que abre vira a madrugada, por exemplo abre 18:00 e fecha 02:00. Dia inteiro: abre 00:00 e fecha 00:00.</p>
+        <div class="r1-sched-rows">${rows}</div>
+      </div>`;
+    }
+    function r1ReadScheduleEditor(prefix){
+      const autoEl=document.getElementById(prefix+"Auto");
+      if(!autoEl) return null;
+      const schedule=[];
+      for(let i=0;i<7;i++){
+        const state=document.getElementById(prefix+"Day"+i+"State");
+        const openEl=document.getElementById(prefix+"Day"+i+"Open");
+        const closeEl=document.getElementById(prefix+"Day"+i+"Close");
+        const closed=!state||state.value==="closed";
+        const open=openEl?openEl.value:"",close=closeEl?closeEl.value:"";
+        if(!closed){
+          if(r1TimeToMin(open)==null||r1TimeToMin(close)==null) return {error:"Confira o horário de "+R1_DAY_NAMES[i]+": ponha hora de abrir e de fechar, ou marque Fechada."};
+          if(open===close&&open!=="00:00") return {error:"Em "+R1_DAY_NAMES[i]+", abrir e fechar na mesma hora não vale. Para dia inteiro use 00:00 e 00:00, ou marque Fechada."};
+        }
+        schedule.push({closed:closed,open:r1TimeToMin(open)==null?"11:00":open,close:r1TimeToMin(close)==null?"22:00":close});
+      }
+      return {auto:!!autoEl.checked,schedule:schedule};
+    }
+    function r1ApplyScheduleData(p,data){
+      if(!p||!data) return;
+      p.openingHours=data.schedule;
+      p.scheduleAuto=!!data.auto;
+      if(data.auto) delete p.manualOpenUntil;
+    }
+    /* Vira o horario com a tela aberta: confere a cada 30s, sem recarregar.
+       Nao mexe enquanto a pessoa digita ou esta num formulario aberto. */
+    let r1ScheduleSignature="";
+    function r1ScheduleWatch(){
+      try{
+        if(typeof db==="undefined"||!db||!Array.isArray(db.partners)) return;
+        const sig=db.partners.map(p=>String(p.id)+":"+(r1LojaIsOpen(p)?1:0)+":"+r1LojaNextOpeningText(p)).join("|");
+        if(!r1ScheduleSignature){ r1ScheduleSignature=sig; return; }
+        if(sig===r1ScheduleSignature) return;
+        r1ScheduleSignature=sig;
+        const ae=document.activeElement;
+        if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName||"")) return;
+        if(document.querySelector(".modal.show")) return;
+        if(typeof currentTab!=="undefined"&&currentTab==="pedidos"&&typeof renderCurrentTab==="function") renderCurrentTab();
+      }catch(e){}
+    }
+    if(typeof window!=="undefined"&&!window.__r1ScheduleTimer){ window.__r1ScheduleTimer=setInterval(r1ScheduleWatch,30000); }
+
+    function toggleMyStorePause(){
+      const p=loggedPartner; if(!p) return toast("Loja não encontrada.");
+      let msg;
+      if(p.temporarilyClosed){ p.temporarilyClosed=false; msg=r1LojaIsOpen(p)?"Loja reaberta. Voltou ao horário normal.":"Pausa retirada. A loja abre sozinha no horário: "+r1LojaNextOpeningText(p)+"."; }
+      else if(r1LojaIsOpen(p)){ r1PauseStore(p); msg="Loja pausada. Para o cliente aparece: Fechada temporariamente."; }
+      else { r1OpenStoreNow(p); msg="Loja aberta agora, fora do horário, até o próximo horário normal ou meia-noite."; }
+      saveDb(); renderCurrentTab(); toast(msg);
+    }
     function saveStoreSettings() {
       const p = loggedPartner;
+      const _stSched=r1ReadScheduleEditor("stSched");
+      if(_stSched&&_stSched.error) return toast(_stSched.error);
       p.name = document.getElementById("stName").value.trim();
       p.document = document.getElementById("stDoc").value.trim();
       p.username = (document.getElementById("stUser").value.trim() || p.username || "").toLowerCase();
@@ -1722,7 +1952,10 @@ Carne com bacon R$ 16,00</code>
       p.time = document.getElementById("stTime").value.trim();
       p.minOrder = Math.max(0, Number(document.getElementById("stMin").value) || 0);
       p.pixKey = document.getElementById("stPix").value.trim();
-      p.open = document.getElementById("stOpen").value === "true";
+      const _stOpenVal=document.getElementById("stOpen").value === "true";
+      r1ApplyScheduleData(p,_stSched);
+      if(_stOpenVal){ p.temporarilyClosed=false; if(!r1EffectiveSchedule(p)&&!p.open24h) p.open=true; }
+      else { r1PauseStore(p); }
       const _sl=document.getElementById("stLogo"), _sb2=document.getElementById("stBanner"); if(_sl) p.logo=_sl.value.trim(); if(_sb2) p.banner=_sb2.value.trim();
       p.hoursText = (document.getElementById("stHours")?.value || "").trim().slice(0, 400);
       if (document.querySelector(".st-pay-check")) { p.acceptedPayments = []; document.querySelectorAll(".st-pay-check:checked").forEach(cb => p.acceptedPayments.push(cb.value)); }
