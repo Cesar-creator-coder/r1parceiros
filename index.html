@@ -2185,15 +2185,45 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-sched-row label{font-size:12px;font-weight:700;color:#5b6270;display:grid;gap:3px}
 @media(max-width:560px){.r1-sched-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r1-sched-row b{grid-column:1/-1}}
 </style>
-<style id="r1-v51-taxa">
-/* v51: cartao da loja organizado, taxa de entrega rotulada */
-.store-card.opa .store-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.store-card.opa .store-meta .r1-meta-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;box-sizing:border-box;background:#f4f5f7;border:1px solid #e6e8ec;color:#3d4452;border-radius:999px;padding:5px 9px;font-size:12.5px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
-.store-card.opa .store-meta .r1-meta-chip b{color:#171a20;font-weight:900;white-space:nowrap}
-.store-card.opa .store-meta .r1-meta-chip svg{width:14px;height:14px;flex:0 0 auto;stroke:#d9233e;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.store-card.opa .store-meta .r1-meta-fee{background:#fff1f3;border-color:#f3c3cb}
-.store-card.opa .store-meta .r1-meta-fee b{color:#b3122c}
-@media(max-width:380px){.store-card.opa .store-meta .r1-meta-chip{font-size:12px;padding:5px 8px}}
+
+<style id="r1-v54-categorias">
+.r1-cat-extra-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.r1-cat-extra{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
+.r1-cat-extra input{width:20px;height:20px;flex:0 0 auto}
+@media (max-width:480px){.r1-cat-extra-grid{grid-template-columns:1fr 1fr}.r1-cat-extra{font-size:12.5px;padding:8px}}
+</style>
+<style id="r1-v53-cartao-compacto">
+/* v53: cartao compacto da vitrine + topo da loja, sem espaco morto */
+.store-card.opa{align-items:center;gap:12px;padding:10px 12px;min-height:96px}
+.store-card.opa .opa-img{width:84px;height:84px;flex:0 0 84px;border-radius:14px}
+.store-card.opa h3{font-size:16.5px;line-height:1.25;margin:0 0 2px}
+.r1-card-sub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;color:#6b7280;font-size:13px;line-height:1.35;font-weight:600}
+.r1-card-sub .r1-rating{color:#374151;font-weight:800}
+.r1-card-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:4px;color:#6b7280;font-size:13.5px;line-height:1.35;font-weight:600}
+.r1-card-line .r1-moto,.r1-top-col .r1-moto{width:20px;height:20px;flex:0 0 auto;stroke:#6b7280;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.r1-card-line .r1-moto.r1-moto-promo,.r1-top-col .r1-moto.r1-moto-promo{stroke:#159947}
+.r1-top-col .r1-moto{width:18px;height:18px;margin-right:4px}
+.r1-fee-free,.r1-fee-promo{color:#159947;font-weight:900}
+.r1-fee-val{color:#171a20;font-weight:800}
+.r1-fee-old{color:#9ca3af;font-weight:600}
+.store-card.opa .r1-promo-seals{margin-top:6px}
+.store-card.opa .opa-promo{margin-top:4px;font-size:13px}
+.store-card.opa.r1-closed{min-height:84px}
+.store-card.opa.r1-closed .opa-img{width:72px;height:72px;flex-basis:72px}
+@media(max-width:560px){.store-card.opa .opa-img{width:76px;height:76px;flex-basis:76px}.store-card.opa{padding:10px;gap:11px}}
+@media(max-width:360px){.store-card.opa .opa-img{width:68px;height:68px;flex-basis:68px}.r1-card-sub,.r1-card-line{font-size:12.5px}}
+/* topo da loja */
+.r1-top-toggle{display:grid;grid-template-columns:1fr 1fr;background:#f1f2f4;border-radius:999px;padding:4px;margin:14px 0 0}
+.r1-top-toggle button{border:0;background:transparent;border-radius:999px;min-height:44px;font-size:15px;font-weight:800;color:#8a8f98;cursor:pointer}
+.r1-top-toggle button.on{background:#fff;color:#171a20;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.r1-top-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 4px}
+.r1-top-col{min-width:0}
+.r1-top-col+.r1-top-col{border-left:1px solid #eceef1;padding-left:12px}
+.r1-top-col small{display:block;color:#8a8f98;font-size:12.5px;font-weight:700;line-height:1.3}
+.r1-top-col b{display:block;color:#171a20;font-size:15.5px;font-weight:900;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.r1-top-col b .r1-fee-old{font-size:13px}
+.r1-top-closed{margin:12px 0 0;color:#c40000;font-weight:900;font-size:15px}
+@media(max-width:380px){.r1-top-col b{font-size:14px}.r1-top-col+.r1-top-col{padding-left:8px}}
 </style>
 </head>
 <body>
@@ -2291,21 +2321,28 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     <div class="r1-categories" aria-label="Categorias">
       <button class="r1-category" type="button" onclick="setR1Category('')"><span data-cat-icon="todos"></span>Todos</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Alimentação')"><span data-cat-icon="alimentacao"></span>Alimentação</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Mercado')"><span data-cat-icon="mercado"></span>Mercado</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Serviços')"><span data-cat-icon="servicos"></span>Serviços</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Lanches')"><span data-cat-icon="alimentacao"></span>Lanches</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Restaurante')"><span data-cat-icon="alimentacao"></span>Restaurante</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Marmitaria')"><span data-cat-icon="alimentacao"></span>Marmitaria</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Salgados')"><span data-cat-icon="alimentacao"></span>Salgados</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Pastéis')"><span data-cat-icon="alimentacao"></span>Pastéis</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Pizza')"><span data-cat-icon="pizza"></span>Pizza</button>
       <button class="r1-category" type="button" onclick="setR1Category('Sorveteria')"><span data-cat-icon="sorvete"></span>Sorveteria</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Açaí')"><span data-cat-icon="acai"></span>Açaí</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Pizzaria')"><span data-cat-icon="pizza"></span>Pizzaria</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Clínica')"><span data-cat-icon="clinica"></span>Clínicas</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Laboratório')"><span data-cat-icon="laboratorio"></span>Laboratórios</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Açaíteria')"><span data-cat-icon="acai"></span>Açaíteria</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Doces e Bolos')"><span data-cat-icon="alimentacao"></span>Doces e Bolos</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Mercado')"><span data-cat-icon="mercado"></span>Mercado</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Farmácia')"><span data-cat-icon="clinica"></span>Farmácia</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Pet Shop')"><span data-cat-icon="servicos"></span>Pet Shop</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Bebidas')"><span data-cat-icon="adega"></span>Bebidas</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Loja')"><span data-cat-icon="conveniencia"></span>Loja</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Serviços')"><span data-cat-icon="servicos"></span>Serviços</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Motoboy/Entregas')"><span data-cat-icon="entrega"></span>Motoboy</button>
       <button class="r1-category" type="button" onclick="setR1Category('Advocacia')"><span data-cat-icon="advocacia"></span>Advocacia</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Clínica Médica')"><span data-cat-icon="clinica"></span>Clínicas</button>
+      <button class="r1-category" type="button" onclick="setR1Category('Laboratório')"><span data-cat-icon="laboratorio"></span>Laboratórios</button>
       <button class="r1-category" type="button" onclick="setR1Category('Conveniência')"><span data-cat-icon="conveniencia"></span>Conveniência</button>
       <button class="r1-category" type="button" onclick="setR1Category('Gás e Água')"><span data-cat-icon="gas"></span>Gás e Água</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Adega')"><span data-cat-icon="adega"></span>Adegas</button>
       <button class="r1-category" type="button" onclick="setR1Category('24 Horas')"><span data-cat-icon="24h"></span>24 Horas</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Mototáxi')"><span data-cat-icon="moto"></span>Mototáxi</button>
-      <button class="r1-category" type="button" onclick="setR1Category('Motoboy')"><span data-cat-icon="entrega"></span>Motoboy</button>
     </div>
 
     <section class="section" id="promoSection">
@@ -2910,36 +2947,43 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Tipo do seu negócio</label>
           <select id="pCategory" onchange="toggleCustomPartnerCategory()">
             <optgroup label="🍽️ Cardápio (comida e bebida pronta)">
-              <option value="Alimentação" data-type="cardapio" data-kind="restaurante">Restaurante e marmitaria</option>
-              <option value="Alimentação" data-type="cardapio" data-kind="lanchonete">Lanchonete e hamburgueria</option>
-              <option value="Alimentação" data-type="cardapio" data-kind="pizzaria">Pizzaria</option>
-              <option value="Sorveteria" data-type="cardapio" data-kind="acai">Açaí e sorveteria</option>
-              <option value="Alimentação" data-type="cardapio" data-kind="padaria">Padaria e confeitaria</option>
-              <option value="Alimentação" data-type="cardapio" data-kind="doceria">Doceria</option>
+              <option value="Restaurante" data-type="cardapio" data-kind="restaurante">Restaurante</option>
+              <option value="Marmitaria" data-type="cardapio" data-kind="marmitaria">Marmitaria</option>
+              <option value="Lanches" data-type="cardapio" data-kind="lanchonete">Lanches / lanchonete</option>
+              <option value="Salgados" data-type="cardapio" data-kind="salgados">Salgados</option>
+              <option value="Pastéis" data-type="cardapio" data-kind="pasteis">Pastéis</option>
+              <option value="Pizza" data-type="cardapio" data-kind="pizzaria">Pizza / pizzaria</option>
+              <option value="Sorveteria" data-type="cardapio" data-kind="sorveteria">Sorveteria</option>
+              <option value="Açaíteria" data-type="cardapio" data-kind="acai">Açaíteria</option>
+              <option value="Padaria" data-type="cardapio" data-kind="padaria">Padaria</option>
+              <option value="Café" data-type="cardapio" data-kind="cafe">Café</option>
+              <option value="Doces e Bolos" data-type="cardapio" data-kind="doceria">Doces e Bolos</option>
             </optgroup>
             <optgroup label="📦 Catálogo (produtos e lojas)">
               <option value="Mercado" data-type="catalogo" data-kind="mercado">Mercado</option>
-              <option value="Adega" data-type="catalogo" data-kind="adega">Adega e bebidas</option>
+              <option value="Bebidas" data-type="catalogo" data-kind="adega">Bebidas / adega</option>
               <option value="Gás e Água" data-type="catalogo" data-kind="gas">Gás e água</option>
               <option value="Farmácia" data-type="catalogo" data-kind="farmacia">Farmácia</option>
               <option value="Pet Shop" data-type="catalogo" data-kind="petshop">Pet Shop</option>
               <option value="Perfumaria" data-type="catalogo" data-kind="perfumaria">Perfumaria</option>
               <option value="Loja" data-type="catalogo" data-kind="loja">Loja (roupas, acessórios e outros)</option>
-              <option value="Loja de Conveniência" data-type="catalogo" data-kind="conveniencia">Loja de conveniência</option>
+              <option value="Conveniência" data-type="catalogo" data-kind="conveniencia">Conveniência</option>
             </optgroup>
             <optgroup label="👤 Perfil (só divulgação)">
               <option value="Serviços" data-type="perfil" data-kind="servicos">Serviços</option>
               <option value="Clínica Médica" data-type="perfil" data-kind="clinica">Clínica médica</option>
               <option value="Clínica Odontológica" data-type="perfil" data-kind="odonto">Clínica odontológica</option>
               <option value="Laboratório" data-type="perfil" data-kind="laboratorio">Laboratório</option>
-              <option value="Escritório de Advocacia" data-type="perfil" data-kind="advocacia">Escritório de advocacia</option>
+              <option value="Advocacia" data-type="perfil" data-kind="advocacia">Advocacia</option>
+              <option value="Motoboy/Entregas" data-type="perfil" data-kind="motoboy">Motoboy / Entregas</option>
             </optgroup>
             <optgroup label="Outro">
               <option value="Outro" data-type="perfil" data-kind="outro">Outra categoria (digitar)</option>
             </optgroup>
           </select>
           <input id="pCustomCategory" style="display:none;margin-top:8px;" placeholder="Digite sua categoria (ex.: Pintor, Fotógrafa, Manicure)" />
-          <small class="hint">Escolha o tipo que mais combina com você. O app monta sozinho as telas certas (cardápio, catálogo ou perfil). Se não achar, use “Outra categoria”.</small>
+          <small class="hint">Essa é a categoria principal, a que o cliente vê. O app monta sozinho as telas certas (cardápio, catálogo ou perfil). Se não achar, use “Outra categoria”.</small>
+          <div id="pExtraCategories"></div>
         </div>
         <div class="field">
           <label>Como você quer aparecer na R1?</label>
@@ -3575,7 +3619,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (openOnly) stores = stores.filter(p => r1StoreIsOpen(p));
       const prods = [], storeHits = [];
       stores.forEach(p => {
-        const sName = aiNorm(p.name + " " + (p.category || "") + " " + (p.kind || ""));
+        const sName = aiNorm(p.name + " " + r1StoreCategoryList(p).join(" ") + " " + (p.kind || ""));
         let sScore = words.filter(w => sName.includes(w)).length;
         if (foodWords && p.profileType === "cardapio") sScore += 1;
         if (openOnly && !words.length && !foodWords) sScore += 1;
@@ -3600,7 +3644,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         lines.push("- " + x.name + " | loja " + x.store + " | " + from + " | " + (x.open ? "loja aberta" : "loja fechada"));
       });
       const storeList = (res.storeHits.length ? res.storeHits : res.stores.slice(0, 6)).slice(0, 6).map(p =>
-        "- " + p.name + " (" + (p.category || "loja") + ") | " + (r1StoreIsOpen(p) ? "aberta" : "fechada") + (p.minOrder ? " | pedido mínimo " + fmt(p.minOrder) : "") + (p.deliveryFee != null ? " | entrega " + fmt(p.deliveryFee) : ""));
+        "- " + p.name + " (" + (r1MainCategory(p) || "loja") + ") | " + (r1StoreIsOpen(p) ? "aberta" : "fechada") + (p.minOrder ? " | pedido mínimo " + fmt(p.minOrder) : "") + (p.deliveryFee != null ? " | entrega " + fmt(p.deliveryFee) : ""));
       const note = res.noneOpen ? "AVISO: no momento NENHUMA loja está aberta. Diga isso ao cliente e sugira voltar no horário de funcionamento.\n\n" : (res.openOnly ? "O cliente quer saber o que está ABERTO agora; use apenas lojas abertas.\n\n" : "");
       return "Você é o assistente da R1 Shop Delivery, um app de pedidos de Assis/SP. Responda em português do Brasil, com no máximo 3 frases curtas e simpáticas. Use SOMENTE as informações abaixo. Se a informação não estiver abaixo, diga que não encontrou e sugira usar a busca do app ou falar com a loja pelo WhatsApp. Nunca peça dados pessoais.\n\n" + note +
         "PRODUTOS ENCONTRADOS:\n" + (lines.length ? lines.join("\n") : "(nenhum produto encontrado)") + "\n\nLOJAS:\n" + (storeList.length ? storeList.join("\n") : "(nenhuma loja encontrada)") +
@@ -4618,10 +4662,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         })
         .filter(p => {
           if (!q) return true;
-          const kindWords = { pizzaria: "pizzaria pizza", acai: "acai açaí sorveteria", lanchonete: "lanchonete lanche hamburgueria hamburguer", restaurante: "restaurante marmitaria marmita almoço", padaria: "padaria confeitaria pão", doceria: "doceria doces bolo", adega: "adega bebidas cerveja vinho", gas: "gás gas água agua", mercado: "mercado mercadinho", farmacia: "farmácia farmacia", petshop: "pet shop pet ração" };
-          const matchStore = (p.name + " " + p.category + " " + p.address + " " + (kindWords[p.kind] || p.kind || "")).toLowerCase().includes(q);
-          const matchProduct = p.categories && p.categories.some(c => 
-            c.products && c.products.some(prod => (prod.name + " " + (prod.desc || "")).toLowerCase().includes(q))
+          const qn = r1CatNorm(q);
+          /* Busca por tipo (lanches, restaurante, sorveteria...): so aquele tipo,
+             pela categoria principal ou extra. Sinonimo sem acento/plural acerta. */
+          if (r1CategoryQueryCanonical(qn) || qn === "alimentacao" || qn === "24 horas") return r1StoreMatchesCategory(p, qn);
+          const matchStore = r1CatNorm(p.name + " " + r1StoreCategoryList(p).join(" ") + " " + (p.address || "")).includes(qn);
+          const matchProduct = p.categories && p.categories.some(c =>
+            c.products && c.products.some(prod => r1CatNorm(prod.name + " " + (prod.desc || "")).includes(qn))
           );
           return matchStore || matchProduct;
         });
@@ -4638,8 +4685,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <div class="opa-img ${r1StoreLogo(p) ? 'logo-mode' : 'no-logo'}">${r1OpaImg(p)}</div>
           <div class="opa-body">
             <h3>${escHtml(p.name)}</h3>
-            <div class="r1-store-cat">${escHtml(p.category || "Loja")}</div>
-            <div>${r1StarsHtml(p)}</div>
+            <div class="r1-card-sub"><span>${escHtml(r1MainCategory(p))}</span><span aria-hidden="true">·</span>${r1RatingCompactHtml(p)}</div>
             <div class="r1-closed-label">${escHtml(r1NextOpeningText(p))}</div>
             ${r1PromoSealHtml(p)}
           </div>
@@ -4653,17 +4699,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
           <div class="opa-body">
             <h3>${escHtml(p.name)}</h3>
-            <div class="r1-store-cat">${escHtml(p.category || "Loja")}</div>
-            <div>${r1StarsHtml(p)}</div>
-            <div class="address">${escHtml(p.address || "")}</div>
-            <span class="status">${p.open24h ? 'Aberto 24 horas' : 'Aberto'}</span>
+            <div class="r1-card-sub"><span>${escHtml(r1MainCategory(p))}</span><span aria-hidden="true">·</span><span>Mín. ${money(p.minOrder || 0)}</span><span aria-hidden="true">·</span>${r1RatingCompactHtml(p)}${p.open24h?' <span aria-hidden="true">·</span> <span>Aberto 24 horas</span>':''}</div>
+            ${r1StoreCardLineHtml(p)}
             ${r1PromoSealHtml(p)}
             ${bp ? `<div class="opa-promo">${escHtml(bp.name)} ${bp.off ? `<s>${money(bp.oldPrice)}</s> ` : ''}<b>${money(bp.price)}</b></div>` : ''}
-            <div class="store-meta">
-              <span class="r1-meta-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tempo <b>${escHtml(p.time || "a confirmar")}</b></span>
-              <span class="r1-meta-chip">Pedido mínimo <b>${money(p.minOrder || 0)}</b></span>
-              <span class="r1-meta-chip r1-meta-fee">Taxa de entrega <b>${escHtml(r1StoreDeliveryFeeValue(p))}</b></span>
-            </div>
           </div>
         </article>`;
       }).join("") || '<div class="panel">Nenhum resultado encontrado para a busca.</div>';
@@ -4716,7 +4755,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       section.classList.remove('hidden');
       const expanded=!!window.r1ShowAllServices;
       const list=expanded?all:all.slice(0,6);
-      box.innerHTML=list.map(p=>{const isOpen=!!r1StoreIsOpen(p); if(!isOpen) return `<article class="promo service-card r1-closed-service" aria-label="${escHtml(p.name)} fechada"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">${escHtml(r1NextOpeningText(p))}</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}</div>${r1PromoSealHtml(p)}<button class="btn service-whatsapp" type="button" disabled>${escHtml(r1NextOpeningText(p))}</button></article>`; return `<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(p.category||'Serviço')}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`;}).join('');
+      box.innerHTML=list.map(p=>{const isOpen=!!r1StoreIsOpen(p); if(!isOpen) return `<article class="promo service-card r1-closed-service" aria-label="${escHtml(p.name)} fechada"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">${escHtml(r1NextOpeningText(p))}</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(r1MainCategory(p))}</div>${r1PromoSealHtml(p)}<button class="btn service-whatsapp" type="button" disabled>${escHtml(r1NextOpeningText(p))}</button></article>`; return `<article class="promo service-card" onclick="openProfileDirectory(${p.id})"><div class="promo-img">${renderMedia(r1StoreLogo(p), p.name)}</div><span class="tag">DIVULGAÇÃO</span><h3>${escHtml(p.name)}</h3><div class="service-meta">${escHtml(r1MainCategory(p))}${p.address?' · '+escHtml(p.address):''}</div><button class="btn green service-whatsapp" type="button"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/><path d="M8.5 8.5c.3-.5.6-.5.9-.1l1 1.2c.2.2.2.5 0 .8l-.5.5c.7 1.2 1.5 1.9 2.8 2.5l.5-.5c.3-.2.6-.2.8 0l1.2 1c.4.3.3.7-.1.9-.5.3-1.1.4-1.7.2-2.4-.7-4.2-2.5-5.4-4.6-.4-.7-.4-1.3.5-1.9z"/></svg>WhatsApp</button></article>`;}).join('');
       const button=document.getElementById('serviceSeeAllBtn');
       if(button){button.hidden=all.length<=6;button.innerHTML=expanded?'Mostrar menos <span aria-hidden="true">⌃</span>':'Ver todos <span aria-hidden="true">›</span>'; }
     }
@@ -5070,6 +5109,112 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if(today&&!today.closed){ const o=r1TimeToMin(today.open); if(o!=null&&o>now.minutes) diff=o-now.minutes; }
       p.manualOpenUntil=Date.now()+Math.max(1,diff)*60000;
     }
+
+    /* ===== v54: categorias padronizadas da loja =====
+       Principal aparece no cartao/topo (uma so). Extras ficam escondidas,
+       so para busca/filtro. Dados antigos nao sao apagados: category/kind
+       atuais sao aproveitados na leitura ate o lojista salvar a escolha. */
+    const R1_STORE_CATEGORIES=[
+      {name:"Lanches",kind:"lanchonete",type:"cardapio",syn:"lanche lanches lanchonete lanchonetes hamburguer hamburgueria hambúrguer"},
+      {name:"Restaurante",kind:"restaurante",type:"cardapio",syn:"restaurante restaurantes almoco almoço comida brasileira"},
+      {name:"Marmitaria",kind:"marmitaria",type:"cardapio",syn:"marmitaria marmita marmitas"},
+      {name:"Salgados",kind:"salgados",type:"cardapio",syn:"salgado salgados salgadinhos"},
+      {name:"Pastéis",kind:"pasteis",type:"cardapio",syn:"pastel pasteis pastéis pastelaria"},
+      {name:"Pizza",kind:"pizzaria",type:"cardapio",syn:"pizza pizzas pizzaria pizzarias"},
+      {name:"Sorveteria",kind:"sorveteria",type:"cardapio",syn:"sorveteria sorveterias sorvete sorvetes picole picolé"},
+      {name:"Açaíteria",kind:"acai",type:"cardapio",syn:"acai açaí acaiteria açaiteria açaíteria acai-teria"},
+      {name:"Doces e Bolos",kind:"doceria",type:"cardapio",syn:"doces bolo bolos doceria confeitaria sobremesa sobremesas"},
+      {name:"Café",kind:"cafe",type:"cardapio",syn:"cafe café cafeteria coffee"},
+      {name:"Padaria",kind:"padaria",type:"cardapio",syn:"padaria pao pão paes pães"},
+      {name:"Mercado",kind:"mercado",type:"catalogo",syn:"mercado mercadinho supermercado mercearia"},
+      {name:"Farmácia",kind:"farmacia",type:"catalogo",syn:"farmacia farmácia drogaria remedio remédio"},
+      {name:"Pet Shop",kind:"petshop",type:"catalogo",syn:"pet shop petshop racao ração"},
+      {name:"Bebidas",kind:"adega",type:"catalogo",syn:"bebidas bebida adega cerveja vinho refrigerante"},
+      {name:"Loja",kind:"loja",type:"catalogo",syn:"loja lojas comercio comércio roupas acessorios acessórios"},
+      {name:"Serviços",kind:"servicos",type:"perfil",syn:"servicos serviços servico serviço"},
+      {name:"Advocacia",kind:"advocacia",type:"perfil",syn:"advocacia advogado advogada juridico jurídico"},
+      {name:"Motoboy/Entregas",kind:"motoboy",type:"perfil",syn:"motoboy motoboys entrega entregas motofrete mototaxi mototáxi"},
+      {name:"Clínica Médica",kind:"clinica",type:"perfil",syn:"clinica clínica medico médico saude saúde"},
+      {name:"Clínica Odontológica",kind:"odonto",type:"perfil",syn:"odontologia dentista odonto clinica odontologica"},
+      {name:"Laboratório",kind:"laboratorio",type:"perfil",syn:"laboratorio laboratório exames exame"},
+      {name:"Conveniência",kind:"conveniencia",type:"catalogo",syn:"conveniencia conveniência loja de conveniencia"},
+      {name:"Gás e Água",kind:"gas",type:"catalogo",syn:"gas gás agua água botijao botijão"},
+      {name:"Perfumaria",kind:"perfumaria",type:"catalogo",syn:"perfumaria cosmeticos cosméticos beleza"}
+    ];
+    function r1CatNorm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
+    function r1CatEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function r1CatByName(name){ const n=r1CatNorm(name); return R1_STORE_CATEGORIES.find(c=>r1CatNorm(c.name)===n)||null; }
+    function r1CatByKind(kind){ const k=r1CatNorm(kind); return R1_STORE_CATEGORIES.find(c=>r1CatNorm(c.kind)===k)||null; }
+    function r1InferMainCategory(p){
+      if(!p) return "Loja";
+      const cat=r1CatNorm(p.category), kind=r1CatNorm(p.kind), name=r1CatNorm(p.name);
+      /* Categoria antiga combinada: nome decide quando e claro. */
+      if(/acai/.test(name)&&/sorveteria|alimentacao/.test(cat)) return "Açaíteria";
+      if(/motoboy|motofrete/.test(name)&&/servicos/.test(cat)) return "Motoboy/Entregas";
+      const std=r1CatByName(p.category); if(std) return std.name;
+      if(/pastel/.test(name)) return "Pastéis";
+      if(/acai/.test(cat+" "+name)||kind==="acai") return "Açaíteria";
+      if(/sorvet/.test(cat+" "+name)||kind==="sorveteria") return "Sorveteria";
+      if(/marmit/.test(cat+" "+name)||kind==="marmitaria") return "Marmitaria";
+      if(/salgad/.test(cat+" "+name)||kind==="salgados") return "Salgados";
+      if(/pizza|pizzaria/.test(cat+" "+name)||kind==="pizzaria") return "Pizza";
+      if(kind==="restaurante"||/restaurante/.test(cat)) return "Restaurante";
+      if(kind==="lanchonete"||/lanchonete|lanches/.test(cat)) return "Lanches";
+      if(kind==="doceria"||/doceria|doces/.test(cat)) return "Doces e Bolos";
+      if(kind==="padaria"||/padaria/.test(cat)) return "Padaria";
+      if(kind==="cafe"||/cafe|cafeteria/.test(cat)) return "Café";
+      if(kind==="advocacia"||/advocacia/.test(cat)) return "Advocacia";
+      if(/motoboy|motofrete|entregas/.test(name)&&/servic/.test(cat)) return "Motoboy/Entregas";
+      const byKind=r1CatByKind(p.kind); if(byKind) return byKind.name;
+      if(/alimentacao/.test(cat)) return p.category; /* incerto: mantem texto atual */
+      return p.category||"Loja";
+    }
+    function r1MainCategory(p){ return r1InferMainCategory(p); }
+    function r1StoreCategoryList(p){
+      const main=r1MainCategory(p), out=[main];
+      (Array.isArray(p&&p.extraCategories)?p.extraCategories:[]).forEach(x=>{
+        const std=r1CatByName(x), label=std?std.name:String(x||"").trim();
+        if(label&&r1CatNorm(label)!==r1CatNorm(main)&&!out.some(y=>r1CatNorm(y)===r1CatNorm(label))) out.push(label);
+      });
+      return out;
+    }
+    function r1CategorySynonyms(label){
+      const std=r1CatByName(label);
+      return r1CatNorm(label+" "+(std?std.syn+" "+std.kind:""));
+    }
+    function r1CategoryQueryCanonical(q){
+      const n=r1CatNorm(q); if(!n) return null;
+      return R1_STORE_CATEGORIES.find(c=>r1CategorySynonyms(c.name).split(" ").includes(n)||r1CatNorm(c.name)===n)||null;
+    }
+    function r1StoreMatchesCategory(p,q){
+      const n=r1CatNorm(q); if(!n) return true;
+      if(n==="24 horas") return !!p.open24h;
+      if(n==="alimentacao") return r1StoreCategoryList(p).some(x=>{const c=r1CatByName(x);return c&&c.type==="cardapio";})||/alimentacao/.test(r1CatNorm(p.category));
+      const canon=r1CategoryQueryCanonical(n);
+      if(canon) return r1StoreCategoryList(p).some(x=>r1CatNorm(x)===r1CatNorm(canon.name));
+      return r1StoreCategoryList(p).some(x=>r1CategorySynonyms(x).includes(n));
+    }
+    function r1CategoryEditorHtml(p,prefix){
+      const main=r1MainCategory(p||{});
+      const extras=r1StoreCategoryList(p||{}).slice(1);
+      const mainStd=r1CatByName(main);
+      const opts=(mainStd?"":`<option value="${r1CatEsc(main)}" selected>${r1CatEsc(main)} (atual)</option>`)+
+        R1_STORE_CATEGORIES.map(c=>`<option value="${r1CatEsc(c.name)}" ${r1CatNorm(c.name)===r1CatNorm(main)?"selected":""}>${r1CatEsc(c.name)}</option>`).join("");
+      const checks=R1_STORE_CATEGORIES.map(c=>`<label class="r1-cat-extra"><input type="checkbox" class="${prefix}ExtraCat" value="${r1CatEsc(c.name)}" ${extras.some(x=>r1CatNorm(x)===r1CatNorm(c.name))?"checked":""}> ${r1CatEsc(c.name)}</label>`).join("");
+      return `<details class="r1-howto"><summary>Como usar — categoria da loja</summary><div class="r1-howto-body">Escolha <b>uma categoria principal</b>: é a que o cliente vê no cartão, ex.: Pastéis. Marque <b>extras</b> só se também vender aquilo, ex.: Salgados. Extra não aparece empilhado no cartão; serve para o cliente achar sua loja na busca.</div></details>
+      <div class="field"><label>Categoria principal (aparece para o cliente)</label><select id="${prefix}MainCat">${opts}</select></div>
+      <div class="field"><label>Categorias extras para busca (opcional, escondidas)</label><div class="r1-cat-extra-grid">${checks}</div></div>`;
+    }
+    function r1ReadCategoryEditor(prefix){
+      const sel=document.getElementById(prefix+"MainCat");
+      if(!sel) return null;
+      const category=sel.value;
+      const extraCategories=[...document.querySelectorAll("."+prefix+"ExtraCat:checked")].map(x=>x.value).filter(x=>r1CatNorm(x)!==r1CatNorm(category));
+      const std=r1CatByName(category);
+      return {category,extraCategories,kind:std?std.kind:null};
+    }
+    function r1ApplyCategoryData(p,data){ if(!p||!data) return; p.category=data.category; p.extraCategories=data.extraCategories; if(data.kind) p.kind=data.kind; }
+
     function r1ScheduleEditorHtml(p,prefix){
       const parsed=r1NormalizeSchedule(p&&p.openingHours)||r1ScheduleFromHoursText(p);
       const auto=!!parsed&&(p.scheduleAuto!==false);
@@ -5621,10 +5766,19 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                   <h2>${escHtml(currentPartner.name)}</h2>
                   <span class="store-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg></span>
                 </button>
-                <p>${escHtml(currentPartner.category)} · Pedido mínimo ${money(currentPartner.minOrder || 0)}<br>${r1StarsHtml(currentPartner)} ${r1PayMiniHtml(accepted)}</p>
+                <p>${escHtml(r1MainCategory(currentPartner))} · Mín. ${money(currentPartner.minOrder || 0)} · ${r1RatingCompactHtml(currentPartner)} ${r1PayMiniHtml(accepted)}</p>
               </div>
             </div>
-            <div class="store-status-box">${currentPartner.temporarilyClosed ? '<b class="closed">Fechada temporariamente</b>' : currentPartner.open24h ? '<b>Aberto 24 horas</b>' : r1StoreIsOpen(currentPartner) ? '<b>Aberta agora</b>' : '<b class="closed">'+escHtml(r1NextOpeningText(currentPartner))+'</b>'}${currentPartner.time ? ' · entrega estimada ' + escHtml(currentPartner.time) : ''}</div>
+            ${r1StoreIsOpen(currentPartner) ? '' : '<div class="r1-top-closed">'+escHtml(currentPartner.temporarilyClosed ? 'Fechada temporariamente' : r1NextOpeningText(currentPartner))+'</div>'}
+            <div class="r1-top-toggle" role="group" aria-label="Entrega ou retirada">
+              <button type="button" data-type="entrega" class="${orderType!=='retirada'?'on':''}" onclick="r1StoreTopOrderType('entrega')">Entrega</button>
+              <button type="button" data-type="retirada" class="${orderType==='retirada'?'on':''}" onclick="r1StoreTopOrderType('retirada')">Retirada</button>
+            </div>
+            <div class="r1-top-cols">
+              <div class="r1-top-col"><small>${currentPartner.open24h ? 'Aberto 24 horas' : 'No horário'}</small><b>${escHtml(currentPartner.time || 'a confirmar')}</b></div>
+              <div class="r1-top-col"><small>Taxa de entrega</small><b>${r1MotoSvg(currentPartner)}${r1FeeCompactHtml(currentPartner)}</b></div>
+              <div class="r1-top-col"><small>Entregue pela</small><b>Equipe R1</b></div>
+            </div>
           </div>
         </div>
 
@@ -5705,7 +5859,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
           <h2>${escHtml(currentPartner.name)}</h2>
-          <p class="store-page-cat">${escHtml(currentPartner.category || "")}</p>
+          <p class="store-page-cat">${escHtml(r1MainCategory(currentPartner))}</p>
           <nav class="store-tabs" role="tablist" aria-label="Informações e avaliações da loja">
             <button type="button" role="tab" aria-selected="true" class="on" data-store-tab="info" onclick="r1StorePageTab('info', this)">Informações</button>
             <button type="button" role="tab" aria-selected="false" data-store-tab="reviews" onclick="r1StorePageTab('reviews', this)">Avaliações</button>
@@ -5914,7 +6068,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (currentPartner) {
         document.getElementById("storeDeliveryFeeDisplay").textContent = r1StoreDeliveryFeeText(currentPartner);
       }
-      chooseOrderType("entrega");
+      chooseOrderType(orderType === "retirada" ? "retirada" : "entrega");
       renderCart();
       openModal("cartModal");
     }
@@ -6002,7 +6156,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
     function r1FixedFee(p){
       const r = r1DeliveryRule();
-      /* v51: quem escolhe a taxa e o dono do comercio. O campo que ele
+      /* v51/v53: quem escolhe a taxa e o dono do comercio. O campo que ele
          edita no painel (p.delivery) manda; deliveryFee antigo so entra
          se o campo estiver vazio, para nao sobrescrever a escolha dele. */
       const fromField = r1ParseMoney(p && p.delivery);
@@ -6025,6 +6179,64 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
     function r1StoreDeliveryFeeText(p){
       return 'Taxa de entrega ' + r1StoreDeliveryFeeValue(p);
+    }
+    /* v53: motinha vetorial + taxa compacta (gratis verde; valor antigo
+       riscado so com desconto real do lojista registrado e sem pedido
+       minimo da promocao, para nao prometer o que nao vale ainda) */
+    /* v53: motinha normal/apagada na taxa comum; verde SOMENTE quando
+       a entrega exibida e gratis ou tem desconto real do lojista. */
+    function r1FeeIsPromo(p){
+      const gross=r1GrossFeeDisplay(p);
+      const pr=(p&&p.promo)||{};
+      const promoSemMin=r1PromoAtiva(p)&&!(Number(pr.minSubtotal)>0);
+      if(promoSemMin&&pr.type==='entrega-gratis') return true;
+      if(promoSemMin&&pr.type==='desconto-entrega'){
+        const calc=r1PromoCalc(p,0,gross,true,"");
+        if(calc.deliveryDiscount>0) return true;
+      }
+      return r1StoreDeliveryFeeValue(p)==='Grátis';
+    }
+    function r1MotoSvg(p){
+      const cls=r1FeeIsPromo(p)?'r1-moto r1-moto-promo':'r1-moto';
+      return '<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3.2"/><circle cx="18.5" cy="16.5" r="3.2"/><path d="M5.5 16.5 9 10h4l2.5 6.5M9 10 7.5 6.5H5M13 10l1.8-3.5H17M15.5 16.5H11"/></svg>';
+    }
+    function r1GrossFeeDisplay(p){
+      const mode=r1StoreDeliveryMode(p);
+      if(mode==='km') return r1ApplyNightFee(r1DeliveryRule().minFee);
+      if(mode==='free') return r1ApplyNightFee(r1FixedFee(p));
+      return r1ApplyNightFee(r1FixedFee(p));
+    }
+    function r1FeeCompactHtml(p){
+      const gross=r1GrossFeeDisplay(p);
+      const pr=(p&&p.promo)||{};
+      const promoSemMin=r1PromoAtiva(p)&&!(Number(pr.minSubtotal)>0);
+      if(promoSemMin&&pr.type==='entrega-gratis')
+        return '<span class="r1-fee-free">Grátis</span>'+(gross>0?' <s class="r1-fee-old">'+money(gross)+'</s>':'');
+      if(promoSemMin&&pr.type==='desconto-entrega'){
+        const calc=r1PromoCalc(p,0,gross,true,"");
+        if(calc.deliveryDiscount>0)
+          return (calc.customerFee===0?'<span class="r1-fee-free">Grátis</span>':'<span class="r1-fee-promo">'+money(calc.customerFee)+'</span>')+' <s class="r1-fee-old">'+money(gross)+'</s>';
+      }
+      const label=r1StoreDeliveryFeeValue(p);
+      if(label==='Grátis') return '<span class="r1-fee-free">Grátis</span>';
+      return '<span class="r1-fee-val">'+escHtml(label)+'</span>';
+    }
+    function r1RatingCompactHtml(p){
+      const s=r1ReviewSummary(p);
+      if(!s.count) return '<span class="r1-rating">☆ Sem avaliações</span>';
+      return '<span class="r1-rating">★ '+s.avg.toFixed(1).replace(".",",")+' ('+s.count+(s.count>99?'+':'')+')</span>';
+    }
+    function r1StoreCardLineHtml(p){
+      const dist=Number(p&&p.distanceKm);
+      return '<div class="r1-card-line">'+r1MotoSvg(p)+r1FeeCompactHtml(p)
+        +(p.time?' <span aria-hidden="true">·</span> <span>'+escHtml(p.time)+'</span>':'')
+        +(Number.isFinite(dist)&&dist>0?' <span aria-hidden="true">·</span> <span>'+dist.toFixed(1).replace(".",",")+' km</span>':'')
+        +'</div>';
+    }
+    function r1StoreTopOrderType(type){
+      orderType=type;
+      document.querySelectorAll('.r1-top-toggle button').forEach(b=>b.classList.toggle('on',b.dataset.type===type));
+      if(typeof chooseOrderType==='function') chooseOrderType(type);
     }
     function r1CustomerAddressKey(){
       const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
@@ -6995,7 +7207,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v51 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v54 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -7768,7 +7980,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
               <h4 style="margin:0 0 8px;">${city} — ${groups[city].length} parceiro(s)</h4>
               <div class="list">${groups[city].map(({p,idx})=>`
                 <div class="row" style="flex-wrap:wrap;">
-                  <span><b>${p.name} (ID: ${p.id})</b><br><small style="color:var(--muted)">Responsável: ${p.owner || 'Não inf.'} · Categoria: ${p.category || 'Não inf.'} · ${p.open24h ? '24 HORAS' : 'Horário normal'}<br>Whats: ${p.whatsapp || ''} · Status: ${p.blocked ? 'Bloqueado' : (p.status || 'ativo')}<br>Plano: ${r1PlanInfo(p).label}</small></span>
+                  <span><b>${p.name} (ID: ${p.id})</b><br><small style="color:var(--muted)">Responsável: ${p.owner || 'Não inf.'} · Categoria: ${r1MainCategory(p)}${r1StoreCategoryList(p).length>1 ? " (+" + r1StoreCategoryList(p).slice(1).join(", ") + " na busca)" : ""} · ${p.open24h ? '24 HORAS' : 'Horário normal'}<br>Whats: ${p.whatsapp || ''} · Status: ${p.blocked ? 'Bloqueado' : (p.status || 'ativo')}<br>Plano: ${r1PlanInfo(p).label}</small></span>
                   <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
                     <button class="btn outline" style="padding:5px 8px;font-size:12.5px;width:auto;" onclick="openPartnerDetailsModal(${p.id})">📄 Ficha / Detalhes</button>
                     <select onchange="changePartnerPlan(${p.id}, this.value)" style="padding:4px;font-size:12.5px;border-radius:6px;"><option value="fundador" selected>Parceiro Fundador</option></select>
@@ -7825,10 +8037,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Endereço Completo</label>
           <input id="adminEditStoreAddr" value="${p.address || ''}">
         </div>
-        <div class="field">
-          <label>Categoria</label>
-          <input id="adminEditStoreCat" value="${p.category || 'Alimentação'}">
-        </div>
+        ${r1CategoryEditorHtml(p,"adminCat")}
         <div class="field">
           <label>Cidade do estabelecimento</label>
           <select id="adminEditStoreCity">${(db.config.cities||[]).map(c=>`<option value="${c.id}" ${p.cityId===c.id?'selected':''}>${c.name} - ${c.uf} (${c.status})</option>`).join('')}</select>
@@ -7879,7 +8088,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const _ap=document.getElementById("adminEditStorePass").value.trim(); if(_ap){ if(_ap.length<6) return toast("A senha da loja precisa ter no mínimo 6 caracteres."); p.pass=_ap; }
       p.whatsapp = document.getElementById("adminEditStoreWhats").value.trim().replace(/\D/g, "");
       p.address = document.getElementById("adminEditStoreAddr").value.trim();
-      p.category = document.getElementById("adminEditStoreCat").value.trim();
+      r1ApplyCategoryData(p, r1ReadCategoryEditor("adminCat"));
       p.cityId = document.getElementById("adminEditStoreCity")?.value || p.cityId || "assis-sp";
       p.pixKey = document.getElementById("adminEditStorePix").value.trim();
       p.delivery = document.getElementById("adminEditStoreDelivery").value.trim();
@@ -9638,6 +9847,7 @@ Cheddar | 3,00"></textarea>
               <label>WhatsApp de pedidos (com DDD)</label>
               <input value="${p.whatsapp}" id="editWhats">
             </div>
+            ${r1CategoryEditorHtml(p,"editCat")}
             <h4>2. Modelo de entrega</h4>
             <div class="field">
               <label>Modelo de Frete da Loja</label>
@@ -9769,6 +9979,7 @@ Cheddar | 3,00"></textarea>
       p.owner = document.getElementById("editStoreOwner").value.trim();
       p.document = document.getElementById("editStoreDoc").value.trim();
       p.whatsapp = document.getElementById("editWhats").value.trim().replace(/\D/g, "");
+      r1ApplyCategoryData(p, r1ReadCategoryEditor("editCat"));
       p.deliveryType = document.getElementById("editDeliveryType").value;
       p.username = document.getElementById("editStoreUsername").value.trim() || p.username;
       p.pass = document.getElementById("editStorePass").value.trim() || p.pass;
@@ -9981,6 +10192,7 @@ Cheddar | 3,00"></textarea>
         pixKey: whats.replace(/\D/g, ""),
         address,
         category,
+        extraCategories: [...document.querySelectorAll(".cadCatExtraCat:checked")].map(x=>x.value).filter(x=>r1CatNorm(x)!==r1CatNorm(category)),
         profileType,
         kind,
         cityId: cityId,
@@ -10014,6 +10226,7 @@ Cheddar | 3,00"></textarea>
     window.addEventListener("DOMContentLoaded", () => {
       initDatabase();
       document.querySelectorAll('[data-cat-icon]').forEach(el => { el.innerHTML = r1Icon(el.dataset.catIcon); });
+      { const _ec=document.getElementById('pExtraCategories'); if(_ec) _ec.innerHTML='<div class="field"><label>Categorias extras para busca (opcional, escondidas)</label><div class="r1-cat-extra-grid">'+R1_STORE_CATEGORIES.map(c=>`<label class="r1-cat-extra"><input type="checkbox" class="cadCatExtraCat" value="${r1CatEsc(c.name)}"> ${r1CatEsc(c.name)}</label>`).join('')+'</div><small class="hint">Extra não aparece no cartão; só ajuda o cliente a achar você na busca. Ex.: Pastéis + Salgados.</small></div>'; }
       const params = new URLSearchParams(window.location.search);
       const storeParam = params.get("loja");
       const trackParam = params.get("rastreio");
