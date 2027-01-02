@@ -1312,6 +1312,14 @@ Carne com bacon R$ 16,00</code>
                 <input id="stFee" value="${p.delivery || 'R$ 8,00'}">
               </div>
               <div class="field">
+                <label>Quem fará a entrega das suas vendas</label>
+                <select id="stDeliveryBy">
+                  <option value="r1" ${p.deliveryBy !== 'loja' ? 'selected' : ''}>Motoboy R1 (a Equipe R1 entrega)</option>
+                  <option value="loja" ${p.deliveryBy === 'loja' ? 'selected' : ''}>Entrega da loja (você entrega com seu entregador)</option>
+                </select>
+                <small class="hint">Quem escolhe é você, dono do comércio. O cliente não vê essa escolha: ele só vê taxa, total e tempo.</small>
+              </div>
+              <div class="field">
                 <label>Tempo Estimado</label>
                 <input id="stTime" value="${p.time || '30 - 50 min'}">
               </div>
@@ -2064,6 +2072,7 @@ Carne com bacon R$ 16,00</code>
       r1ApplyCategoryData(p, r1ReadCategoryEditor("stCat"));
       p.address = document.getElementById("stAddr").value.trim();
       p.delivery = document.getElementById("stFee").value.trim();
+      p.deliveryBy = document.getElementById("stDeliveryBy")?.value === "loja" ? "loja" : "r1";
       { const _fee = parseFloat(String(p.delivery).replace(/[^0-9,.-]/g,'').replace(',','.')); if (Number.isFinite(_fee) && _fee > 0) p.deliveryFee = _fee; else delete p.deliveryFee; }
       p.time = document.getElementById("stTime").value.trim();
       p.minOrder = Math.max(0, Number(document.getElementById("stMin").value) || 0);
