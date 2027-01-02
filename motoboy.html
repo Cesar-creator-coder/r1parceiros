@@ -368,23 +368,26 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 @media(max-width:380px){.admin-grid{grid-template-columns:1fr}}
 </style>
 
-<style id="r1-v62-clima">
-/* v62: faixinha de clima/alerta so nos paineis (lojista/motoboy/Central), nunca para o cliente. */
-.r1-weather{display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-sizing:border-box;width:100%;min-height:44px;margin:10px 0 2px;padding:9px 12px;border:1.5px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#172554;font-size:13.5px;line-height:1.35}
+<style id="r1-v64-clima">
+/* v64: faixinha de clima/alerta so nos paineis (lojista/motoboy/Central), nunca para o cliente. */
+.r1-weather{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:0 0 auto;box-sizing:border-box;width:100%;height:auto;min-height:44px;margin:10px 0 10px;padding:9px 12px;border:1.5px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#172554;font-size:13.5px;line-height:1.35;overflow:visible}
 .r1-weather[hidden]{display:none!important}
 .r1-weather-ic{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center}
 .r1-weather-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.r1-weather-main{font-weight:900;font-size:14.5px;white-space:nowrap}
-.r1-weather-meta{display:flex;gap:4px 10px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.r1-weather-main{font-weight:900;font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+.r1-weather-meta{display:flex;gap:4px 10px;flex-wrap:wrap;flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
 .r1-weather-meta span{white-space:nowrap}
 .r1-weather.is-sun{border-color:#fde68a;background:#fffbeb;color:#92400e}
 .r1-weather.is-cloud{border-color:#d1d5db;background:#f9fafb;color:#374151}
 .r1-weather.is-rain{border-color:#93c5fd;background:#eff6ff;color:#1e40af}
 .r1-weather.is-alert{border-color:#ef4444;background:#7f1d1d;color:#fff;animation:r1WeatherPulse 1.6s ease-in-out infinite}
 @keyframes r1WeatherPulse{50%{box-shadow:0 0 0 6px rgba(239,68,68,.20)}}
-#mainScreen>.r1-weather{width:auto;margin:12px 16px 2px}
+#mainScreen>.r1-weather{width:auto;margin:12px 16px 10px}
+.r1-weather-validity{font-weight:900}
+.r1-weather.is-forecast{animation:none;border-style:dashed}
+.r1-weather.is-alert.is-forecast{background:#fef2f2;color:#991b1b}
 @media (prefers-reduced-motion:reduce){.r1-weather.is-alert{animation:none}}
-@media (max-width:520px){.r1-weather{gap:7px;padding:9px 10px;font-size:13px}.r1-weather-main{font-size:14px}.r1-weather-meta span{white-space:normal}}
+@media (max-width:600px){.r1-weather{gap:7px;padding:10px;font-size:13px}.r1-weather-main{font-size:14px}.r1-weather-meta{flex:1 1 100%;padding-left:37px}.r1-weather-meta span{white-space:normal}}
 </style>
 </head>
 <body>
@@ -1116,15 +1119,17 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
 </script>
 
 <script>
-/* v62: clima/alerta em tempo real nos paineis internos.
+/* v64: clima/alerta em tempo real nos paineis internos.
    Fonte gratuita sem chave: Open-Meteo. So busca com painel aberto;
-   se falhar, a faixinha some e nada quebra. Cliente nao ve. */
+   temporal/chuva mostram cidade e validade (inicio/fim), diferenciando
+   agora de previsao. Ao vencer, o alerta sai e busca de novo.
+   Se falhar, a faixinha some e nada quebra. Cliente nao ve. */
 (function(){
   var CITIES={
     "assis-sp":{name:"Assis-SP",lat:-22.6600,lon:-50.4160},
     "paraguacu-paulista-sp":{name:"Paraguaçu Paulista-SP",lat:-22.4140,lon:-50.5730}
   };
-  var timer=null,lastFetch=0,fetching=false;
+  var timer=null,expiryTimer=null,lastFetch=0,fetching=false,renderedUntil=0;
   function el(){return document.getElementById("r1WeatherStrip");}
   function panelOpen(){
     var admin=document.getElementById("adminModal");
@@ -1158,54 +1163,172 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
     };
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[kind]||paths.cloud)+'</svg>';
   }
+  function eventType(c){
+    var code=Number(c&&c.weather_code),gust=Number(c&&c.wind_gusts_10m)||0;
+    if(code===95||code===96||code===99) return "temporal";
+    if(code===65||code===67||code===82||gust>=70) return "chuva-forte";
+    if([51,53,55,56,57,61,63,66,80,81].indexOf(code)>=0) return "chuva";
+    return "";
+  }
   function classify(c){
-    var code=Number(c.weather_code),gust=Number(c.wind_gusts_10m)||0;
-    if(code===95||code===96||code===99) return {cls:"is-alert",icon:"thunder",label:"ALERTA DE TEMPORAL"};
-    if(code===65||code===67||code===82||gust>=70) return {cls:"is-alert",icon:"rain",label:"ALERTA DE CHUVA FORTE"};
-    if([51,53,55,56,57,61,63,66,80,81].indexOf(code)>=0) return {cls:"is-rain",icon:"rain",label:"Chuva agora"};
-    if(code===45||code===48) return {cls:"is-cloud",icon:"fog",label:"Neblina"};
-    if(code===2||code===3) return {cls:"is-cloud",icon:"cloud",label:code===2?"Parcialmente nublado":"Nublado"};
-    if(code===0||code===1) return Number(c.is_day)===0?{cls:"is-cloud",icon:"moon",label:"Céu limpo"}:{cls:"is-sun",icon:"sun",label:code===0?"Sol":"Tempo firme"};
-    return {cls:"is-cloud",icon:"cloud",label:"Tempo agora"};
+    var code=Number(c.weather_code),type=eventType(c);
+    if(type==="temporal") return {cls:"is-alert",icon:"thunder",label:"ALERTA DE TEMPORAL",type:type};
+    if(type==="chuva-forte") return {cls:"is-alert",icon:"rain",label:"ALERTA DE CHUVA FORTE",type:type};
+    if(type==="chuva") return {cls:"is-rain",icon:"rain",label:"Chuva agora",type:type};
+    if(code===45||code===48) return {cls:"is-cloud",icon:"fog",label:"Neblina",type:""};
+    if(code===2||code===3) return {cls:"is-cloud",icon:"cloud",label:code===2?"Parcialmente nublado":"Nublado",type:""};
+    if(code===0||code===1) return Number(c.is_day)===0?{cls:"is-cloud",icon:"moon",label:"Céu limpo",type:""}:{cls:"is-sun",icon:"sun",label:code===0?"Sol":"Tempo firme",type:""};
+    return {cls:"is-cloud",icon:"cloud",label:"Tempo agora",type:""};
   }
-  function fmtDateTime(v){
-    var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
-    if(m) return m[3]+"/"+m[2]+"/"+m[1]+" · "+m[4]+":"+m[5];
-    var d=v?new Date(v):new Date();
-    if(!isFinite(d.getTime())) d=new Date();
-    try{return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d).replace(","," ·");}
-    catch(e){return d.toLocaleString("pt-BR");}
+  function parseApiTime(v){
+    if(typeof v==="number") return v;
+    var s=String(v||"").trim();
+    if(!s) return NaN;
+    if(!/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) s+="Z"; /* API pedida em UTC */
+    return Date.parse(s);
   }
-  function fmtTime(v){
-    try{return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(v||new Date());}
-    catch(e){return (v||new Date()).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});}
+  function spParts(epoch){
+    var out={};
+    try{
+      new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(epoch)).forEach(function(p){out[p.type]=p.value;});
+    }catch(e){
+      var d=new Date(epoch);
+      out={day:String(d.getDate()).padStart(2,"0"),month:String(d.getMonth()+1).padStart(2,"0"),year:String(d.getFullYear()),hour:String(d.getHours()).padStart(2,"0"),minute:String(d.getMinutes()).padStart(2,"0")};
+    }
+    out.dateKey=out.year+"-"+out.month+"-"+out.day;
+    out.dayMonth=out.day+"/"+out.month;
+    out.time=out.hour+":"+out.minute;
+    return out;
   }
+  function relativeDay(epoch,now){
+    var a=spParts(epoch),b=spParts(now);
+    var da=Date.parse(a.dateKey+"T00:00:00Z"),db=Date.parse(b.dateKey+"T00:00:00Z");
+    var diff=Math.round((da-db)/86400000);
+    if(diff===0) return "hoje";
+    if(diff===1) return "amanhã";
+    if(diff===-1) return "ontem";
+    return "";
+  }
+  function fmtValidity(start,end,now){
+    var s=spParts(start),e=spParts(end),rs=relativeDay(start,now),re=relativeDay(end,now);
+    if(s.dateKey===e.dateKey) return "Vale "+(rs?rs+", ":"")+s.dayMonth+", das "+s.time+" às "+e.time;
+    return "Vale de "+(rs?rs+", ":"")+s.dayMonth+" às "+s.time+" até "+(re?re+", ":"")+e.dayMonth+" às "+e.time;
+  }
+  function fmtDateTime(epoch){
+    var p=spParts(epoch); return p.dayMonth+"/"+p.year+" · "+p.time;
+  }
+  function fmtTime(epoch){return spParts(epoch||Date.now()).time;}
   function num(v){var n=Number(v);return isFinite(n)?Math.round(n):null;}
-  function render(city,cur){
+  function hourlyWindows(data){
+    var h=data&&data.hourly,windows=[];
+    if(!h||!Array.isArray(h.time)) return windows;
+    for(var i=0;i<h.time.length;i++){
+      var start=parseApiTime(h.time[i]);
+      if(!isFinite(start)) continue;
+      var type=eventType({weather_code:h.weather_code&&h.weather_code[i],wind_gusts_10m:h.wind_gusts_10m&&h.wind_gusts_10m[i]});
+      if(!type) continue;
+      var end=start+60*60*1000,last=windows[windows.length-1];
+      if(last&&last.type===type&&start<=last.end+60*1000) last.end=Math.max(last.end,end);
+      else windows.push({type:type,start:start,end:end});
+    }
+    return windows;
+  }
+  function typeLabel(type){
+    return type==="temporal"?"TEMPORAL":(type==="chuva-forte"?"CHUVA FORTE":"CHUVA");
+  }
+  function selectEvent(data,cur,now){
+    var windows=hourlyWindows(data).filter(function(w){return w.end>now;});
+    var curType=eventType(cur),primary=null,nextAlert=null;
+    var containing=windows.filter(function(w){return w.start<=now&&now<w.end;})[0]||null;
+    if(curType){
+      if(containing&&containing.type===curType) primary={type:curType,start:containing.start,end:containing.end,mode:"agora"};
+      else{
+        var obs=parseApiTime(cur.time);
+        var start=isFinite(obs)?Math.min(obs,now):now;
+        var end=Math.floor(now/3600000)*3600000+3600000;
+        if(end<=now) end=now+15*60*1000;
+        primary={type:curType,start:start,end:end,mode:"agora",observed:true};
+      }
+    }else{
+      var upcoming=windows.filter(function(w){return w.start<=now+24*3600000;})[0]||null;
+      if(upcoming) primary={type:upcoming.type,start:upcoming.start,end:upcoming.end,mode:"previsao"};
+    }
+    nextAlert=windows.filter(function(w){
+      if(w.type==="chuva") return false;
+      if(primary&&w.type===primary.type&&w.start===primary.start&&w.end===primary.end) return false;
+      if(curType&&w.start<=now&&now<w.end&&w.type!==curType) return true;
+      return w.start>now&&w.start<=now+48*3600000;
+    })[0]||null;
+    if(primary&&primary.mode==="previsao"&&nextAlert&&nextAlert.start===primary.start&&nextAlert.end===primary.end) nextAlert=null;
+    return {primary:primary,nextAlert:nextAlert};
+  }
+  function scheduleTransition(at,hideFirst){
+    if(expiryTimer) clearTimeout(expiryTimer);
+    expiryTimer=null;
+    if(!at||!isFinite(at)) return;
+    var delay=at-Date.now()+1000;
+    if(delay<1000) delay=1000;
+    if(delay>48*3600000) return;
+    expiryTimer=setTimeout(function(){
+      if(hideFirst||Date.now()>=renderedUntil) hide();
+      lastFetch=0;refresh(true);
+    },delay);
+  }
+  function render(city,data){
     var box=el(); if(!box) return;
+    var cur=data.current,now=Date.now(),obs=parseApiTime(cur.time);
+    if(!isFinite(obs)||now-obs>45*60*1000||obs-now>15*60*1000) throw new Error("clima vencido");
     var temp=num(cur.temperature_2m),feel=num(cur.apparent_temperature),hum=num(cur.relative_humidity_2m);
     if(temp===null) throw new Error("sem temperatura");
-    var k=classify(cur);
-    box.className="r1-weather "+k.cls;
-    box.innerHTML='<span class="r1-weather-ic">'+icon(k.icon)+'</span>'
-      +'<span class="r1-weather-main">'+k.label+' · '+temp+'°C</span>'
+    var k=classify(cur),sel=selectEvent(data,cur,now),ev=sel.primary;
+    var cls=k.cls,iconKind=k.icon,label=k.label;
+    if(ev&&ev.mode==="agora") label="AGORA · "+typeLabel(ev.type);
+    if(ev&&ev.mode==="previsao"){
+      label="PREVISÃO · "+typeLabel(ev.type);
+      iconKind=ev.type==="temporal"?"thunder":"rain";
+      cls=(ev.type==="chuva"?"is-rain":"is-alert")+" is-forecast";
+    }
+    var validity="";
+    if(ev){
+      validity=fmtValidity(ev.start,ev.end,now);
+      if(ev.observed) validity+=" (confirmar na próxima atualização)";
+    }
+    var nextText="";
+    if(sel.nextAlert&&(!ev||ev.mode==="agora"||ev.type==="chuva")){
+      nextText=typeLabel(sel.nextAlert.type)+" previsto: "+fmtValidity(sel.nextAlert.start,sel.nextAlert.end,now).replace(/^Vale /,"vale ");
+    }
+    box.className="r1-weather "+cls;
+    box.innerHTML='<span class="r1-weather-ic">'+icon(iconKind)+'</span>'
+      +'<span class="r1-weather-main">'+label+' em '+city.name+' · '+temp+'°C</span>'
       +'<span class="r1-weather-meta">'
+      +(validity?'<span class="r1-weather-validity">'+validity+'</span>':'')
+      +(ev&&ev.mode==="previsao"?'<span>Agora: '+k.label+'</span>':'')
+      +(nextText?'<span class="r1-weather-validity">'+nextText+'</span>':'')
       +(feel!==null?'<span>Sensação '+feel+'°C</span>':'')
-      +'<span>'+city.name+'</span>'
       +(hum!==null?'<span>Umidade '+hum+'%</span>':'')
-      +'<span>'+fmtDateTime(cur.time)+'</span>'
-      +'<span>Atualizado '+fmtTime(new Date())+'</span>'
+      +'<span>'+fmtDateTime(obs)+'</span>'
+      +'<span>Atualizado '+fmtTime(now)+'</span>'
       +'</span>';
     box.hidden=false;
+    renderedUntil=ev?ev.end:obs+45*60*1000;
+    var transition=renderedUntil,hideFirst=true;
+    if(ev&&ev.mode==="previsao"&&ev.start>now){transition=ev.start;hideFirst=false;}
+    if(sel.nextAlert&&sel.nextAlert.start>now&&sel.nextAlert.start<transition){transition=sel.nextAlert.start;hideFirst=false;}
+    scheduleTransition(transition,hideFirst);
   }
-  function hide(){var box=el(); if(box){box.hidden=true;box.innerHTML="";}}
+  function hide(){
+    var box=el(); if(box){box.hidden=true;box.innerHTML="";}
+    renderedUntil=0;
+    if(expiryTimer){clearTimeout(expiryTimer);expiryTimer=null;}
+  }
   function refresh(force){
     if(!panelOpen()||document.hidden||fetching) return;
     if(!force&&Date.now()-lastFetch<9*60*1000) return;
     var city=CITIES[cityId()]||CITIES["assis-sp"];
     var url="https://api.open-meteo.com/v1/forecast?latitude="+city.lat+"&longitude="+city.lon
       +"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m"
-      +"&timezone=America%2FSao_Paulo";
+      +"&hourly=weather_code,precipitation,precipitation_probability,wind_gusts_10m"
+      +"&forecast_days=3&timezone=UTC";
     fetching=true;
     var ctrl=("AbortController" in window)?new AbortController():null;
     var killer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},8000):null;
@@ -1214,7 +1337,7 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
       .then(function(data){
         if(!data||!data.current) throw new Error("clima vazio");
         lastFetch=Date.now();
-        if(panelOpen()) render(city,data.current);
+        if(panelOpen()) render(city,data);
       })
       .catch(function(){hide();})
       .then(function(){fetching=false;if(killer)clearTimeout(killer);});
@@ -1226,15 +1349,23 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
         if(panelOpen()) refresh(false); else hide();
       }).observe(target,{attributes:true,attributeFilter:["class"]});
     }
-    document.addEventListener("visibilitychange",function(){if(!document.hidden) refresh(false);});
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden) return;
+      if(renderedUntil&&Date.now()>=renderedUntil){hide();lastFetch=0;refresh(true);}
+      else refresh(false);
+    });
     if(timer) clearInterval(timer);
-    timer=setInterval(function(){refresh(false);},10*60*1000);
+    timer=setInterval(function(){
+      if(renderedUntil&&Date.now()>=renderedUntil){hide();lastFetch=0;refresh(true);}
+      else refresh(false);
+    },60*1000);
     refresh(true);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",watch);
   else watch();
   window.r1WeatherRefresh=function(){lastFetch=0;refresh(true);};
   window.__r1WeatherClassify=classify;
+  window.__r1WeatherValidity={selectEvent:selectEvent,fmtValidity:fmtValidity,hourlyWindows:hourlyWindows,parseApiTime:parseApiTime};
 })();
 </script>
 </body>
