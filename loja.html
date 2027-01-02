@@ -478,6 +478,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-sched-row label{font-size:12px;font-weight:700;color:#5b6270;display:grid;gap:3px}
 @media(max-width:560px){.r1-sched-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.r1-sched-row b{grid-column:1/-1}}
 </style>
+
+<style id="r1-v54-categorias">
+.r1-cat-extra-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.r1-cat-extra{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
+.r1-cat-extra input{width:20px;height:20px;flex:0 0 auto}
+@media (max-width:480px){.r1-cat-extra-grid{grid-template-columns:1fr 1fr}.r1-cat-extra{font-size:12.5px;padding:8px}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -749,7 +756,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       document.getElementById("mainScreen").classList.remove("hidden");
       document.getElementById("topActions").classList.remove("hidden");
       document.getElementById("topStoreName").textContent = loggedPartner.name;
-      document.getElementById("topStoreCategory").textContent = loggedPartner.category;
+      document.getElementById("topStoreCategory").textContent = r1MainCategory(loggedPartner);
       
       const logoEl = document.getElementById("topStoreLogo");
       if (loggedPartner.logo) {
@@ -1294,6 +1301,7 @@ Carne com bacon R$ 16,00</code>
                 <label>WhatsApp de Pedidos (DDD + Número)</label>
                 <input id="stWhats" value="${p.whatsapp || ''}">
               </div>
+              ${r1CategoryEditorHtml(p,"stCat")}
               <div class="field">
                 <label>Endereço Completo</label>
                 <input id="stAddr" value="${p.address || ''}">
@@ -1871,6 +1879,112 @@ Carne com bacon R$ 16,00</code>
       if(today&&!today.closed){ const o=r1TimeToMin(today.open); if(o!=null&&o>now.minutes) diff=o-now.minutes; }
       p.manualOpenUntil=Date.now()+Math.max(1,diff)*60000;
     }
+
+    /* ===== v54: categorias padronizadas da loja =====
+       Principal aparece no cartao/topo (uma so). Extras ficam escondidas,
+       so para busca/filtro. Dados antigos nao sao apagados: category/kind
+       atuais sao aproveitados na leitura ate o lojista salvar a escolha. */
+    const R1_STORE_CATEGORIES=[
+      {name:"Lanches",kind:"lanchonete",type:"cardapio",syn:"lanche lanches lanchonete lanchonetes hamburguer hamburgueria hambúrguer"},
+      {name:"Restaurante",kind:"restaurante",type:"cardapio",syn:"restaurante restaurantes almoco almoço comida brasileira"},
+      {name:"Marmitaria",kind:"marmitaria",type:"cardapio",syn:"marmitaria marmita marmitas"},
+      {name:"Salgados",kind:"salgados",type:"cardapio",syn:"salgado salgados salgadinhos"},
+      {name:"Pastéis",kind:"pasteis",type:"cardapio",syn:"pastel pasteis pastéis pastelaria"},
+      {name:"Pizza",kind:"pizzaria",type:"cardapio",syn:"pizza pizzas pizzaria pizzarias"},
+      {name:"Sorveteria",kind:"sorveteria",type:"cardapio",syn:"sorveteria sorveterias sorvete sorvetes picole picolé"},
+      {name:"Açaíteria",kind:"acai",type:"cardapio",syn:"acai açaí acaiteria açaiteria açaíteria acai-teria"},
+      {name:"Doces e Bolos",kind:"doceria",type:"cardapio",syn:"doces bolo bolos doceria confeitaria sobremesa sobremesas"},
+      {name:"Café",kind:"cafe",type:"cardapio",syn:"cafe café cafeteria coffee"},
+      {name:"Padaria",kind:"padaria",type:"cardapio",syn:"padaria pao pão paes pães"},
+      {name:"Mercado",kind:"mercado",type:"catalogo",syn:"mercado mercadinho supermercado mercearia"},
+      {name:"Farmácia",kind:"farmacia",type:"catalogo",syn:"farmacia farmácia drogaria remedio remédio"},
+      {name:"Pet Shop",kind:"petshop",type:"catalogo",syn:"pet shop petshop racao ração"},
+      {name:"Bebidas",kind:"adega",type:"catalogo",syn:"bebidas bebida adega cerveja vinho refrigerante"},
+      {name:"Loja",kind:"loja",type:"catalogo",syn:"loja lojas comercio comércio roupas acessorios acessórios"},
+      {name:"Serviços",kind:"servicos",type:"perfil",syn:"servicos serviços servico serviço"},
+      {name:"Advocacia",kind:"advocacia",type:"perfil",syn:"advocacia advogado advogada juridico jurídico"},
+      {name:"Motoboy/Entregas",kind:"motoboy",type:"perfil",syn:"motoboy motoboys entrega entregas motofrete mototaxi mototáxi"},
+      {name:"Clínica Médica",kind:"clinica",type:"perfil",syn:"clinica clínica medico médico saude saúde"},
+      {name:"Clínica Odontológica",kind:"odonto",type:"perfil",syn:"odontologia dentista odonto clinica odontologica"},
+      {name:"Laboratório",kind:"laboratorio",type:"perfil",syn:"laboratorio laboratório exames exame"},
+      {name:"Conveniência",kind:"conveniencia",type:"catalogo",syn:"conveniencia conveniência loja de conveniencia"},
+      {name:"Gás e Água",kind:"gas",type:"catalogo",syn:"gas gás agua água botijao botijão"},
+      {name:"Perfumaria",kind:"perfumaria",type:"catalogo",syn:"perfumaria cosmeticos cosméticos beleza"}
+    ];
+    function r1CatNorm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
+    function r1CatEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function r1CatByName(name){ const n=r1CatNorm(name); return R1_STORE_CATEGORIES.find(c=>r1CatNorm(c.name)===n)||null; }
+    function r1CatByKind(kind){ const k=r1CatNorm(kind); return R1_STORE_CATEGORIES.find(c=>r1CatNorm(c.kind)===k)||null; }
+    function r1InferMainCategory(p){
+      if(!p) return "Loja";
+      const cat=r1CatNorm(p.category), kind=r1CatNorm(p.kind), name=r1CatNorm(p.name);
+      /* Categoria antiga combinada: nome decide quando e claro. */
+      if(/acai/.test(name)&&/sorveteria|alimentacao/.test(cat)) return "Açaíteria";
+      if(/motoboy|motofrete/.test(name)&&/servicos/.test(cat)) return "Motoboy/Entregas";
+      const std=r1CatByName(p.category); if(std) return std.name;
+      if(/pastel/.test(name)) return "Pastéis";
+      if(/acai/.test(cat+" "+name)||kind==="acai") return "Açaíteria";
+      if(/sorvet/.test(cat+" "+name)||kind==="sorveteria") return "Sorveteria";
+      if(/marmit/.test(cat+" "+name)||kind==="marmitaria") return "Marmitaria";
+      if(/salgad/.test(cat+" "+name)||kind==="salgados") return "Salgados";
+      if(/pizza|pizzaria/.test(cat+" "+name)||kind==="pizzaria") return "Pizza";
+      if(kind==="restaurante"||/restaurante/.test(cat)) return "Restaurante";
+      if(kind==="lanchonete"||/lanchonete|lanches/.test(cat)) return "Lanches";
+      if(kind==="doceria"||/doceria|doces/.test(cat)) return "Doces e Bolos";
+      if(kind==="padaria"||/padaria/.test(cat)) return "Padaria";
+      if(kind==="cafe"||/cafe|cafeteria/.test(cat)) return "Café";
+      if(kind==="advocacia"||/advocacia/.test(cat)) return "Advocacia";
+      if(/motoboy|motofrete|entregas/.test(name)&&/servic/.test(cat)) return "Motoboy/Entregas";
+      const byKind=r1CatByKind(p.kind); if(byKind) return byKind.name;
+      if(/alimentacao/.test(cat)) return p.category; /* incerto: mantem texto atual */
+      return p.category||"Loja";
+    }
+    function r1MainCategory(p){ return r1InferMainCategory(p); }
+    function r1StoreCategoryList(p){
+      const main=r1MainCategory(p), out=[main];
+      (Array.isArray(p&&p.extraCategories)?p.extraCategories:[]).forEach(x=>{
+        const std=r1CatByName(x), label=std?std.name:String(x||"").trim();
+        if(label&&r1CatNorm(label)!==r1CatNorm(main)&&!out.some(y=>r1CatNorm(y)===r1CatNorm(label))) out.push(label);
+      });
+      return out;
+    }
+    function r1CategorySynonyms(label){
+      const std=r1CatByName(label);
+      return r1CatNorm(label+" "+(std?std.syn+" "+std.kind:""));
+    }
+    function r1CategoryQueryCanonical(q){
+      const n=r1CatNorm(q); if(!n) return null;
+      return R1_STORE_CATEGORIES.find(c=>r1CategorySynonyms(c.name).split(" ").includes(n)||r1CatNorm(c.name)===n)||null;
+    }
+    function r1StoreMatchesCategory(p,q){
+      const n=r1CatNorm(q); if(!n) return true;
+      if(n==="24 horas") return !!p.open24h;
+      if(n==="alimentacao") return r1StoreCategoryList(p).some(x=>{const c=r1CatByName(x);return c&&c.type==="cardapio";})||/alimentacao/.test(r1CatNorm(p.category));
+      const canon=r1CategoryQueryCanonical(n);
+      if(canon) return r1StoreCategoryList(p).some(x=>r1CatNorm(x)===r1CatNorm(canon.name));
+      return r1StoreCategoryList(p).some(x=>r1CategorySynonyms(x).includes(n));
+    }
+    function r1CategoryEditorHtml(p,prefix){
+      const main=r1MainCategory(p||{});
+      const extras=r1StoreCategoryList(p||{}).slice(1);
+      const mainStd=r1CatByName(main);
+      const opts=(mainStd?"":`<option value="${r1CatEsc(main)}" selected>${r1CatEsc(main)} (atual)</option>`)+
+        R1_STORE_CATEGORIES.map(c=>`<option value="${r1CatEsc(c.name)}" ${r1CatNorm(c.name)===r1CatNorm(main)?"selected":""}>${r1CatEsc(c.name)}</option>`).join("");
+      const checks=R1_STORE_CATEGORIES.map(c=>`<label class="r1-cat-extra"><input type="checkbox" class="${prefix}ExtraCat" value="${r1CatEsc(c.name)}" ${extras.some(x=>r1CatNorm(x)===r1CatNorm(c.name))?"checked":""}> ${r1CatEsc(c.name)}</label>`).join("");
+      return `<details class="r1-howto"><summary>Como usar — categoria da loja</summary><div class="r1-howto-body">Escolha <b>uma categoria principal</b>: é a que o cliente vê no cartão, ex.: Pastéis. Marque <b>extras</b> só se também vender aquilo, ex.: Salgados. Extra não aparece empilhado no cartão; serve para o cliente achar sua loja na busca.</div></details>
+      <div class="field"><label>Categoria principal (aparece para o cliente)</label><select id="${prefix}MainCat">${opts}</select></div>
+      <div class="field"><label>Categorias extras para busca (opcional, escondidas)</label><div class="r1-cat-extra-grid">${checks}</div></div>`;
+    }
+    function r1ReadCategoryEditor(prefix){
+      const sel=document.getElementById(prefix+"MainCat");
+      if(!sel) return null;
+      const category=sel.value;
+      const extraCategories=[...document.querySelectorAll("."+prefix+"ExtraCat:checked")].map(x=>x.value).filter(x=>r1CatNorm(x)!==r1CatNorm(category));
+      const std=r1CatByName(category);
+      return {category,extraCategories,kind:std?std.kind:null};
+    }
+    function r1ApplyCategoryData(p,data){ if(!p||!data) return; p.category=data.category; p.extraCategories=data.extraCategories; if(data.kind) p.kind=data.kind; }
+
     function r1ScheduleEditorHtml(p,prefix){
       const parsed=r1NormalizeSchedule(p&&p.openingHours)||r1ScheduleFromHoursText(p);
       const auto=!!parsed&&(p.scheduleAuto!==false);
@@ -1947,6 +2061,7 @@ Carne com bacon R$ 16,00</code>
       p.username = (document.getElementById("stUser").value.trim() || p.username || "").toLowerCase();
       const _sp=document.getElementById("stPass").value.trim(); if(_sp){ if(_sp.length<6) return toast("A senha precisa ter no mínimo 6 caracteres."); p.pass=_sp; }
       p.whatsapp = document.getElementById("stWhats").value.trim().replace(/\D/g, "");
+      r1ApplyCategoryData(p, r1ReadCategoryEditor("stCat"));
       p.address = document.getElementById("stAddr").value.trim();
       p.delivery = document.getElementById("stFee").value.trim();
       { const _fee = parseFloat(String(p.delivery).replace(/[^0-9,.-]/g,'').replace(',','.')); if (Number.isFinite(_fee) && _fee > 0) p.deliveryFee = _fee; else delete p.deliveryFee; }
