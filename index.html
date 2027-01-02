@@ -2608,20 +2608,6 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
         </div>
 
-        <div id="deliveryMotoboyChoiceGroup" class="field">
-          <label>Quem fará a entrega?</label>
-          <div class="delivery-choice">
-            <button type="button" id="r1Delivery" class="choice active" onclick="chooseDelivery('R1')">
-              <b>Motoboy R1</b>
-              <small>Solicitar parceiro R1</small>
-            </button>
-            <button type="button" id="otherDelivery" class="choice" onclick="chooseDelivery('OUTRO')">
-              <b>Entrega da Loja</b>
-              <small>O comércio escolhe</small>
-            </button>
-          </div>
-        </div>
-
         <button type="button" class="btn outline" onclick="continueShopping()" style="margin-bottom:8px;">← Continuar comprando</button>
         <div class="r1-order-card" id="r1OrderCard">
           <h3>Seu pedido</h3>
@@ -3327,7 +3313,6 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     let cart = JSON.parse(localStorage.getItem("r1_cart") || "[]");
     let cartStoreId = localStorage.getItem("r1_cart_store") || null;
     let orderType = "entrega";
-    let delivery = "R1";
     let adminMode = null;
     let loggedPartnerId = null;
     let loggedMotoboyId = null;
@@ -6078,18 +6063,15 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const btnDel = document.getElementById("typeDelivery");
       const btnPic = document.getElementById("typePickup");
       const addrGroup = document.getElementById("deliveryAddressGroup");
-      const motoGroup = document.getElementById("deliveryMotoboyChoiceGroup");
 
       if (type === "entrega") {
         btnDel.classList.add("active");
         btnPic.classList.remove("active");
         addrGroup.classList.remove("hidden");
-        motoGroup.classList.remove("hidden");
       } else {
         btnPic.classList.add("active");
         btnDel.classList.remove("active");
         addrGroup.classList.add("hidden");
-        motoGroup.classList.add("hidden");
       }
       if (typeof renderCart === "function" && cart.length) renderCart();
     }
@@ -6142,6 +6124,22 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const r = rule || r1DeliveryRule();
       const d = Math.max(0, Number(km) || 0);
       return Math.round((r.minFee + Math.max(0, d - r.includedKm) * r.perKm) * 100) / 100;
+    }
+    /* v55: quem faz a entrega e escolha do lojista (painel/Central), nunca do cliente.
+       Sem configuracao, padrao Motoboy R1, igual ao padrao antigo da tela do cliente. */
+    function r1StoreDeliveryBy(p){
+      return (p && p.deliveryBy === 'loja') ? 'OUTRO' : 'R1';
+    }
+    function r1DeliveryByEditorHtml(p, id){
+      const by = (p && p.deliveryBy === 'loja') ? 'loja' : 'r1';
+      return `<div class="field">
+              <label>Quem fará a entrega das suas vendas</label>
+              <select id="${id}">
+                <option value="r1" ${by === 'r1' ? 'selected' : ''}>Motoboy R1 (a Equipe R1 entrega)</option>
+                <option value="loja" ${by === 'loja' ? 'selected' : ''}>Entrega da loja (você entrega com seu entregador)</option>
+              </select>
+              <small class="hint">Quem escolhe é você, dono do comércio. O cliente não vê essa escolha: ele só vê taxa, total e tempo.</small>
+            </div>`;
     }
     function r1StoreDeliveryMode(p){
       if (!p) return 'fixed';
@@ -6456,12 +6454,6 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       renderCart();
     }
 
-    function chooseDelivery(x) {
-      delivery = x;
-      document.getElementById("r1Delivery").classList.toggle("active", x === "R1");
-      document.getElementById("otherDelivery").classList.toggle("active", x === "OUTRO");
-    }
-
     function handlePaymentChange() {
       const pay = document.getElementById("cPayment").value;
       const pixBox = document.getElementById("pixContainer");
@@ -6579,6 +6571,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (!storePhoneClean || storePhoneClean.length < 12) return r1OrderBtnError("A loja ainda não possui um WhatsApp válido cadastrado.");
 
       const fullAddress = `${street}, ${num} - ${neighborhood}, ${city} (CEP: ${cep})`;
+      const delivery = r1StoreDeliveryBy(currentPartner);
 
       if (!db.clients) db.clients = [];
       const cleanPhone = phone.replace(/\D/g, "");
@@ -7207,7 +7200,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v54 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v55 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -8051,6 +8044,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           <label>Taxa de Entrega Padrão</label>
           <input id="adminEditStoreDelivery" value="${p.delivery || 'R$ 8,00'}">
         </div>
+        ${r1DeliveryByEditorHtml(p,"adminEditDeliveryBy")}
         <div class="field">
           <label>Pedido Mínimo (R$)</label>
           <input id="adminEditStoreMinOrder" type="number" min="0" step="0.01" value="${p.minOrder != null ? p.minOrder : 15}">
@@ -8092,6 +8086,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       p.cityId = document.getElementById("adminEditStoreCity")?.value || p.cityId || "assis-sp";
       p.pixKey = document.getElementById("adminEditStorePix").value.trim();
       p.delivery = document.getElementById("adminEditStoreDelivery").value.trim();
+      p.deliveryBy = document.getElementById("adminEditDeliveryBy")?.value === "loja" ? "loja" : "r1";
       { const _fee = r1ParseMoney(p.delivery); if (Number.isFinite(_fee) && _fee > 0) p.deliveryFee = _fee; else delete p.deliveryFee; }
       p.minOrder = Math.max(0, Number(document.getElementById("adminEditStoreMinOrder").value) || 0);
       p.time = document.getElementById("adminEditStoreTime")?.value.trim() || p.time || "";
@@ -9857,6 +9852,7 @@ Cheddar | 3,00"></textarea>
                 <option value="free" ${p.deliveryType === 'free' ? 'selected' : ''}>Entrega grátis (promoção — a loja paga a corrida)</option>
               </select>
             </div>
+            ${r1DeliveryByEditorHtml(p,"editDeliveryBy")}
 
             <h4>3. Redes sociais</h4>
             <div class="field">
@@ -9981,6 +9977,7 @@ Cheddar | 3,00"></textarea>
       p.whatsapp = document.getElementById("editWhats").value.trim().replace(/\D/g, "");
       r1ApplyCategoryData(p, r1ReadCategoryEditor("editCat"));
       p.deliveryType = document.getElementById("editDeliveryType").value;
+      p.deliveryBy = document.getElementById("editDeliveryBy")?.value === "loja" ? "loja" : "r1";
       p.username = document.getElementById("editStoreUsername").value.trim() || p.username;
       p.pass = document.getElementById("editStorePass").value.trim() || p.pass;
       p.minOrder = Math.max(0, Number(document.getElementById("editMinOrder").value) || 0);
