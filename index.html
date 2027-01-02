@@ -3229,6 +3229,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         appSubtitle: "Marketplace Oficial",
         appLogo: "",
         whatsappGroupLink: "",
+        supportWhatsApp: "5518998165086",
         mapProvider: "osrm",
         mapApiKey: "",
         aiProvider: "none",
@@ -3297,9 +3298,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           name: "César Silvério",
           nick: "Césinha Fz",
           username: "motoboy1",
-          phone: "18997734471",
+          phone: "18998165086",
           vehicle: "Honda CG 160 / Yamaha FZ25",
-          pix: "18997734471",
+          pix: "",
           status: "approved",
           online: true,
           lat: -22.6590,
@@ -3315,12 +3316,38 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
     let db = JSON.parse(localStorage.getItem(DB_KEY) || "null") || seed;
 
+
+    /* v61: suporte da plataforma editavel na Central; padrao comercial se nada valido estiver salvo. */
+    const R1_SUPPORT_WHATSAPP_DEFAULT = "5518998165086";
+    function r1NormalizeSupportWhatsApp(value) {
+      let digits = String(value || "").replace(/\D/g, "");
+      if ((digits.length === 12 || digits.length === 13) && digits.startsWith("55")) digits = digits.slice(2);
+      if (digits.length !== 10 && digits.length !== 11) return "";
+      const ddd = digits.slice(0, 2);
+      const validDdds = new Set(["11","12","13","14","15","16","17","18","19","21","22","24","27","28","31","32","33","34","35","37","38","41","42","43","44","45","46","47","48","49","51","53","54","55","61","62","63","64","65","66","67","68","69","71","73","74","75","77","79","81","82","83","84","85","86","87","88","89","91","92","93","94","95","96","97","98","99"]);
+      if (!validDdds.has(ddd)) return "";
+      const subscriber = digits.slice(2);
+      if (subscriber.length === 9 && !subscriber.startsWith("9")) return "";
+      if (subscriber.length === 8 && !/^[2-5]/.test(subscriber)) return "";
+      return "55" + digits;
+    }
+    function r1SupportWhatsApp() {
+      return r1NormalizeSupportWhatsApp(db && db.config && db.config.supportWhatsApp) || R1_SUPPORT_WHATSAPP_DEFAULT;
+    }
+    function r1FormatSupportWhatsApp(value) {
+      const normalized = r1NormalizeSupportWhatsApp(value) || R1_SUPPORT_WHATSAPP_DEFAULT;
+      const national = normalized.slice(2);
+      const cut = national.length === 11 ? 7 : 6;
+      return "(" + national.slice(0, 2) + ") " + national.slice(2, cut) + "-" + national.slice(cut);
+    }
+
     function ensureDbIntegrity() {
       if (!db || typeof db !== "object") db = seed;
       if (!db.config) db.config = seed.config;
       delete db.config.adminUser;
       delete db.config.adminPass;
       if (!db.config.banners) db.config.banners = [];
+      if (!r1NormalizeSupportWhatsApp(db.config.supportWhatsApp)) db.config.supportWhatsApp = R1_SUPPORT_WHATSAPP_DEFAULT;
       if (!Array.isArray(db.config.cities) || !db.config.cities.length) db.config.cities = [{id:"assis-sp",name:"Assis",uf:"SP",status:"active"}];
       (db.partners || []).forEach(p => { if (!p.cityId) p.cityId = "assis-sp"; });
       if (!Array.isArray(db.partners)) db.partners = seed.partners;
@@ -4003,7 +4030,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
     function requestPasswordResetWhatsApp() {
-      const whatsCentral = "5518997734471";
+      const whatsCentral = r1SupportWhatsApp();
       const msg = `Olá, Central R1! Preciso de suporte para redefinir a minha senha de acesso na plataforma ${db.config.appName || 'R1 SHOP'}.`;
       window.open(`https://wa.me/${whatsCentral}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
@@ -7239,7 +7266,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (adminMode === "central") {
         document.getElementById("adminTitle").textContent = db.config.appName || "Central R1";
         document.getElementById("adminSubtitle").textContent = "Gestão total, mapa de frota, parceiros e finanças";
-        tabs = ["Visão geral", "Imagens", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Módulos & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Promoções e cupons", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
+        tabs = ["Visão geral", "Imagens", "Mapa ao Vivo & Frota", "Identidade & App", "Banners Central", "Configurações & APIs", "Clientes", "Motoboys R1", "Parceiros & Planos", "Produtos da Loja", "Promoções e cupons", "Status & Vídeos 9:16", "Relatórios Financeiros", "Cadastros", "Cidades"];
       } else if (adminMode === "store") {
         document.getElementById("adminTitle").textContent = "Painel do Lojista";
         document.getElementById("adminSubtitle").textContent = "Produtos, pedidos, mapa e dados da loja";
@@ -7252,7 +7279,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         tabs = ["Corridas Abertas", "Minhas Entregas", "Extrato Pix & PDF", "Meu Perfil"];
       }
         
-      const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Imagens":"🖼️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Módulos & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Rotas de Entrega":"🛵","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
+      const tabIcons={"Início":"🏠","Pedidos":"🧾","Cardápio":"🍽️","Catálogo":"📦","Vídeos & Capa":"🎥","Minha Loja":"⚙️","Imagens":"🖼️","Dashboard":"🏠","Cardápio & Produtos":"🍽️","Produtos & Promoções":"🍔","Importar Catálogo (Lote)":"📥","Categorias":"📂","Status 9:16 & Capa":"🎥","Relatório de Vendas":"📊","Dados da Loja":"⚙️","Visão geral":"🏠","Mapa ao Vivo & Frota":"🗺️","Identidade & App":"🎨","Banners Central":"🖼️","Configurações & APIs":"🧩","Clientes":"👥","Motoboys R1":"🏍️","Parceiros & Planos":"🤝","Produtos da Loja":"🍔","Status & Vídeos 9:16":"🎥","Relatórios Financeiros":"📈","Cadastros":"📝","Cidades":"🏙️","Rotas de Entrega":"🛵","Corridas Abertas":"📣","Minhas Entregas":"📦","Extrato Pix & PDF":"💰","Meu Perfil":"👤"};
       document.getElementById("adminTabs").innerHTML = tabs.map((t, i) => `
         <button class="tab ${t === "Promoções e cupons" ? "r1-promo-tab" : ""} ${i === 0 ? 'active' : ''}" data-tab="${t}" onclick="adminTab('${t}', this, true)">${t === "Promoções e cupons" ? "" : (tabIcons[t]||'•') + " "}${t}</button>
       `).join("");
@@ -7318,7 +7345,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v60 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v61 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -7346,7 +7373,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         renderAppIdentityManager(body);
       } else if (tab === "Banners Central") {
         renderCentralBannersManager(body);
-      } else if (tab === "Módulos & APIs") {
+      } else if (tab === "Configurações & APIs" || tab === "Módulos & APIs") {
         renderApiManager(body);
       } else if (tab === "Clientes") {
         renderClientsManager(body);
@@ -7940,7 +7967,24 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const c = db.config || {};
       container.innerHTML = `
         <div class="panel">
-          <details class="r1-howto"><summary>Como usar — módulos e APIs</summary><div class="r1-howto-body">Aqui ficam ajustes da plataforma inteira: grupo dos motoboys, taxa de entrega, inteligência artificial e notificação. <b>Chave/token é senha:</b> nunca mande para ninguém nem coloque em lugar público. Mexeu em algo? Toque em <b>Salvar Configurações</b> no fim e confira a taxa num pedido de teste.</div></details><h3>📲 1. Link do Grupo de Motoboys no WhatsApp</h3>
+          <details class="r1-howto"><summary>Como usar — configurações e APIs</summary><div class="r1-howto-body">Aqui ficam ajustes da plataforma inteira: <b>Suporte WhatsApp</b>, grupo dos motoboys, taxa de entrega, inteligência artificial e notificação. Para trocar o número que abre em <b>Precisa de ajuda? Suporte no WhatsApp</b>, altere o campo logo abaixo e toque em <b>Salvar número do suporte</b>. <b>Chave/token é senha:</b> nunca mande para ninguém nem coloque em lugar público.</div></details>
+          <h3>1. Suporte WhatsApp da plataforma</h3>
+          <p class="hint">Este é o número que abre para lojista/motoboy em <b>Precisa de ajuda? Suporte no WhatsApp</b>. Digite com DDD, por exemplo <b>(18) 99816-5086</b>. Se nenhum número válido estiver salvo, o aplicativo usa esse número comercial como padrão.</p>
+          <div class="form">
+            <div class="field">
+              <label for="apiSupportWhatsApp">Número do Suporte WhatsApp (com DDD)</label>
+              <input id="apiSupportWhatsApp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${escHtml(r1FormatSupportWhatsApp(c.supportWhatsApp))}" placeholder="(18) 99816-5086" aria-describedby="apiSupportWhatsAppHint">
+              <small class="hint" id="apiSupportWhatsAppHint">Confira o DDD e o número antes de salvar. Depois use Testar no WhatsApp.</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn red" style="width:auto;flex:1 1 180px;min-height:44px;" onclick="saveSupportWhatsAppSettings()">Salvar número do suporte</button>
+              <button type="button" class="btn outline" style="width:auto;flex:1 1 180px;min-height:44px;" onclick="testSupportWhatsApp()">Testar no WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>📲 2. Link do Grupo de Motoboys no WhatsApp</h3>
           <div class="spec-card">
             <b>Automação sem API:</b> Cole aqui o Link de Convite do Grupo da Equipe R1 no WhatsApp. Ao clicar em "Chamar Grupo", o app abre direto o seu grupo!
           </div>
@@ -7953,7 +7997,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </div>
 
         <div class="panel">
-          <h3>🗺️ 2. Taxa de entrega da plataforma (mínimo + por km)</h3><p class="hint">Regra padrão: <b>mínimo R$ 8,00 até 4 km</b>; passou disso, soma o valor por km extra até a casa do cliente. Loja pode usar taxa fixa (nunca abaixo do mínimo), por km automático ou entrega grátis em promoção. Sem chave do Mapbox, o cálculo usa OpenStreetMap/OSRM grátis.</p>
+          <h3>🗺️ 3. Taxa de entrega da plataforma (mínimo + por km)</h3><p class="hint">Regra padrão: <b>mínimo R$ 8,00 até 4 km</b>; passou disso, soma o valor por km extra até a casa do cliente. Loja pode usar taxa fixa (nunca abaixo do mínimo), por km automático ou entrega grátis em promoção. Sem chave do Mapbox, o cálculo usa OpenStreetMap/OSRM grátis.</p>
           <div class="form">
             <div class="field">
               <label>Provedor de Mapas Ativo</label>
@@ -8008,7 +8052,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         </div>
 
         <div class="panel">
-          <h3>🤖 3. Módulo de Inteligência Artificial (LLMs)</h3>
+          <h3>🤖 4. Módulo de Inteligência Artificial (LLMs)</h3>
           <div class="form">
             <div class="field">
               <label>Provedor de Inteligência Artificial</label>
@@ -8027,7 +8071,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
         </div>
         <div class="panel">
-          <h3>🔔 4. Notificação no celular (Firebase Cloud Messaging)</h3>
+          <h3>🔔 5. Notificação no celular (Firebase Cloud Messaging)</h3>
           <p class="hint">Para a corrida tocar igual WhatsApp, mesmo com o aplicativo fechado, cole aqui a <b>chave pública VAPID</b> gerada na sua conta do Firebase (Configurações do projeto → Cloud Messaging → Certificados Web Push → Gerar par de chaves). Sem essa chave, vale a notificação atual (painel aberto/minimizado). Passo a passo completo no LEIA-ME.</p>
           <div class="form"><div class="field">
             <label>Chave pública VAPID (Web Push)</label>
@@ -8038,7 +8082,37 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       `;
     }
 
+
+    function readSupportWhatsAppField() {
+      const input = document.getElementById("apiSupportWhatsApp");
+      const normalized = r1NormalizeSupportWhatsApp(input && input.value);
+      if (!normalized) {
+        toast("Confira o Suporte WhatsApp: digite DDD + número válido.");
+        if (input) input.focus();
+        return "";
+      }
+      if (input) input.value = r1FormatSupportWhatsApp(normalized);
+      return normalized;
+    }
+    function saveSupportWhatsAppSettings() {
+      const normalized = readSupportWhatsAppField();
+      if (!normalized) return;
+      ensureDbIntegrity();
+      db.config.supportWhatsApp = normalized;
+      save();
+      toast("Suporte WhatsApp salvo: " + r1FormatSupportWhatsApp(normalized));
+    }
+    function testSupportWhatsApp() {
+      const normalized = readSupportWhatsAppField();
+      if (!normalized) return;
+      const msg = "Olá, Central R1! Teste do Suporte WhatsApp da plataforma " + (db.config.appName || "R1 SHOP") + ".";
+      window.open("https://wa.me/" + normalized + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+    }
+
     function saveApiSettings() {
+      const supportWhatsApp = readSupportWhatsAppField();
+      if (!supportWhatsApp) return;
+      db.config.supportWhatsApp = supportWhatsApp;
       db.config.whatsappGroupLink = document.getElementById("apiGroupLink").value.trim();
       db.config.mapProvider = document.getElementById("apiMapProvider").value;
       db.config.mapApiKey = document.getElementById("apiMapKey").value.trim();
