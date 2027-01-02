@@ -936,17 +936,14 @@
     .btn.green { background: var(--green); color: var(--white); }
     .btn.warning { background: var(--warning); color: var(--white); }
     .btn.outline { background: #f0f2f5; border: 1px solid #d0d4dc; color: var(--text); }
-    .delivery-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .choice {
-      border: 2px solid #ddd;
-      background: var(--white);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: left;
+    .r1-receive-summary {
+      border: 1px solid var(--border); background: #fff7f8; border-radius: 12px;
+      padding: 12px; display: flex; justify-content: space-between; gap: 10px;
+      align-items: center; flex-wrap: wrap; overflow-wrap: anywhere;
     }
-    .choice.active { border-color: var(--primary); background: #fff5f6; }
-    .choice b { display: block; }
-    .choice small { color: #666; }
+    .r1-receive-summary b { display: block; }
+    .r1-receive-summary small { color: #666; }
+    .r1-receive-summary .r1-receive-value { font-weight: 900; white-space: nowrap; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
     .tab {
       border: 1px solid #ddd;
@@ -2512,7 +2509,6 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       <div id="cartItems"></div>
       <div id="r1CartPromo"></div>
       <div id="r1CartSummary" class="r1-cart-summary"></div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 0;"><span id="cartDeliveryFee">Taxa de entrega</span><span></span></div>
       <div class="total">
         <span>Total do Pedido</span>
         <span id="cartTotal">R$ 0,00</span>
@@ -2521,17 +2517,11 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       <div id="minOrderWarning" style="color:var(--primary);font-size:13px;font-weight:800;margin-bottom:8px;display:none;"></div>
 
       <div class="form">
+        <!-- v56: Entrega/Retirada ja foi escolhido no topo da loja; aqui so resumo, sem repetir a escolha e sem botao Alterar. -->
         <div class="field">
-          <label>Como deseja receber seu pedido?</label>
-          <div class="delivery-choice">
-            <button type="button" id="typeDelivery" class="choice active" onclick="chooseOrderType('entrega')">
-              <b>🛵 Entrega</b>
-              <small id="storeDeliveryFeeDisplay">Taxa de entrega</small>
-            </button>
-            <button type="button" id="typePickup" class="choice" onclick="chooseOrderType('retirada')">
-              <b>🏪 Retirar no Balcão</b>
-              <small>Sem taxa de entrega</small>
-            </button>
+          <div class="r1-receive-summary" id="r1ReceiveSummary" aria-live="polite">
+            <span><b id="r1ReceiveTitle">Entrega</b><small id="r1ReceiveHint">Taxa de entrega</small></span>
+            <span class="r1-receive-value" id="r1ReceiveValue">R$ 0,00</span>
           </div>
         </div>
 
@@ -2611,7 +2601,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         <button type="button" class="btn outline" onclick="continueShopping()" style="margin-bottom:8px;">← Continuar comprando</button>
         <div class="r1-order-card" id="r1OrderCard">
           <h3>Seu pedido</h3>
-          <div class="r1-order-row"><span>Entrega</span><span id="r1BtnFee">R$ 0,00</span></div>
+          <div class="r1-order-row"><span id="r1BtnFeeLabel">Entrega</span><span id="r1BtnFee">R$ 0,00</span></div>
           <div class="r1-order-row total"><span>Total</span><span id="r1BtnTotal">R$ 0,00</span></div>
           <button type="button" class="r1-send-btn" id="r1SendBtn" onclick="sendOrder()" aria-label="Finalizar pedido e enviar para o WhatsApp da loja">
             <span class="r1-send-lines"></span><span class="r1-send-beam"></span>
@@ -5250,10 +5240,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         const sig=db.partners.map(p=>String(p.id)+":"+(r1StoreIsOpen(p)?1:0)+":"+r1NextOpeningText(p)).join("|");
         if(!r1ScheduleSignature){ r1ScheduleSignature=sig; return; }
         if(sig===r1ScheduleSignature) return;
-        r1ScheduleSignature=sig;
         const ae=document.activeElement;
         if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName||"")) return;
         if(document.querySelector(".modal.show")) return;
+        r1ScheduleSignature=sig;
         if(typeof renderHome==="function") renderHome();
       }catch(e){}
     }
@@ -6050,8 +6040,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         if (!document.getElementById("cNeighborhood").value) document.getElementById("cNeighborhood").value = savedClient.neighborhood || "";
         if (!document.getElementById("cCity").value) document.getElementById("cCity").value = savedClient.city || "Assis - SP";
       }
+      if (!currentPartner && cartStoreId && db && Array.isArray(db.partners)) {
+        currentPartner = db.partners.find(p => String(p.id) === String(cartStoreId)) || null;
+      }
       if (currentPartner) {
-        document.getElementById("storeDeliveryFeeDisplay").textContent = r1StoreDeliveryFeeText(currentPartner);
+        document.getElementById("pixTypeLabel").textContent = currentPartner.pixType || "Chave Pix";
+        document.getElementById("pixKeyDisplay").value = currentPartner.pixKey || "Consulte com a loja";
       }
       chooseOrderType(orderType === "retirada" ? "retirada" : "entrega");
       renderCart();
@@ -6059,21 +6053,13 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
     function chooseOrderType(type) {
-      orderType = type;
-      const btnDel = document.getElementById("typeDelivery");
-      const btnPic = document.getElementById("typePickup");
+      // v56: a escolha Entrega/Retirada acontece no topo da loja.
+      // O Finalizar Pedido apenas reflete essa escolha (sem botoes duplicados).
+      orderType = type === "retirada" ? "retirada" : "entrega";
       const addrGroup = document.getElementById("deliveryAddressGroup");
-
-      if (type === "entrega") {
-        btnDel.classList.add("active");
-        btnPic.classList.remove("active");
-        addrGroup.classList.remove("hidden");
-      } else {
-        btnPic.classList.add("active");
-        btnDel.classList.remove("active");
-        addrGroup.classList.add("hidden");
-      }
-      if (typeof renderCart === "function" && cart.length) renderCart();
+      if (addrGroup) addrGroup.classList.toggle("hidden", orderType !== "entrega");
+      document.querySelectorAll('.r1-top-toggle button').forEach(b => b.classList.toggle('on', b.dataset.type === orderType));
+      if (typeof renderCart === "function") renderCart();
     }
 
     /* v14: taxa de entrega — mínimo da plataforma, fixa, por km ou grátis */
@@ -6232,9 +6218,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         +'</div>';
     }
     function r1StoreTopOrderType(type){
-      orderType=type;
-      document.querySelectorAll('.r1-top-toggle button').forEach(b=>b.classList.toggle('on',b.dataset.type===type));
-      if(typeof chooseOrderType==='function') chooseOrderType(type);
+      orderType=type === "retirada" ? "retirada" : "entrega";
+      document.querySelectorAll('.r1-top-toggle button').forEach(b=>b.classList.toggle('on',b.dataset.type===orderType));
+      if(typeof chooseOrderType==='function') chooseOrderType(orderType);
     }
     function r1CustomerAddressKey(){
       const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
@@ -6397,11 +6383,14 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const minVal = currentPartner?.minOrder || 0;
       
       document.getElementById("cartTotal").textContent = money(t);
-      const r1FeeEl = document.getElementById("r1BtnFee"); if (r1FeeEl) r1FeeEl.textContent = orderType === 'entrega' ? money(fee) : 'Grátis (retirada)';
+      const r1FeeEl = document.getElementById("r1BtnFee"); if (r1FeeEl) r1FeeEl.textContent = orderType === 'entrega' ? (fee === 0 ? 'Grátis' : money(fee)) : 'Sem taxa';
+      const r1FeeLabelEl = document.getElementById("r1BtnFeeLabel"); if (r1FeeLabelEl) r1FeeLabelEl.textContent = orderType === 'entrega' ? 'Entrega' : 'Retirada no balcão';
+      const r1ReceiveTitle = document.getElementById("r1ReceiveTitle"); if (r1ReceiveTitle) r1ReceiveTitle.textContent = orderType === 'entrega' ? 'Entrega' : 'Retirada no balcão';
+      const r1ReceiveHint = document.getElementById("r1ReceiveHint"); if (r1ReceiveHint) r1ReceiveHint.textContent = orderType === 'entrega' ? r1DeliveryFeeLabel(fee) : 'Sem taxa de entrega';
+      const r1ReceiveValue = document.getElementById("r1ReceiveValue"); if (r1ReceiveValue) r1ReceiveValue.textContent = orderType === 'entrega' ? (fee === 0 ? 'Grátis' : money(fee)) : 'Sem taxa';
+      const addrGroup = document.getElementById("deliveryAddressGroup"); if (addrGroup) addrGroup.classList.toggle("hidden", orderType !== "entrega");
       const r1TotEl = document.getElementById("r1BtnTotal"); if (r1TotEl) r1TotEl.textContent = money(t);
       const r1EtaEl = document.getElementById("r1BtnEta"); if (r1EtaEl) r1EtaEl.textContent = orderType === 'entrega' ? ('🕐 Chega em ' + ((currentPartner && currentPartner.time) || '35 a 45 minutos')) : '🏪 Retirada no balcão da loja';
-      const feeEl=document.getElementById('cartDeliveryFee');
-      if(feeEl) feeEl.textContent=r1DeliveryFeeLabel(fee);
 
       const warnEl = document.getElementById("minOrderWarning");
       if (subtotal < minVal) {
@@ -6421,7 +6410,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         summary.innerHTML=cart.length?`
           <div class="row"><span>Subtotal</span><b>${money(subtotal)}</b></div>
           ${totals.discount>0?`<div class="row discount"><span>${escHtml(totals.label)}${totals.validity?" · "+escHtml(totals.validity):""}</span><b>-${money(totals.discount)}</b></div>`:""}
-          ${orderType==="entrega"?`<div class="row"><span>Entrega</span><b>${totals.customerFee===0?"Grátis":money(totals.customerFee)}</b></div>`:""}
+          ${orderType==="entrega"?`<div class="row"><span>Entrega</span><b>${totals.customerFee===0?"Grátis":money(totals.customerFee)}</b></div>`:`<div class="row"><span>Retirada no balcão</span><b>Sem taxa</b></div>`}
           ${totals.deliveryDiscount>0&&totals.customerFee>0?`<div class="row discount"><span>Desconto na entrega${totals.validity?" · "+escHtml(totals.validity):""}</span><b>-${money(totals.deliveryDiscount)}</b></div>`:""}
           ${totals.missingForPromo>0?`<div class="hint">Faltam ${money(totals.missingForPromo)} para usar ${escHtml(totals.label)}.</div>`:""}
           ${currentPartner&&currentPartner.time?`<div class="hint">Tempo estimado: ${escHtml(currentPartner.time)}</div>`:""}`:"";
@@ -7200,7 +7189,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v55 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v56 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
