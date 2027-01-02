@@ -497,6 +497,42 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    /* v57: datas de pedido sempre no fuso de Sao Paulo e listas do mais novo para o mais antigo.
+       Pedidos antigos nao sao alterados: createdAt e so um carimbo novo, date continua por compatibilidade. */
+    function r1OrderTime(o){ const raw=o&&(o.createdAt||o.date); const t=raw?new Date(raw).getTime():NaN; return Number.isFinite(t)?t:0; }
+    function r1FmtDateTimeSP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "Data não registrada";
+      try{ return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(d); }
+      catch(e){ return d.toLocaleString("pt-BR"); }
+    }
+    function r1FmtDateSP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "Data não registrada";
+      try{ return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric"}).format(d); }
+      catch(e){ return d.toLocaleDateString("pt-BR"); }
+    }
+    function r1DateKeySP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "";
+      try{
+        const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+        const get=t=>(parts.find(x=>x.type===t)||{}).value||"";
+        return get("year")+"-"+get("month")+"-"+get("day");
+      }catch(e){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    }
+    function r1SortOrdersNewest(list){
+      return (Array.isArray(list)?list.slice():[]).sort((a,b)=>r1OrderTime(b)-r1OrderTime(a)||String((b&&b.id)||"").localeCompare(String((a&&a.id)||"")));
+    }
+    function r1OrderInPeriod(o,period,now){
+      const ref=now instanceof Date?now:new Date(), t=r1OrderTime(o);
+      if(!t) return period==="todos";
+      if(period==="hoje") return r1DateKeySP(new Date(t))===r1DateKeySP(ref);
+      if(period==="semana") return t>=ref.getTime()-7*24*60*60*1000;
+      if(period==="mes") return r1DateKeySP(new Date(t)).slice(0,7)===r1DateKeySP(ref).slice(0,7);
+      return true;
+    }
+
     let r1CloudCount = null;
     function r1SeedOnly(){ const ps=(db&&db.partners)||[]; return ps.length===1 && String(ps[0].name||'')==='Pudim da Claudinha'; }
     function saveDb() {
@@ -646,7 +682,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
         `;
       } else if (currentTab === "minhas") {
-        const myOrders = (db.orders || []).filter(o => o.motoboyId === loggedMoto.id && !o.hiddenForMotoboy);
+        const myOrders = r1SortOrdersNewest((db.orders || []).filter(o => o.motoboyId === loggedMoto.id && !o.hiddenForMotoboy));
         container.innerHTML = `
           <div class="panel">
             <h3>📦 Minhas Entregas em Andamento</h3>
@@ -688,20 +724,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
         `;
       } else if (currentTab === "extrato") {
-        let completed = (db.orders || []).filter(o => o.motoboyId === loggedMoto.id && o.status === 'Entregue' && !o.hiddenForMotoboy);
+        let completed = r1SortOrdersNewest((db.orders || []).filter(o => o.motoboyId === loggedMoto.id && o.status === 'Entregue' && !o.hiddenForMotoboy));
         const now = new Date();
 
-        if (reportPeriod === "hoje") {
-          completed = completed.filter(o => new Date(o.date).toDateString() === now.toDateString());
-        } else if (reportPeriod === "semana") {
-          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          completed = completed.filter(o => new Date(o.date) >= weekAgo);
-        } else if (reportPeriod === "mes") {
-          completed = completed.filter(o => {
-            const d = new Date(o.date);
-            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-          });
-        }
+        completed = completed.filter(o => r1OrderInPeriod(o, reportPeriod, now));
 
         const totalValue = completed.length * 8.00;
 
@@ -732,7 +758,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 
             <div id="printableArea" style="margin-top:10px;">
               <h4 style="margin:10px 0 4px;">Relatório de Entregas - ${loggedMoto.nick || loggedMoto.name}</h4>
-              <small style="color:var(--muted);display:block;margin-bottom:10px;">Chave Pix: <b>${loggedMoto.pix || 'Não cadastrada'}</b></small>
+              <small style="color:var(--muted);display:block;margin-bottom:4px;">Relatório gerado em: ${r1FmtDateTimeSP(new Date())} (agora) · pedidos do mais novo para o mais antigo</small><small style="color:var(--muted);display:block;margin-bottom:10px;">Chave Pix: <b>${loggedMoto.pix || 'Não cadastrada'}</b></small>
 
               ${completed.map(o => `
                 <div class="order-card-history" style="font-size:12px;padding:8px;">
@@ -741,7 +767,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                     <span style="color:var(--green);font-weight:900;">+ R$ 8,00</span>
                   </div>
                   <div><b>Cliente:</b> ${o.customerName} - ${o.customerAddress}</div>
-                  <small style="color:#888;">${new Date(o.date).toLocaleString('pt-BR')}</small>
+                  <small style="color:#888;">Pedido feito em: ${r1FmtDateTimeSP(o.createdAt || o.date)}</small>
                 </div>
               `).join("") || '<p class="hint">Nenhuma entrega realizada neste período.</p>'}
             </div>
@@ -834,12 +860,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     }
 
     function sendExtractWhatsApp() {
-      const completed = (db.orders || []).filter(o => o.motoboyId === loggedMoto.id && o.status === 'Entregue' && !o.hiddenForMotoboy);
+      const completed = r1SortOrdersNewest((db.orders || []).filter(o => o.motoboyId === loggedMoto.id && o.status === 'Entregue' && !o.hiddenForMotoboy));
       const total = completed.length * 8.00;
 
       let msg = [];
       msg.push(`🛵 *EXTRATO DE ENTREGAS R1 - ${loggedMoto.nick || loggedMoto.name}*`);
-      msg.push(`📅 *Data:* ${new Date().toLocaleDateString('pt-BR')}`);
+      msg.push(`📅 *Extrato gerado em:* ${r1FmtDateTimeSP(new Date())}`);
       msg.push(`🏍️ *Corridas Concluídas:* ${completed.length}`);
       msg.push(`💰 *Total a Receber:* ${money(total)}`);
       msg.push(`🔑 *Chave Pix:* ${loggedMoto.pix || 'Não cadastrada'}`);
