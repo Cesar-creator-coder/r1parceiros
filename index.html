@@ -3851,6 +3851,42 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    /* v57: datas de pedido sempre no fuso de Sao Paulo e listas do mais novo para o mais antigo.
+       Pedidos antigos nao sao alterados: createdAt e so um carimbo novo, date continua por compatibilidade. */
+    function r1OrderTime(o){ const raw=o&&(o.createdAt||o.date); const t=raw?new Date(raw).getTime():NaN; return Number.isFinite(t)?t:0; }
+    function r1FmtDateTimeSP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "Data não registrada";
+      try{ return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(d); }
+      catch(e){ return d.toLocaleString("pt-BR"); }
+    }
+    function r1FmtDateSP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "Data não registrada";
+      try{ return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric"}).format(d); }
+      catch(e){ return d.toLocaleDateString("pt-BR"); }
+    }
+    function r1DateKeySP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "";
+      try{
+        const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+        const get=t=>(parts.find(x=>x.type===t)||{}).value||"";
+        return get("year")+"-"+get("month")+"-"+get("day");
+      }catch(e){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    }
+    function r1SortOrdersNewest(list){
+      return (Array.isArray(list)?list.slice():[]).sort((a,b)=>r1OrderTime(b)-r1OrderTime(a)||String((b&&b.id)||"").localeCompare(String((a&&a.id)||"")));
+    }
+    function r1OrderInPeriod(o,period,now){
+      const ref=now instanceof Date?now:new Date(), t=r1OrderTime(o);
+      if(!t) return period==="todos";
+      if(period==="hoje") return r1DateKeySP(new Date(t))===r1DateKeySP(ref);
+      if(period==="semana") return t>=ref.getTime()-7*24*60*60*1000;
+      if(period==="mes") return r1DateKeySP(new Date(t)).slice(0,7)===r1DateKeySP(ref).slice(0,7);
+      return true;
+    }
+
     function toast(t) {
       const x = document.getElementById("toast");
       if (!x) return;
@@ -4196,32 +4232,39 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
     function shareOrderToMotoboysGroup(orderId) {
       const order = (db.orders || []).find(o => o.id === orderId);
       if (!order) return toast("Pedido não encontrado.");
+      /* v58: retirada no balcao e entrega da loja nao chamam motoboy R1. */
+      if (order.orderType === "retirada" || order.delivery === "Balcão") return toast("Retirada no balcão: não chama motoboy.");
+      if (order.delivery !== "R1") return toast("Entrega da loja: não chama motoboy R1.");
 
       const storeFee = r1OrderMotoboyFeeText(order);
-      const acceptUrl = `${window.location.origin}${window.location.pathname}?corrida=${order.id}`;
+      const acceptUrl = `${window.location.origin}${window.location.pathname}?corrida=${encodeURIComponent(order.id)}`;
+      const trackUrl = `${window.location.origin}${window.location.pathname}?rastreio=${encodeURIComponent(order.id)}`;
+      const _rl = r1MapsLinks(order);
 
       let msg = [];
       msg.push(`🛵 *NOVA CORRIDA R1 DISPONÍVEL!*`);
       msg.push(`📦 *Pedido:* ${order.id}`);
-      msg.push(`🏪 *Retirada:* ${order.storeName} (${order.storeAddress || 'Endereço da Loja'})`);
-      msg.push(`🏠 *Entrega:* ${order.customerName} - ${order.customerAddress}`);
-      const _rl = r1MapsLinks(order);
-      msg.push(`📍 *Retirada no Maps:* ${_rl.pickup}`);
-      msg.push(`📍 *Entrega no Maps:* ${_rl.drop}`);
-      msg.push(`🗺️ *Rota completa (retirar → entregar):* ${_rl.route}`);
+      msg.push(`📅 *Pedido feito em:* ${r1FmtDateTimeSP(order.createdAt || order.date)}`);
+      msg.push(`🏪 *Retirar em:* ${order.storeName}${order.storeAddress ? " - " + order.storeAddress : ""}`);
+      msg.push(`📍 *Retirar em (Maps):* ${_rl.pickup}`);
+      msg.push(`🏠 *Entregar para:* ${order.customerAddress || _rl.dropAddr}`);
+      msg.push(`📍 *Entregar para (Maps):* ${_rl.drop}`);
+      msg.push(`🗺️ *Rota completa (loja → cliente):* ${_rl.route}`);
       msg.push(`💰 *Taxa do Frete:* ${storeFee}`);
       if (order.payment === "Cartão na entrega") {
         msg.push(`💳 *Retorno Maquininha:* Sim (+50% adicional)`);
       }
       msg.push(`-----------------------------------`);
-      msg.push(`👉 *Toque no link abaixo para aceitar ou recusar no seu App:*`);
-      msg.push(`${acceptUrl}`);
+      msg.push(`👉 *Aceitar a corrida:* ${acceptUrl}`);
+      msg.push(`📲 *Acompanhar pedido:* ${trackUrl}`);
 
       const fullText = msg.join("\n");
-      const groupLink = db.config.whatsappGroupLink;
-
+      const groupLink = db.config && db.config.whatsappGroupLink;
       if (groupLink && groupLink.startsWith("http")) {
-        window.open(`${groupLink}`, "_blank", "noopener,noreferrer");
+        /* Link de convite do grupo nao carrega texto: copia a chamada para colar no grupo. */
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(fullText).catch(() => {});
+        toast("Chamada copiada! Cole no grupo dos motoboys.");
+        window.open(groupLink, "_blank", "noopener,noreferrer");
       } else {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullText)}`, "_blank", "noopener,noreferrer");
       }
@@ -6580,15 +6623,19 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         name, phone, cep, street, number: num, neighborhood, city
       }));
 
-      const id = "R1-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-      const mapLink = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddress)}`;
-      const trackingUrl = `${window.location.origin}${window.location.pathname}?rastreio=${id}`;
+      let id = "R1-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      while ((db.orders || []).some(o => String(o.id) === id)) id = "R1-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      const orderCreatedAt = new Date();
+      const orderCreatedIso = orderCreatedAt.toISOString();
+      const _links = r1MapsLinks({ storeName: currentPartner.name, storeAddress: currentPartner.address, customerName: name, customerAddress: fullAddress });
+      const trackingUrl = `${window.location.origin}${window.location.pathname}?rastreio=${encodeURIComponent(id)}`;
 
       let commissionVal = 0;
       let commissionText = "Plano Parceiro Fundador — sem comissão sobre vendas";
 
       let lines = [];
       lines.push(`🛵 *NOVO PEDIDO: ${id}*`);
+      lines.push(`📅 *Pedido feito em:* ${r1FmtDateTimeSP(orderCreatedAt)}`);
       lines.push(`🏪 *Estabelecimento:* ${currentPartner.name}`);
       lines.push(`-----------------------------------`);
       lines.push(`📋 *ITENS DO PEDIDO:*`);
@@ -6634,7 +6681,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       
       if (orderType === "entrega") {
         lines.push(`*Endereço:* ${fullAddress}`);
-        lines.push(`📍 *Rota Google Maps:* ${mapLink}`);
+        lines.push(`📍 *Retirar em (Maps):* ${_links.pickup}`);
+        lines.push(`📍 *Entregar para (Maps):* ${_links.drop}`);
+        lines.push(`🗺️ *Rota completa (loja → cliente):* ${_links.route}`);
       } else {
         lines.push(`📍 *Retirada:* O cliente irá retirar no balcão`);
       }
@@ -6693,7 +6742,8 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
         motoboyLng: null,
         hiddenForStore: false,
         hiddenForMotoboy: false,
-        date: new Date().toISOString()
+        createdAt: orderCreatedIso,
+        date: orderCreatedIso
       };
 
       const whatsappUrl = `https://wa.me/${storePhoneClean}?text=${encodeURIComponent(fullMessageText)}`;
@@ -7189,7 +7239,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v56 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v58 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -7421,7 +7471,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       if (!moto) return;
 
       if (tab === "Corridas Abertas") {
-        const openOrders = (db.orders || []).filter(o => o.delivery === 'R1' && o.status === 'Em Preparo' && o.motoboyCalledAt && !o.motoboyId);
+        const openOrders = r1SortOrdersNewest((db.orders || []).filter(o => o.delivery === 'R1' && o.status === 'Em Preparo' && o.motoboyCalledAt && !o.motoboyId));
         body.innerHTML = `
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -7457,7 +7507,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
         `;
       } else if (tab === "Minhas Entregas") {
-        const myActiveOrders = (db.orders || []).filter(o => o.motoboyId === moto.id && !o.hiddenForMotoboy);
+        const myActiveOrders = r1SortOrdersNewest((db.orders || []).filter(o => o.motoboyId === moto.id && !o.hiddenForMotoboy));
         body.innerHTML = `
           <div class="panel">
             <h3>📦 Entregas em Andamento e Histórico</h3>
@@ -7499,20 +7549,10 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </div>
         `;
       } else if (tab === "Extrato Pix & PDF") {
-        let completed = (db.orders || []).filter(o => o.motoboyId === moto.id && o.status === 'Entregue' && !o.hiddenForMotoboy);
+        let completed = r1SortOrdersNewest((db.orders || []).filter(o => o.motoboyId === moto.id && o.status === 'Entregue' && !o.hiddenForMotoboy));
         
         const now = new Date();
-        if (motoboyReportFilterPeriod === "hoje") {
-          completed = completed.filter(o => new Date(o.date).toDateString() === now.toDateString());
-        } else if (motoboyReportFilterPeriod === "semana") {
-          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          completed = completed.filter(o => new Date(o.date) >= weekAgo);
-        } else if (motoboyReportFilterPeriod === "mes") {
-          completed = completed.filter(o => {
-            const d = new Date(o.date);
-            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-          });
-        }
+        completed = completed.filter(o => r1OrderInPeriod(o, motoboyReportFilterPeriod, now));
 
         const totalEarnings = completed.length * 8.00;
 
@@ -7556,7 +7596,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                     <span style="color:var(--green);font-weight:800;">+ R$ 8,00</span>
                   </div>
                   <div><b>Cliente:</b> ${o.customerName} - ${o.customerAddress}</div>
-                  <small style="color:#888;">Data/Hora: ${new Date(o.date).toLocaleString('pt-BR')}</small>
+                  <small style="color:#888;">Pedido feito em: ${r1FmtDateTimeSP(o.createdAt || o.date)}</small>
                 </div>
               `).join("") || '<p class="hint">Nenhuma corrida concluída neste período.</p>'}
             </div>
@@ -7635,12 +7675,12 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       const moto = db.motoboys.find(m => m.id === motoId);
       if (!moto) return;
 
-      const completed = (db.orders || []).filter(o => o.motoboyId === moto.id && o.status === 'Entregue' && !o.hiddenForMotoboy);
+      const completed = r1SortOrdersNewest((db.orders || []).filter(o => o.motoboyId === moto.id && o.status === 'Entregue' && !o.hiddenForMotoboy));
       const totalEarnings = completed.length * 8.00;
 
       let lines = [];
       lines.push(`🛵 *EXTRATO DE ENTREGAS R1 - ${moto.nick || moto.name}*`);
-      lines.push(`📅 *Data:* ${new Date().toLocaleDateString('pt-BR')}`);
+      lines.push(`📅 *Extrato gerado em:* ${r1FmtDateTimeSP(new Date())}`);
       lines.push(`-----------------------------------`);
       lines.push(`🏍️ *Total de Corridas:* ${completed.length}`);
       lines.push(`💰 *Total a Receber:* ${money(totalEarnings)}`);
@@ -8252,7 +8292,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       }
 
       if (tab === "Dashboard" || tab === "Início") {
-        const myOrders = (db.orders || []).filter(o => o.storeId === p.id);
+        const myOrders = r1SortOrdersNewest((db.orders || []).filter(o => o.storeId === p.id));
         const myTotal = myOrders.reduce((acc, o) => acc + (o.total || 0), 0);
         const productSales = myOrders.reduce((acc,o)=>acc+(o.items||[]).reduce((n,i)=>n+(Number(i.price)||0)*(Number(i.qty)||1),0),0);
         const activeProducts=(p.categories||[]).reduce((n,c)=>n+(c.products||[]).filter(x=>!x.paused).length,0);
@@ -9048,17 +9088,7 @@ Cheddar | 3,00"></textarea>
       }
 
       const now = new Date();
-      if (reportFilterPeriod === "hoje") {
-        orders = orders.filter(o => new Date(o.date).toDateString() === now.toDateString());
-      } else if (reportFilterPeriod === "semana") {
-        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        orders = orders.filter(o => new Date(o.date) >= weekAgo);
-      } else if (reportFilterPeriod === "mes") {
-        orders = orders.filter(o => {
-          const d = new Date(o.date);
-          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-        });
-      }
+      orders = r1SortOrdersNewest(orders.filter(o => r1OrderInPeriod(o, reportFilterPeriod, now)));
 
       const totalVal = orders.reduce((acc, o) => acc + (o.total || 0), 0);
       
@@ -9105,7 +9135,7 @@ Cheddar | 3,00"></textarea>
           <div id="printableArea">
             <h4 style="margin:10px 0;">Relatório Detalhado - ${isCentral ? (centralSelectedPartnerId === 'all' ? 'Central R1 (Todas as Lojas)' : (db.partners.find(x => x.id == centralSelectedPartnerId)?.name || 'Loja')) : (p ? p.name : 'Loja')}</h4>
           <div class="field" style="margin:6px 0 10px;"><label style="font-size:12px;">🖨️ Papel da impressão</label><select onchange="setPrintWidth(this.value)"><option value="80" ${(localStorage.getItem("r1_print_width") || "80") === "80" ? "selected" : ""}>Térmica 80 mm</option><option value="58" ${localStorage.getItem("r1_print_width") === "58" ? "selected" : ""}>Térmica 58 mm</option><option value="a4" ${localStorage.getItem("r1_print_width") === "a4" ? "selected" : ""}>Folha A4</option></select></div>
-            <small style="color:var(--muted);display:block;margin-bottom:10px;">Gerado em: ${new Date().toLocaleString('pt-BR')}</small>
+            <small style="color:var(--muted);display:block;margin-bottom:10px;">Relatório gerado em: ${r1FmtDateTimeSP(new Date())} (agora) · pedidos do mais novo para o mais antigo</small>
 
             ${orders.map((o) => `
               <div class="order-card-history">
@@ -9143,7 +9173,7 @@ Cheddar | 3,00"></textarea>
                   </div>
                 </div>
 
-                <small style="color:#888;display:block;margin-top:6px;">Data/Hora: ${new Date(o.date).toLocaleString('pt-BR')}</small>
+                <small style="color:#888;display:block;margin-top:6px;">Pedido feito em: ${r1FmtDateTimeSP(o.createdAt || o.date)}</small>
               </div>
             `).join("") || '<p class="hint">Nenhum pedido encontrado para o filtro.</p>'}
           </div>
@@ -9164,14 +9194,20 @@ Cheddar | 3,00"></textarea>
 
 
     /* ===== v11: rota, avaliações, promo, rotas por bairro, live, impressão, FCM ===== */
+    /* v58: links gratuitos do Google Maps sempre validos, mesmo com endereco incompleto
+       (usa nome da loja/cliente + cidade/CEP quando falta rua). */
     function r1MapsLinks(o) {
-      const pickupAddr = [o.storeName, o.storeAddress].filter(Boolean).join(" - ");
-      const dropAddr = o.customerAddress || "";
+      const city = (o && o.storeCity) || "Assis - SP";
+      const pickupAddr = [o && o.storeName, (o && o.storeAddress) || city].filter(Boolean).join(" - ");
+      const dropRaw = String((o && o.customerAddress) || "").trim();
+      const dropAddr = (dropRaw && dropRaw !== "Retirada no Balcão") ? dropRaw
+        : [o && o.customerName, city].filter(Boolean).join(" - ") || city;
       const q = encodeURIComponent;
       return {
+        pickupAddr, dropAddr,
         pickup: "https://www.google.com/maps/search/?api=1&query=" + q(pickupAddr),
         drop: "https://www.google.com/maps/search/?api=1&query=" + q(dropAddr),
-        route: "https://www.google.com/maps/dir/?api=1&origin=" + q(pickupAddr) + "&destination=" + q(dropAddr)
+        route: "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + q(pickupAddr) + "&destination=" + q(dropAddr)
       };
     }
     function r1RouteBox(o) {
@@ -9753,7 +9789,7 @@ Cheddar | 3,00"></textarea>
       const width = localStorage.getItem("r1_print_width") || "80";
       const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
       const kitchen = mode === "comanda";
-      const dt = o.date ? new Date(o.date).toLocaleString("pt-BR") : "";
+      const dt = (o.createdAt || o.date) ? r1FmtDateTimeSP(o.createdAt || o.date) : "";
       const tipo = o.orderType === "entrega" ? "ENTREGA" : "RETIRADA NO BALCÃO";
       const entrega = o.delivery === "R1" ? "Motoboy R1" : (o.delivery === "Balcão" ? "Cliente retira" : esc(o.delivery || ""));
       const items = (o.items || []).map(i => {
@@ -9777,7 +9813,7 @@ Cheddar | 3,00"></textarea>
       </style></head><body>
         <h2>${esc(o.storeName || "R1 SHOP DELIVERY")}</h2>
         <h3>${kitchen ? "COMANDA DE PREPARO" : "PEDIDO COMPLETO"}</h3>
-        ${row("Pedido:", esc(o.id))}${row("Data:", esc(dt))}${row("Tipo:", tipo)}
+        ${row("Pedido:", esc(o.id))}${row("Pedido feito em:", esc(dt))}${row("Tipo:", tipo)}
         <div class="sep"></div>
         ${row("Cliente:", esc(o.customerName))}${row("Telefone:", esc(o.customerPhone))}${o.orderType === "entrega" ? row("Endereço:", esc(o.customerAddress)) : ""}
         ${row("Entrega:", entrega)}${row("Pagamento:", esc(o.payment || "Não informado"))}${row("Previsão:", esc(o.eta || o.etaText || ""))}
