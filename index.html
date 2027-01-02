@@ -2260,6 +2260,25 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
 .r1-top-closed{margin:12px 0 0;color:#c40000;font-weight:900;font-size:15px}
 @media(max-width:380px){.r1-top-col b{font-size:14px}.r1-top-col+.r1-top-col{padding-left:8px}}
 </style>
+
+<style id="r1-v62-clima">
+/* v62: faixinha de clima/alerta so nos paineis (lojista/motoboy/Central), nunca para o cliente. */
+.r1-weather{display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-sizing:border-box;width:100%;min-height:44px;margin:10px 0 2px;padding:9px 12px;border:1.5px solid #bfdbfe;border-radius:14px;background:#eff6ff;color:#172554;font-size:13.5px;line-height:1.35}
+.r1-weather[hidden]{display:none!important}
+.r1-weather-ic{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center}
+.r1-weather-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.r1-weather-main{font-weight:900;font-size:14.5px;white-space:nowrap}
+.r1-weather-meta{display:flex;gap:4px 10px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.r1-weather-meta span{white-space:nowrap}
+.r1-weather.is-sun{border-color:#fde68a;background:#fffbeb;color:#92400e}
+.r1-weather.is-cloud{border-color:#d1d5db;background:#f9fafb;color:#374151}
+.r1-weather.is-rain{border-color:#93c5fd;background:#eff6ff;color:#1e40af}
+.r1-weather.is-alert{border-color:#ef4444;background:#7f1d1d;color:#fff;animation:r1WeatherPulse 1.6s ease-in-out infinite}
+@keyframes r1WeatherPulse{50%{box-shadow:0 0 0 6px rgba(239,68,68,.20)}}
+#mainScreen>.r1-weather{width:auto;margin:12px 16px 2px}
+@media (prefers-reduced-motion:reduce){.r1-weather.is-alert{animation:none}}
+@media (max-width:520px){.r1-weather{gap:7px;padding:9px 10px;font-size:13px}.r1-weather-main{font-size:14px}.r1-weather-meta span{white-space:normal}}
+</style>
 </head>
 <body>
   <div id="r1Splash" role="dialog" aria-label="Abertura R1 SHOP DELIVERY">
@@ -2778,6 +2797,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
           </button>
         </div>
       </div>
+      <div id="r1WeatherStrip" class="r1-weather" role="status" aria-live="polite" hidden></div>
       <div class="tabs" id="adminTabs"></div>
       <div id="adminBody"></div>
     </div>
@@ -7345,7 +7365,7 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
             <p class="hint" style="margin-top:6px;">Use uma vez se as lojas sumirem da vitrine. Depois complete WhatsApp, endereco e foto de cada loja e baixe o backup.</p>
             ${V2.on ? "" : `<button class="btn dark" style="margin-top:10px;" onclick="v2Migrate()">🔐 Ativar banco seguro</button>`}
             <p class="hint" style="margin-top:8px;">Banco: ${V2.on ? "✅ modo seguro ativo" : "⚠️ modo antigo (aberto)"}</p>
-            <p class="hint" style="margin-top:4px;">Versão do app: v61 · taxa por km (mínimo R$ 8 até 4 km)</p>
+            <p class="hint" style="margin-top:4px;">Versão do app: v62 · taxa por km (mínimo R$ 8 até 4 km)</p>
           </div>
           ${r1ImageSizesHtml()}
           <div class="panel" style="margin-top:12px;border-color:#b7c8e8;">
@@ -10810,5 +10830,128 @@ body.r1-typing .bottom-nav,body.r1-typing .bottom-install-btn,body.r1-typing #ai
 .ticker-item.r1-closed-ticker{opacity:.55;filter:grayscale(.6);cursor:default}.ticker-item.r1-closed-ticker:hover{opacity:.55}
 .service-card.r1-closed-service{opacity:.58;filter:grayscale(.55);cursor:default}
 </style>
+
+<script>
+/* v62: clima/alerta em tempo real nos paineis internos.
+   Fonte gratuita sem chave: Open-Meteo. So busca com painel aberto;
+   se falhar, a faixinha some e nada quebra. Cliente nao ve. */
+(function(){
+  var CITIES={
+    "assis-sp":{name:"Assis-SP",lat:-22.6600,lon:-50.4160},
+    "paraguacu-paulista-sp":{name:"Paraguaçu Paulista-SP",lat:-22.4140,lon:-50.5730}
+  };
+  var timer=null,lastFetch=0,fetching=false;
+  function el(){return document.getElementById("r1WeatherStrip");}
+  function panelOpen(){
+    var admin=document.getElementById("adminModal");
+    if(admin) return admin.classList.contains("show");
+    var main=document.getElementById("mainScreen");
+    return !!(main&&!main.classList.contains("hidden"));
+  }
+  function cityId(){
+    try{
+      if(typeof adminMode!=="undefined"&&adminMode==="store"&&typeof getTargetPartner==="function"){
+        var p=getTargetPartner(); if(p&&p.cityId&&CITIES[p.cityId]) return p.cityId;
+      }
+    }catch(e){}
+    try{
+      if(typeof loggedPartner!=="undefined"&&loggedPartner&&loggedPartner.cityId&&CITIES[loggedPartner.cityId]) return loggedPartner.cityId;
+    }catch(e){}
+    try{
+      var saved=localStorage.getItem("r1_active_city");
+      if(saved&&CITIES[saved]) return saved;
+    }catch(e){}
+    return "assis-sp";
+  }
+  function icon(kind){
+    var paths={
+      sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+      cloud:'<path d="M17.5 18a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 10.6 4 4 0 0 0 7 18z"/>',
+      rain:'<path d="M17.5 15a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 7.6 4 4 0 0 0 7 15z"/><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>',
+      thunder:'<path d="M17.5 14a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 6.6 4 4 0 0 0 7 14z"/><path d="M12.5 14 10 19h3l-1.5 4L15 18h-3z"/>',
+      fog:'<path d="M17.5 13a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 5.6 4 4 0 0 0 7 13z"/><path d="M5 17h14M7 21h10"/>'
+    };
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(paths[kind]||paths.cloud)+'</svg>';
+  }
+  function classify(c){
+    var code=Number(c.weather_code),gust=Number(c.wind_gusts_10m)||0;
+    if(code===95||code===96||code===99) return {cls:"is-alert",icon:"thunder",label:"ALERTA DE TEMPORAL"};
+    if(code===65||code===67||code===82||gust>=70) return {cls:"is-alert",icon:"rain",label:"ALERTA DE CHUVA FORTE"};
+    if([51,53,55,56,57,61,63,66,80,81].indexOf(code)>=0) return {cls:"is-rain",icon:"rain",label:"Chuva agora"};
+    if(code===45||code===48) return {cls:"is-cloud",icon:"fog",label:"Neblina"};
+    if(code===2||code===3) return {cls:"is-cloud",icon:"cloud",label:code===2?"Parcialmente nublado":"Nublado"};
+    if(code===0||code===1) return Number(c.is_day)===0?{cls:"is-cloud",icon:"moon",label:"Céu limpo"}:{cls:"is-sun",icon:"sun",label:code===0?"Sol":"Tempo firme"};
+    return {cls:"is-cloud",icon:"cloud",label:"Tempo agora"};
+  }
+  function fmtDateTime(v){
+    var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if(m) return m[3]+"/"+m[2]+"/"+m[1]+" · "+m[4]+":"+m[5];
+    var d=v?new Date(v):new Date();
+    if(!isFinite(d.getTime())) d=new Date();
+    try{return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d).replace(","," ·");}
+    catch(e){return d.toLocaleString("pt-BR");}
+  }
+  function fmtTime(v){
+    try{return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(v||new Date());}
+    catch(e){return (v||new Date()).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});}
+  }
+  function num(v){var n=Number(v);return isFinite(n)?Math.round(n):null;}
+  function render(city,cur){
+    var box=el(); if(!box) return;
+    var temp=num(cur.temperature_2m),feel=num(cur.apparent_temperature),hum=num(cur.relative_humidity_2m);
+    if(temp===null) throw new Error("sem temperatura");
+    var k=classify(cur);
+    box.className="r1-weather "+k.cls;
+    box.innerHTML='<span class="r1-weather-ic">'+icon(k.icon)+'</span>'
+      +'<span class="r1-weather-main">'+k.label+' · '+temp+'°C</span>'
+      +'<span class="r1-weather-meta">'
+      +(feel!==null?'<span>Sensação '+feel+'°C</span>':'')
+      +'<span>'+city.name+'</span>'
+      +(hum!==null?'<span>Umidade '+hum+'%</span>':'')
+      +'<span>'+fmtDateTime(cur.time)+'</span>'
+      +'<span>Atualizado '+fmtTime(new Date())+'</span>'
+      +'</span>';
+    box.hidden=false;
+  }
+  function hide(){var box=el(); if(box){box.hidden=true;box.innerHTML="";}}
+  function refresh(force){
+    if(!panelOpen()||document.hidden||fetching) return;
+    if(!force&&Date.now()-lastFetch<9*60*1000) return;
+    var city=CITIES[cityId()]||CITIES["assis-sp"];
+    var url="https://api.open-meteo.com/v1/forecast?latitude="+city.lat+"&longitude="+city.lon
+      +"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_gusts_10m"
+      +"&timezone=America%2FSao_Paulo";
+    fetching=true;
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var killer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},8000):null;
+    fetch(url,ctrl?{signal:ctrl.signal,cache:"no-store"}:{cache:"no-store"})
+      .then(function(r){if(!r.ok) throw new Error("clima "+r.status);return r.json();})
+      .then(function(data){
+        if(!data||!data.current) throw new Error("clima vazio");
+        lastFetch=Date.now();
+        if(panelOpen()) render(city,data.current);
+      })
+      .catch(function(){hide();})
+      .then(function(){fetching=false;if(killer)clearTimeout(killer);});
+  }
+  function watch(){
+    var target=document.getElementById("adminModal")||document.getElementById("mainScreen");
+    if(target&&"MutationObserver" in window){
+      new MutationObserver(function(){
+        if(panelOpen()) refresh(false); else hide();
+      }).observe(target,{attributes:true,attributeFilter:["class"]});
+    }
+    document.addEventListener("visibilitychange",function(){if(!document.hidden) refresh(false);});
+    if(timer) clearInterval(timer);
+    timer=setInterval(function(){refresh(false);},10*60*1000);
+    refresh(true);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",watch);
+  else watch();
+  window.r1WeatherRefresh=function(){lastFetch=0;refresh(true);};
+  window.__r1WeatherClassify=classify;
+})();
+</script>
 </body>
 </html>
