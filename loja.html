@@ -654,6 +654,42 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
       return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
+    /* v57: datas de pedido sempre no fuso de Sao Paulo e listas do mais novo para o mais antigo.
+       Pedidos antigos nao sao alterados: createdAt e so um carimbo novo, date continua por compatibilidade. */
+    function r1OrderTime(o){ const raw=o&&(o.createdAt||o.date); const t=raw?new Date(raw).getTime():NaN; return Number.isFinite(t)?t:0; }
+    function r1FmtDateTimeSP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "Data não registrada";
+      try{ return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(d); }
+      catch(e){ return d.toLocaleString("pt-BR"); }
+    }
+    function r1FmtDateSP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "Data não registrada";
+      try{ return new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",year:"numeric"}).format(d); }
+      catch(e){ return d.toLocaleDateString("pt-BR"); }
+    }
+    function r1DateKeySP(v){
+      const d=v instanceof Date?v:new Date(v);
+      if(!Number.isFinite(d.getTime())) return "";
+      try{
+        const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+        const get=t=>(parts.find(x=>x.type===t)||{}).value||"";
+        return get("year")+"-"+get("month")+"-"+get("day");
+      }catch(e){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    }
+    function r1SortOrdersNewest(list){
+      return (Array.isArray(list)?list.slice():[]).sort((a,b)=>r1OrderTime(b)-r1OrderTime(a)||String((b&&b.id)||"").localeCompare(String((a&&a.id)||"")));
+    }
+    function r1OrderInPeriod(o,period,now){
+      const ref=now instanceof Date?now:new Date(), t=r1OrderTime(o);
+      if(!t) return period==="todos";
+      if(period==="hoje") return r1DateKeySP(new Date(t))===r1DateKeySP(ref);
+      if(period==="semana") return t>=ref.getTime()-7*24*60*60*1000;
+      if(period==="mes") return r1DateKeySP(new Date(t)).slice(0,7)===r1DateKeySP(ref).slice(0,7);
+      return true;
+    }
+
     function openModal(id) { 
       const el = document.getElementById(id);
       if (el) {
@@ -1005,9 +1041,9 @@ pre,code{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-wo
                     <span class="status ${o.status === 'Despachado' ? 'warning' : (o.status === 'Entregue' ? '' : 'closed')}">
                       ${o.status || 'Novo'}
                     </span>
-                    <button type="button" class="btn green" style="width:auto;padding:6px 10px;font-size:12.5px;" onclick="shareOrderToGroup('${o.id}')">
+                    ${o.orderType !== 'retirada' && (!o.delivery || o.delivery === 'R1') ? `<button type="button" class="btn green" style="width:auto;padding:6px 10px;font-size:12.5px;" onclick="shareOrderToGroup('${o.id}')">
                       📢 Chamar Motoboys R1
-                    </button>
+                    </button>` : ''}
                     <button type="button" class="btn warning" style="width:auto;padding:6px 10px;font-size:12.5px;" onclick="updateOrderStatus('${o.id}', 'Despachado')">
                       🛵 Despachado
                     </button>
@@ -1220,27 +1256,17 @@ Carne com bacon R$ 16,00</code>
           </div>
         `;
       } else if (currentTab === "relatorios") {
-        let orders = (db.orders || []).filter(o => o.storeId === p.id && !o.hiddenForStore);
+        let orders = r1SortOrdersNewest((db.orders || []).filter(o => o.storeId === p.id && !o.hiddenForStore));
         const now = new Date();
 
-        if (reportPeriod === "hoje") {
-          orders = orders.filter(o => new Date(o.date).toDateString() === now.toDateString());
-        } else if (reportPeriod === "semana") {
-          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          orders = orders.filter(o => new Date(o.date) >= weekAgo);
-        } else if (reportPeriod === "mes") {
-          orders = orders.filter(o => {
-            const d = new Date(o.date);
-            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-          });
-        }
+        orders = orders.filter(o => r1OrderInPeriod(o, reportPeriod, now));
 
         const totalVal = orders.reduce((acc, o) => acc + (o.total || 0), 0);
 
         container.innerHTML = `
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <h3>Relatório de Vendas</h3>
+              <h3>Relatório de Vendas</h3><small style="color:var(--muted);display:block;margin:4px 0 10px;">Relatório gerado em: ${r1FmtDateTimeSP(new Date())} (agora) · pedidos do mais novo para o mais antigo</small>
               <button type="button" class="btn dark" style="width:auto;padding:6px 12px;font-size:12.5px;" onclick="window.print()">📄 Imprimir / PDF</button>
             </div>
 
@@ -1267,7 +1293,7 @@ Carne com bacon R$ 16,00</code>
                     <span style="color:var(--green);font-weight:900;">${money(o.total)}</span>
                   </div>
                   <div><b>Itens:</b> ${(o.items || []).map(it => `${it.qty}x ${it.name}`).join(", ")}</div>
-                  <small style="color:#888;">${new Date(o.date).toLocaleString('pt-BR')}</small>
+                  <small style="color:#888;">Pedido feito em: ${r1FmtDateTimeSP(o.createdAt || o.date)}</small>
                 </div>
               `).join("") || '<p class="hint">Nenhuma venda registrada neste período.</p>'}
             </div>
@@ -1400,22 +1426,53 @@ Carne com bacon R$ 16,00</code>
       }
     }
 
+
+    /* v58: links gratuitos do Google Maps, validos mesmo com endereco incompleto. */
+    function r1MapsLinks(o) {
+      const city = (o && o.storeCity) || "Assis - SP";
+      const pickupAddr = [o && o.storeName, (o && o.storeAddress) || city].filter(Boolean).join(" - ");
+      const dropRaw = String((o && o.customerAddress) || "").trim();
+      const dropAddr = (dropRaw && dropRaw !== "Retirada no Balcão") ? dropRaw
+        : [o && o.customerName, city].filter(Boolean).join(" - ") || city;
+      const q = encodeURIComponent;
+      return {
+        pickupAddr, dropAddr,
+        pickup: "https://www.google.com/maps/search/?api=1&query=" + q(pickupAddr),
+        drop: "https://www.google.com/maps/search/?api=1&query=" + q(dropAddr),
+        route: "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + q(pickupAddr) + "&destination=" + q(dropAddr)
+      };
+    }
+
     function shareOrderToGroup(orderId) {
       const order = (db.orders || []).find(o => o.id === orderId);
       if (!order) return;
+      /* v58: retirada no balcao e entrega da loja nao chamam motoboy R1. */
+      if (order.orderType === "retirada" || order.delivery === "Balcão") return toast("Retirada no balcão: não chama motoboy.");
+      if (order.delivery && order.delivery !== "R1") return toast("Entrega da loja: não chama motoboy R1.");
 
-      const acceptUrl = `${window.location.origin}${window.location.pathname.replace('loja.html','index.html')}?corrida=${order.id}`;
+      const base = `${window.location.origin}${window.location.pathname.replace('loja.html','index.html')}`;
+      const acceptUrl = `${base}?corrida=${encodeURIComponent(order.id)}`;
+      const trackUrl = `${base}?rastreio=${encodeURIComponent(order.id)}`;
+      const _rl = r1MapsLinks(order);
       let msg = [];
       msg.push(`🛵 *NOVA CORRIDA R1 DISPONÍVEL!*`);
       msg.push(`📦 *Pedido:* ${order.id}`);
-      msg.push(`🏪 *Retirada:* ${order.storeName} (${order.storeAddress || ''})`);
-      msg.push(`🏠 *Entrega:* ${order.customerName} - ${order.customerAddress}`);
+      msg.push(`📅 *Pedido feito em:* ${r1FmtDateTimeSP(order.createdAt || order.date)}`);
+      msg.push(`🏪 *Retirar em:* ${order.storeName}${order.storeAddress ? " - " + order.storeAddress : ""}`);
+      msg.push(`📍 *Retirar em (Maps):* ${_rl.pickup}`);
+      msg.push(`🏠 *Entregar para:* ${order.customerAddress || _rl.dropAddr}`);
+      msg.push(`📍 *Entregar para (Maps):* ${_rl.drop}`);
+      msg.push(`🗺️ *Rota completa (loja → cliente):* ${_rl.route}`);
       msg.push(`💰 *Taxa do Frete:* ${(Number(order.motoboyFeeValue||order.deliveryGrossFeeValue)>0?money(Number(order.motoboyFeeValue||order.deliveryGrossFeeValue)):(order.deliveryFeeText || 'R$ 8,00'))}`);
+      if (order.payment === "Cartão na entrega") msg.push(`💳 *Retorno Maquininha:* Sim (+50% adicional)`);
       msg.push(`-----------------------------------`);
-      msg.push(`👉 *Toque para aceitar:* ${acceptUrl}`);
+      msg.push(`👉 *Aceitar a corrida:* ${acceptUrl}`);
+      msg.push(`📲 *Acompanhar pedido:* ${trackUrl}`);
 
       const groupLink = db.config && db.config.whatsappGroupLink;
       if (groupLink && groupLink.startsWith("http")) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg.join("\n")).catch(() => {});
+        toast("Chamada copiada! Cole no grupo dos motoboys.");
         window.open(groupLink, "_blank");
       } else {
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg.join("\n"))}`, "_blank");
