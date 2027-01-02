@@ -1300,7 +1300,7 @@ Carne com bacon R$ 16,00</code>
               </div>
               <h4>3. Entrega, pedido mínimo e Pix</h4>
               <div class="field">
-                <label>Taxa de Entrega Padrão</label>
+                <label>Taxa de entrega da sua loja (você escolhe o valor)</label>
                 <input id="stFee" value="${p.delivery || 'R$ 8,00'}">
               </div>
               <div class="field">
@@ -1949,6 +1949,7 @@ Carne com bacon R$ 16,00</code>
       p.whatsapp = document.getElementById("stWhats").value.trim().replace(/\D/g, "");
       p.address = document.getElementById("stAddr").value.trim();
       p.delivery = document.getElementById("stFee").value.trim();
+      { const _fee = parseFloat(String(p.delivery).replace(/[^0-9,.-]/g,'').replace(',','.')); if (Number.isFinite(_fee) && _fee > 0) p.deliveryFee = _fee; else delete p.deliveryFee; }
       p.time = document.getElementById("stTime").value.trim();
       p.minOrder = Math.max(0, Number(document.getElementById("stMin").value) || 0);
       p.pixKey = document.getElementById("stPix").value.trim();
